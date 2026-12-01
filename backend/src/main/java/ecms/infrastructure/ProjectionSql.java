@@ -1,6 +1,10 @@
 package ecms.infrastructure;
 
-import ecms.shared.*;
+import ecms.shared.BusinessFailure;
+import ecms.shared.Page;
+import ecms.shared.Principal;
+import ecms.shared.ReadOptions;
+import ecms.shared.TransactionRunner;
 import java.sql.Timestamp;
 import java.util.*;
 import java.util.function.Supplier;
@@ -29,6 +33,13 @@ public final class ProjectionSql {
                       else {
                         name.append(upper ? Character.toUpperCase(c) : c);
                         upper = false;
+                      }
+                    }
+                    if (value instanceof java.sql.Array array) {
+                      try {
+                        value = Arrays.asList((Object[]) array.getArray());
+                      } catch (java.sql.SQLException ex) {
+                        throw new IllegalStateException(ex);
                       }
                     }
                     dto.put(name.toString(), value instanceof Timestamp t ? t.toInstant() : value);

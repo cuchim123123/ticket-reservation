@@ -1,12 +1,15 @@
 package ecms.planning.application.publicapi;
 
+import ecms.shared.AdmissionMode;
+import ecms.shared.EventStatus;
+import ecms.shared.SessionStatus;
 import java.time.Instant;
 import java.util.UUID;
 
 public interface PlanningAccess {
   record EventFacts(
       UUID id,
-      String status,
+      EventStatus status,
       Instant start,
       Instant end,
       int capacity,
@@ -17,8 +20,8 @@ public interface PlanningAccess {
   record SessionFacts(
       UUID id,
       UUID eventId,
-      String status,
-      String mode,
+      SessionStatus status,
+      AdmissionMode mode,
       Instant start,
       Instant end,
       int capacity,

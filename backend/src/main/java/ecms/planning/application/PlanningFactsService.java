@@ -1,5 +1,6 @@
 package ecms.planning.application;
 
+import ecms.planning.application.ports.repositories.PlanningStore;
 import ecms.planning.application.publicapi.PlanningAccess;
 import java.util.UUID;
 

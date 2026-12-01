@@ -1,10 +1,18 @@
 package ecms.participation.application;
 
 import ecms.shared.Principal;
+import ecms.shared.Role;
 import java.util.*;
 
 public interface ActorAccess {
-  String current(Principal principal);
+  Role current(Principal principal);
 
-  String lock(Principal principal, List<UUID> subjects);
+  Role lock(Principal principal, List<UUID> subjects);
+
+  default void requireRole(Principal actor, Role required) {
+    ecms.shared.BusinessFailure.require(
+        lock(actor, List.of()) == required,
+        "FORBIDDEN",
+        "This operation requires " + required + " access.");
+  }
 }

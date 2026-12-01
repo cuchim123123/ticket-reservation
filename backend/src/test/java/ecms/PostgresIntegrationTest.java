@@ -4,12 +4,70 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import ecms.bootstrap.DemoData;
-import ecms.identity.application.*;
+import ecms.identity.application.PasswordHasher;
+import ecms.identity.application.commands.createaccount.CreateAccountCommand;
+import ecms.identity.application.commands.createaccount.CreateAccountHandler;
+import ecms.identity.application.commands.updateaccount.UpdateAccountCommand;
+import ecms.identity.application.commands.updateaccount.UpdateAccountHandler;
+import ecms.identity.application.model.AccountData;
+import ecms.identity.application.model.AccountDataPatch;
 import ecms.identity.application.publicapi.IdentityAccess;
-import ecms.participation.application.*;
-import ecms.planning.application.*;
-import ecms.planning.domain.*;
-import ecms.shared.*;
+import ecms.participation.application.PlanningFacts;
+import ecms.participation.application.commands.addbookmark.AddBookmarkCommand;
+import ecms.participation.application.commands.addbookmark.AddBookmarkHandler;
+import ecms.participation.application.commands.cancelregistration.CancelRegistrationCommand;
+import ecms.participation.application.commands.cancelregistration.CancelRegistrationHandler;
+import ecms.participation.application.commands.cancelreservation.CancelReservationCommand;
+import ecms.participation.application.commands.cancelreservation.CancelReservationHandler;
+import ecms.participation.application.commands.checkinevent.CheckInEventCommand;
+import ecms.participation.application.commands.checkinevent.CheckInEventHandler;
+import ecms.participation.application.commands.checkinsession.CheckInSessionCommand;
+import ecms.participation.application.commands.checkinsession.CheckInSessionHandler;
+import ecms.participation.application.commands.readnotification.ReadNotificationCommand;
+import ecms.participation.application.commands.readnotification.ReadNotificationHandler;
+import ecms.participation.application.commands.registerforevent.RegisterForEventCommand;
+import ecms.participation.application.commands.registerforevent.RegisterForEventHandler;
+import ecms.participation.application.commands.reservesession.ReserveSessionCommand;
+import ecms.participation.application.commands.reservesession.ReserveSessionHandler;
+import ecms.participation.application.ports.repositories.ParticipationStore;
+import ecms.participation.application.queries.eventreport.EventReportQuery;
+import ecms.participation.application.queries.eventreport.EventReportQueryHandler;
+import ecms.participation.application.queries.myagenda.MyAgendaQuery;
+import ecms.participation.application.queries.myagenda.MyAgendaQueryHandler;
+import ecms.participation.application.queries.myparticipation.MyParticipationQuery;
+import ecms.participation.application.queries.myparticipation.MyParticipationQueryHandler;
+import ecms.planning.application.commands.assigneventstaff.AssignEventStaffCommand;
+import ecms.planning.application.commands.assigneventstaff.AssignEventStaffHandler;
+import ecms.planning.application.commands.assignsessionspeakers.AssignSessionSpeakersCommand;
+import ecms.planning.application.commands.assignsessionspeakers.AssignSessionSpeakersHandler;
+import ecms.planning.application.commands.cancelevent.CancelEventCommand;
+import ecms.planning.application.commands.cancelevent.CancelEventHandler;
+import ecms.planning.application.commands.cancelsession.CancelSessionCommand;
+import ecms.planning.application.commands.cancelsession.CancelSessionHandler;
+import ecms.planning.application.commands.completeevent.CompleteEventCommand;
+import ecms.planning.application.commands.completeevent.CompleteEventHandler;
+import ecms.planning.application.commands.createsession.CreateSessionCommand;
+import ecms.planning.application.commands.createsession.CreateSessionHandler;
+import ecms.planning.application.commands.publishevent.PublishEventCommand;
+import ecms.planning.application.commands.publishevent.PublishEventHandler;
+import ecms.planning.application.commands.schedulesession.ScheduleSessionCommand;
+import ecms.planning.application.commands.schedulesession.ScheduleSessionHandler;
+import ecms.planning.application.commands.updateevent.UpdateEventCommand;
+import ecms.planning.application.commands.updateevent.UpdateEventHandler;
+import ecms.planning.application.commands.updateroom.UpdateRoomCommand;
+import ecms.planning.application.commands.updateroom.UpdateRoomHandler;
+import ecms.planning.application.commands.updatesession.UpdateSessionCommand;
+import ecms.planning.application.commands.updatesession.UpdateSessionHandler;
+import ecms.planning.application.model.EventDetailsPatch;
+import ecms.planning.application.model.RoomPatch;
+import ecms.planning.application.model.SessionDetailsPatch;
+import ecms.planning.domain.valueobjects.Allocation;
+import ecms.planning.domain.valueobjects.SessionDetails;
+import ecms.shared.BusinessFailure;
+import ecms.shared.PatchField;
+import ecms.shared.Principal;
+import ecms.shared.ReadOptions;
+import ecms.shared.TransactionRunner;
 import java.time.*;
 import java.util.*;
 import java.util.concurrent.*;
@@ -86,15 +144,30 @@ class PostgresIntegrationTest {
   @Autowired ObjectMapper mapper;
   @Autowired TransactionRunner tx;
   @Autowired PasswordHasher hasher;
-  @Autowired EventCommands events;
-  @Autowired SessionCommands sessions;
-  @Autowired RegistrationCommands registrations;
-  @Autowired ReservationCommands reservations;
-  @Autowired AttendanceCommands attendance;
-  @Autowired PersonalCommands personal;
-  @Autowired CatalogCommands catalog;
-  @Autowired ParticipationRead read;
-  @Autowired AccountCommands accounts;
+  @Autowired RegisterForEventHandler registerForEventHandler;
+  @Autowired CancelRegistrationHandler cancelRegistrationHandler;
+  @Autowired AssignEventStaffHandler assignEventStaffHandler;
+  @Autowired AssignSessionSpeakersHandler assignSessionSpeakersHandler;
+  @Autowired CancelSessionHandler cancelSessionHandler;
+  @Autowired ScheduleSessionHandler scheduleSessionHandler;
+  @Autowired ReserveSessionHandler reserveSessionHandler;
+  @Autowired CancelReservationHandler cancelReservationHandler;
+  @Autowired ReadNotificationHandler readNotificationHandler;
+  @Autowired CancelEventHandler cancelEventHandler;
+  @Autowired PublishEventHandler publishEventHandler;
+  @Autowired CompleteEventHandler completeEventHandler;
+  @Autowired UpdateSessionHandler updateSessionHandler;
+  @Autowired UpdateEventHandler updateEventHandler;
+  @Autowired UpdateRoomHandler updateRoomHandler;
+  @Autowired UpdateAccountHandler updateAccountHandler;
+  @Autowired CreateAccountHandler createAccountHandler;
+  @Autowired CreateSessionHandler createSessionHandler;
+  @Autowired AddBookmarkHandler addBookmarkHandler;
+  @Autowired CheckInEventHandler checkInEventHandler;
+  @Autowired CheckInSessionHandler checkInSessionHandler;
+  @Autowired EventReportQueryHandler eventReportQueryHandler;
+  @Autowired MyParticipationQueryHandler myParticipationQueryHandler;
+  @Autowired MyAgendaQueryHandler myAgendaQueryHandler;
   @Autowired IdentityAccess identity;
   @Autowired ParticipationStore store;
   @Autowired PlanningFacts facts;
@@ -115,57 +188,65 @@ class PostgresIntegrationTest {
   @Test
   void organizerCancellationRetainsEarlyAttendance() {
     published();
-    var r = registrations.register(p(6), id(101));
-    events.staff(p(2), id(101), List.of(id(4)));
+    var r = registerForEventHandler.execute(new RegisterForEventCommand(p(6), id(101)));
+    assignEventStaffHandler.execute(new AssignEventStaffCommand(p(2), id(101), List.of(id(4))));
     clock.time.set(Instant.parse("2026-12-03T01:45:00Z"));
-    var checked = attendance.checkIn(p(4), id(101), null, r.code());
-    events.transition(p(2), id(101), "cancel");
+    var checked = checkInEventHandler.execute(new CheckInEventCommand(p(4), id(101), r.code()));
+    cancelEventHandler.execute(new CancelEventCommand(p(2), id(101)));
     assertFalse(store.registration(r.id()).confirmed());
     assertEquals(checked.checkedInAt(), store.eventAttendance(r.id()).checkedInAt());
-    var report = read.report(p(2), id(101));
-    assertEquals(0L, report.get("confirmed"));
-    assertEquals(1L, report.get("checkedIn"));
-    assertNull(report.get("rate"));
-    assertEquals("INVALID_CODE", code(() -> attendance.checkIn(p(4), id(101), null, r.code())));
+    var report = eventReportQueryHandler.execute(new EventReportQuery(p(2), id(101)));
+    assertEquals(0, report.confirmed());
+    assertEquals(1, report.checkedIn());
+    assertNull(report.rate());
+    assertEquals(
+        "INVALID_CODE",
+        code(() -> checkInEventHandler.execute(new CheckInEventCommand(p(4), id(101), r.code()))));
   }
 
   @Test
   void capacityReductionRacesWithEventAndSessionAdmission() throws Exception {
     published();
-    registrations.register(p(6), id(101));
+    registerForEventHandler.execute(new RegisterForEventCommand(p(6), id(101)));
     var eventRace =
         race(
-            () -> registrations.register(p(7), id(101)),
+            () -> registerForEventHandler.execute(new RegisterForEventCommand(p(7), id(101))),
             () ->
-                events.edit(
-                    p(2),
-                    id(101),
-                    d ->
-                        new EventDetails(
-                            d.title(),
-                            d.description(),
-                            d.type(),
-                            d.timezone(),
-                            d.startsAt(),
-                            d.endsAt(),
-                            1,
-                            d.registrationOpensAt(),
-                            d.registrationClosesAt(),
-                            d.cancellationDeadline())));
+                updateEventHandler.execute(
+                    new UpdateEventCommand(
+                        p(2),
+                        id(101),
+                        new EventDetailsPatch(
+                            PatchField.keep(),
+                            PatchField.keep(),
+                            PatchField.keep(),
+                            PatchField.keep(),
+                            PatchField.keep(),
+                            PatchField.keep(),
+                            PatchField.set(1),
+                            PatchField.keep(),
+                            PatchField.keep(),
+                            PatchField.keep()))));
     assertEquals(1, eventRace.stream().filter("OK"::equals).count());
     assertTrue(eventRace.contains("EVENT_FULL") || eventRace.contains("INVALID_INPUT"));
     jdbc.update("update events set capacity=2 where id=?", id(101));
-    if (store.parent(id(101), id(7)) == null) registrations.register(p(7), id(101));
-    reservations.reserve(p(6), id(101), id(202));
+    if (store.parent(id(101), id(7)) == null)
+      registerForEventHandler.execute(new RegisterForEventCommand(p(7), id(101)));
+    reserveSessionHandler.execute(new ReserveSessionCommand(p(6), id(101), id(202)));
     var sessionRace =
         race(
-            () -> reservations.reserve(p(7), id(101), id(202)),
+            () -> reserveSessionHandler.execute(new ReserveSessionCommand(p(7), id(101), id(202))),
             () ->
-                sessions.edit(
-                    p(2),
-                    id(101),
-                    id(202),
-                    d -> new SessionDetails(d.title(), d.description(), d.mode(), 1)));
+                updateSessionHandler.execute(
+                    new UpdateSessionCommand(
+                        p(2),
+                        id(101),
+                        id(202),
+                        new SessionDetailsPatch(
+                            PatchField.keep(),
+                            PatchField.keep(),
+                            PatchField.keep(),
+                            PatchField.set(1)))));
     assertEquals(1, sessionRace.stream().filter("OK"::equals).count());
     assertTrue(sessionRace.contains("SESSION_FULL") || sessionRace.contains("INVALID_INPUT"));
     assertTrue(
@@ -197,7 +278,13 @@ class PostgresIntegrationTest {
                         return null;
                       }));
       assertTrue(locked.await(3, TimeUnit.SECONDS));
-      var attempt = pool.submit(() -> code(() -> registrations.register(p(6), id(101))));
+      var attempt =
+          pool.submit(
+              () ->
+                  code(
+                      () ->
+                          registerForEventHandler.execute(
+                              new RegisterForEventCommand(p(6), id(101)))));
       try {
         boolean waiting = false;
         long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(3);
@@ -225,10 +312,10 @@ class PostgresIntegrationTest {
   @Test
   void sessionCancellationRacesWithBooking() throws Exception {
     published();
-    registrations.register(p(6), id(101));
+    registerForEventHandler.execute(new RegisterForEventCommand(p(6), id(101)));
     race(
-        () -> sessions.cancel(p(2), id(101), id(202)),
-        () -> reservations.reserve(p(6), id(101), id(202)));
+        () -> cancelSessionHandler.execute(new CancelSessionCommand(p(2), id(101), id(202))),
+        () -> reserveSessionHandler.execute(new ReserveSessionCommand(p(6), id(101), id(202))));
     assertEquals(0, store.reservations(id(202)));
     assertEquals(
         "CANCELLED",
@@ -264,17 +351,18 @@ class PostgresIntegrationTest {
   }
 
   void published() {
-    sessions.schedule(
-        p(2),
-        id(101),
-        id(203),
-        new Allocation(
-            id(22),
-            Instant.parse("2026-12-03T03:00:00Z"),
-            Instant.parse("2026-12-03T04:00:00Z"),
-            Instant.parse("2026-11-29T02:00:00Z"),
-            Instant.parse("2026-12-03T03:00:00Z")));
-    events.transition(p(2), id(101), "publish");
+    scheduleSessionHandler.execute(
+        new ScheduleSessionCommand(
+            p(2),
+            id(101),
+            id(203),
+            new Allocation(
+                id(22),
+                Instant.parse("2026-12-03T03:00:00Z"),
+                Instant.parse("2026-12-03T04:00:00Z"),
+                Instant.parse("2026-11-29T02:00:00Z"),
+                Instant.parse("2026-12-03T03:00:00Z"))));
+    publishEventHandler.execute(new PublishEventCommand(p(2), id(101)));
   }
 
   String code(Runnable r) {
@@ -311,25 +399,27 @@ class PostgresIntegrationTest {
     jdbc.update("update events set capacity=1 where id=?", id(101));
     var outcomes =
         race(
-            () -> registrations.register(p(6), id(101)),
-            () -> registrations.register(p(7), id(101)));
+            () -> registerForEventHandler.execute(new RegisterForEventCommand(p(6), id(101))),
+            () -> registerForEventHandler.execute(new RegisterForEventCommand(p(7), id(101))));
     assertTrue(outcomes.contains("OK"));
     assertTrue(outcomes.contains("EVENT_FULL"));
     assertEquals(1, store.registrations(id(101)));
     jdbc.update("update events set capacity=2 where id=?", id(101));
     var user = store.parent(id(101), id(6)) != null ? p(6) : p(7);
-    assertEquals("ALREADY_REGISTERED", code(() -> registrations.register(user, id(101))));
+    assertEquals(
+        "ALREADY_REGISTERED",
+        code(() -> registerForEventHandler.execute(new RegisterForEventCommand(user, id(101)))));
   }
 
   @Test
   void IT02_lastReservedPlace() throws Exception {
     published();
-    registrations.register(p(6), id(101));
-    registrations.register(p(7), id(101));
+    registerForEventHandler.execute(new RegisterForEventCommand(p(6), id(101)));
+    registerForEventHandler.execute(new RegisterForEventCommand(p(7), id(101)));
     var outcomes =
         race(
-            () -> reservations.reserve(p(6), id(101), id(203)),
-            () -> reservations.reserve(p(7), id(101), id(203)));
+            () -> reserveSessionHandler.execute(new ReserveSessionCommand(p(6), id(101), id(203))),
+            () -> reserveSessionHandler.execute(new ReserveSessionCommand(p(7), id(101), id(203))));
     assertTrue(outcomes.contains("OK"));
     assertTrue(outcomes.contains("SESSION_FULL"));
     assertEquals(1, store.reservations(id(203)));
@@ -338,11 +428,11 @@ class PostgresIntegrationTest {
   @Test
   void IT03_personalOverlapAcrossSessions() throws Exception {
     published();
-    registrations.register(p(6), id(101));
+    registerForEventHandler.execute(new RegisterForEventCommand(p(6), id(101)));
     var outcomes =
         race(
-            () -> reservations.reserve(p(6), id(101), id(202)),
-            () -> reservations.reserve(p(6), id(101), id(203)));
+            () -> reserveSessionHandler.execute(new ReserveSessionCommand(p(6), id(101), id(202))),
+            () -> reserveSessionHandler.execute(new ReserveSessionCommand(p(6), id(101), id(203))));
     assertTrue(outcomes.contains("OK"));
     assertTrue(outcomes.contains("PERSONAL_SCHEDULE_CONFLICT"));
   }
@@ -356,7 +446,12 @@ class PostgresIntegrationTest {
             Instant.parse("2026-12-03T04:00:00Z"),
             Instant.parse("2026-11-29T02:00:00Z"),
             Instant.parse("2026-12-03T02:45:00Z"));
-    assertEquals("ROOM_CONFLICT", code(() -> sessions.schedule(p(2), id(101), id(203), proposal)));
+    assertEquals(
+        "ROOM_CONFLICT",
+        code(
+            () ->
+                scheduleSessionHandler.execute(
+                    new ScheduleSessionCommand(p(2), id(101), id(203), proposal))));
     published();
     assertEquals(
         "PUBLISHED",
@@ -366,9 +461,14 @@ class PostgresIntegrationTest {
   @Test
   void IT05_speakerConflictAcrossEvents() {
     published();
-    sessions.speakers(p(2), id(101), id(203), List.of(id(31)));
+    assignSessionSpeakersHandler.execute(
+        new AssignSessionSpeakersCommand(p(2), id(101), id(203), List.of(id(31))));
     assertEquals(
-        "SPEAKER_CONFLICT", code(() -> sessions.speakers(p(2), id(101), id(202), List.of(id(31)))));
+        "SPEAKER_CONFLICT",
+        code(
+            () ->
+                assignSessionSpeakersHandler.execute(
+                    new AssignSessionSpeakersCommand(p(2), id(101), id(202), List.of(id(31))))));
     assertEquals(
         1,
         jdbc.queryForObject(
@@ -379,8 +479,8 @@ class PostgresIntegrationTest {
   void IT06_eventCancellationAgainstRegister() throws Exception {
     published();
     race(
-        () -> registrations.register(p(6), id(101)),
-        () -> events.transition(p(2), id(101), "cancel"));
+        () -> registerForEventHandler.execute(new RegisterForEventCommand(p(6), id(101))),
+        () -> cancelEventHandler.execute(new CancelEventCommand(p(2), id(101))));
     assertEquals(0, store.registrations(id(101)));
     assertEquals(
         0,
@@ -395,8 +495,8 @@ class PostgresIntegrationTest {
     jdbc.update("update events set cancellation_deadline=starts_at where id=?", id(102));
     clock.time.set(Instant.parse("2026-12-01T01:45:00Z"));
     race(
-        () -> registrations.cancel(p(6), id(301)),
-        () -> attendance.checkIn(p(4), id(102), null, "EC-301-K7M"));
+        () -> cancelRegistrationHandler.execute(new CancelRegistrationCommand(p(6), id(301))),
+        () -> checkInEventHandler.execute(new CheckInEventCommand(p(4), id(102), "EC-301-K7M")));
     boolean cancelled = !store.registration(id(301)).confirmed();
     assertEquals(cancelled, store.eventAttendance(id(301)) == null);
   }
@@ -405,12 +505,13 @@ class PostgresIntegrationTest {
   void IT08_duplicateAttendanceIsImmutable() throws Exception {
     var outcomes =
         race(
-            () -> attendance.checkIn(p(4), id(102), null, "EC-301-K7M"),
-            () -> attendance.checkIn(p(4), id(102), null, "EC-301-K7M"));
+            () -> checkInEventHandler.execute(new CheckInEventCommand(p(4), id(102), "EC-301-K7M")),
+            () ->
+                checkInEventHandler.execute(new CheckInEventCommand(p(4), id(102), "EC-301-K7M")));
     assertEquals(List.of("OK", "OK"), outcomes);
     var original = store.eventAttendance(id(301));
     clock.time.set(Instant.parse("2026-12-02T12:00:00Z"));
-    var repeat = attendance.checkIn(p(4), id(102), null, "EC-301-K7M");
+    var repeat = checkInEventHandler.execute(new CheckInEventCommand(p(4), id(102), "EC-301-K7M"));
     assertEquals("EXISTING", repeat.outcome());
     assertEquals(original.checkedInAt(), repeat.checkedInAt());
   }
@@ -418,8 +519,8 @@ class PostgresIntegrationTest {
   @Test
   void IT09_rollbackAfterParentWrite() {
     published();
-    var r = registrations.register(p(6), id(101));
-    reservations.reserve(p(6), id(101), id(203));
+    var r = registerForEventHandler.execute(new RegisterForEventCommand(p(6), id(101)));
+    reserveSessionHandler.execute(new ReserveSessionCommand(p(6), id(101), id(203)));
     var broken =
         (ParticipationStore)
             java.lang.reflect.Proxy.newProxyInstance(
@@ -434,8 +535,10 @@ class PostgresIntegrationTest {
                     throw e.getCause();
                   }
                 });
-    var command = new RegistrationCommands(broken, facts, actors, tx, clock, () -> "unused");
-    assertThrows(BusinessFailure.class, () -> command.cancel(p(6), r.id()));
+    var command =
+        new CancelRegistrationHandler(broken, broken, broken, broken, facts, actors, tx, clock);
+    assertThrows(
+        BusinessFailure.class, () -> command.execute(new CancelRegistrationCommand(p(6), r.id())));
     assertTrue(store.registration(r.id()).confirmed());
     assertEquals(1, store.reservations(id(203)));
   }
@@ -446,18 +549,28 @@ class PostgresIntegrationTest {
         "ACTIVE_REFERENCES",
         code(
             () ->
-                catalog.room(
-                    p(2),
-                    new ecms.planning.domain.Catalogue.Room(id(23), id(12), "Studio C", 1, true),
-                    true)));
+                updateRoomHandler.execute(
+                    new UpdateRoomCommand(
+                        p(2),
+                        id(23),
+                        new RoomPatch(
+                            PatchField.set(id(12)),
+                            PatchField.set("Studio C"),
+                            PatchField.set(1),
+                            PatchField.set(true))))));
     assertEquals(
         "INVALID_INPUT",
         code(
             () ->
-                catalog.room(
-                    p(2),
-                    new ecms.planning.domain.Catalogue.Room(id(23), id(11), "Studio C", 16, true),
-                    true)));
+                updateRoomHandler.execute(
+                    new UpdateRoomCommand(
+                        p(2),
+                        id(23),
+                        new RoomPatch(
+                            PatchField.set(id(11)),
+                            PatchField.set("Studio C"),
+                            PatchField.set(16),
+                            PatchField.set(true))))));
   }
 
   @Test
@@ -466,24 +579,33 @@ class PostgresIntegrationTest {
         "ACTIVE_REFERENCES",
         code(
             () ->
-                accounts.save(
-                    p(1),
-                    id(2),
-                    new AccountCommands.Input("lan@example.test", "Lan", "ATTENDEE", true, null))));
+                updateAccountHandler.execute(
+                    new UpdateAccountCommand(
+                        p(1),
+                        id(2),
+                        new AccountDataPatch(
+                            PatchField.set("lan@example.test"),
+                            PatchField.set("Lan"),
+                            PatchField.set("ATTENDEE"),
+                            PatchField.set(true))))));
     assertEquals(
         "ACTIVE_REFERENCES",
         code(
             () ->
-                accounts.save(
-                    p(1),
-                    id(6),
-                    new AccountCommands.Input(
-                        "mai@example.test", "Mai", "ATTENDEE", false, null))));
+                updateAccountHandler.execute(
+                    new UpdateAccountCommand(
+                        p(1),
+                        id(6),
+                        new AccountDataPatch(
+                            PatchField.set("mai@example.test"),
+                            PatchField.set("Mai"),
+                            PatchField.set("ATTENDEE"),
+                            PatchField.set(false))))));
   }
 
   @Test
   void IT12_reconstitutedFactsSurviveNewConnection() throws Exception {
-    attendance.checkIn(p(4), id(102), null, "EC-301-K7M");
+    checkInEventHandler.execute(new CheckInEventCommand(p(4), id(102), "EC-301-K7M"));
     try (var connection = jdbc.getDataSource().getConnection();
         var stmt =
             connection.prepareStatement(
@@ -499,24 +621,32 @@ class PostgresIntegrationTest {
   @Test
   void IT13_concurrentLastAdministrator() throws Exception {
     UUID second =
-        accounts.save(
-            p(1),
-            null,
-            new AccountCommands.Input(
-                "second@example.test", "Second", "ADMIN", true, "EcmsDemo-26!"));
+        createAccountHandler.execute(
+            new CreateAccountCommand(
+                p(1),
+                new AccountData("second@example.test", "Second", "ADMIN", true, "EcmsDemo-26!")));
     var outcomes =
         race(
             () ->
-                accounts.save(
-                    p(1),
-                    id(1),
-                    new AccountCommands.Input("admin@example.test", "An", "ATTENDEE", true, null)),
+                updateAccountHandler.execute(
+                    new UpdateAccountCommand(
+                        p(1),
+                        id(1),
+                        new AccountDataPatch(
+                            PatchField.set("admin@example.test"),
+                            PatchField.set("An"),
+                            PatchField.set("ATTENDEE"),
+                            PatchField.set(true)))),
             () ->
-                accounts.save(
-                    new Principal(second, 0),
-                    second,
-                    new AccountCommands.Input(
-                        "second@example.test", "Second", "ATTENDEE", true, null)));
+                updateAccountHandler.execute(
+                    new UpdateAccountCommand(
+                        new Principal(second, 0),
+                        second,
+                        new AccountDataPatch(
+                            PatchField.set("second@example.test"),
+                            PatchField.set("Second"),
+                            PatchField.set("ATTENDEE"),
+                            PatchField.set(true)))));
     assertTrue(outcomes.contains("LAST_ADMIN"));
     assertEquals(
         1,
@@ -526,27 +656,45 @@ class PostgresIntegrationTest {
 
   @Test
   void IT14_revocationDoesNotResurrectAndUnassignmentIsImmediate() {
-    accounts.save(
-        p(1),
-        id(5),
-        new AccountCommands.Input("relief@example.test", "Relief", "STAFF", false, null));
-    accounts.save(
-        p(1),
-        id(5),
-        new AccountCommands.Input("relief@example.test", "Relief", "STAFF", true, null));
+    updateAccountHandler.execute(
+        new UpdateAccountCommand(
+            p(1),
+            id(5),
+            new AccountDataPatch(
+                PatchField.set("relief@example.test"),
+                PatchField.set("Relief"),
+                PatchField.set("STAFF"),
+                PatchField.set(false))));
+    updateAccountHandler.execute(
+        new UpdateAccountCommand(
+            p(1),
+            id(5),
+            new AccountDataPatch(
+                PatchField.set("relief@example.test"),
+                PatchField.set("Relief"),
+                PatchField.set("STAFF"),
+                PatchField.set(true))));
     assertEquals("UNAUTHENTICATED", code(() -> identity.current(p(5))));
-    events.staff(p(2), id(102), List.of());
-    assertEquals("NOT_FOUND", code(() -> attendance.checkIn(p(4), id(102), null, "EC-301-K7M")));
+    assignEventStaffHandler.execute(new AssignEventStaffCommand(p(2), id(102), List.of()));
+    assertEquals(
+        "NOT_FOUND",
+        code(
+            () ->
+                checkInEventHandler.execute(new CheckInEventCommand(p(4), id(102), "EC-301-K7M"))));
   }
 
   @Test
   void IT15_postPublicationDraftAndFrozenBooking() {
     published();
     UUID draft =
-        sessions.save(p(2), id(101), null, new SessionDetails("Private later", "", "OPEN", 1));
-    assertThrows(BusinessFailure.class, () -> reservations.reserve(p(6), id(101), draft));
-    var r = registrations.register(p(6), id(101));
-    reservations.reserve(p(6), id(101), id(202));
+        createSessionHandler.execute(
+            new CreateSessionCommand(
+                p(2), id(101), new SessionDetails("Private later", "", "OPEN", 1)));
+    assertThrows(
+        BusinessFailure.class,
+        () -> reserveSessionHandler.execute(new ReserveSessionCommand(p(6), id(101), draft)));
+    var r = registerForEventHandler.execute(new RegisterForEventCommand(p(6), id(101)));
+    reserveSessionHandler.execute(new ReserveSessionCommand(p(6), id(101), id(202)));
     var a =
         new Allocation(
             id(23),
@@ -554,15 +702,20 @@ class PostgresIntegrationTest {
             Instant.parse("2026-12-03T05:00:00Z"),
             Instant.parse("2026-11-29T02:00:00Z"),
             Instant.parse("2026-12-03T03:15:00Z"));
-    assertEquals("INVALID_STATE", code(() -> sessions.schedule(p(2), id(101), id(202), a)));
+    assertEquals(
+        "INVALID_STATE",
+        code(
+            () ->
+                scheduleSessionHandler.execute(
+                    new ScheduleSessionCommand(p(2), id(101), id(202), a))));
   }
 
   @Test
   void IT16_notificationAndCascadeCommitTogether() {
     published();
-    var r = registrations.register(p(6), id(101));
-    reservations.reserve(p(6), id(101), id(203));
-    events.transition(p(2), id(101), "cancel");
+    var r = registerForEventHandler.execute(new RegisterForEventCommand(p(6), id(101)));
+    reserveSessionHandler.execute(new ReserveSessionCommand(p(6), id(101), id(203)));
+    cancelEventHandler.execute(new CancelEventCommand(p(2), id(101)));
     assertFalse(store.registration(r.id()).confirmed());
     assertEquals(0, store.reservations(id(203)));
     assertEquals(
@@ -573,7 +726,7 @@ class PostgresIntegrationTest {
             Integer.class,
             id(6),
             id(101)));
-    events.transition(p(2), id(101), "cancel");
+    cancelEventHandler.execute(new CancelEventCommand(p(2), id(101)));
     assertEquals(
         1,
         jdbc.queryForObject(
@@ -589,7 +742,9 @@ class PostgresIntegrationTest {
         "alter table notifications add constraint injected_failure"
             + " check(type<>'REGISTRATION_CONFIRMED') not valid");
     try {
-      assertThrows(Exception.class, () -> registrations.register(p(6), id(101)));
+      assertThrows(
+          Exception.class,
+          () -> registerForEventHandler.execute(new RegisterForEventCommand(p(6), id(101))));
       assertEquals(0, store.registrations(id(101)));
     } finally {
       jdbc.execute("alter table notifications drop constraint injected_failure");
@@ -598,13 +753,15 @@ class PostgresIntegrationTest {
 
   @Test
   void IT18_exactWindowAndMissedStartCompletion() {
-    events.transition(p(2), id(107), "complete");
+    completeEventHandler.execute(new CompleteEventCommand(p(2), id(107)));
     assertEquals(
         "COMPLETED",
         jdbc.queryForObject("select status from events where id=?", String.class, id(107)));
     published();
     clock.time.set(Instant.parse("2026-12-03T01:00:00Z"));
-    assertEquals("REGISTRATION_CLOSED", code(() -> registrations.register(p(6), id(101))));
+    assertEquals(
+        "REGISTRATION_CLOSED",
+        code(() -> registerForEventHandler.execute(new RegisterForEventCommand(p(6), id(101)))));
   }
 
   @Test
@@ -613,8 +770,13 @@ class PostgresIntegrationTest {
         org.springframework.dao.DataIntegrityViolationException.class,
         () ->
             jdbc.update("insert into agenda_items values(?,?,?,now())", id(301), id(202), id(102)));
-    assertEquals("NOT_FOUND", code(() -> registrations.cancel(p(7), id(301))));
-    assertEquals("NOT_FOUND", code(() -> events.transition(p(3), id(101), "publish")));
+    assertEquals(
+        "NOT_FOUND",
+        code(
+            () -> cancelRegistrationHandler.execute(new CancelRegistrationCommand(p(7), id(301)))));
+    assertEquals(
+        "NOT_FOUND",
+        code(() -> publishEventHandler.execute(new PublishEventCommand(p(3), id(101)))));
   }
 
   @Test
@@ -627,21 +789,28 @@ class PostgresIntegrationTest {
         "INVALID_INPUT",
         code(
             () ->
-                events.edit(
-                    p(2),
-                    id(101),
-                    d ->
-                        new EventDetails(
-                            d.title(),
-                            d.description(),
-                            d.type(),
-                            d.timezone(),
-                            d.startsAt(),
-                            d.startsAt().plusSeconds(600),
-                            d.capacity(),
-                            d.registrationOpensAt(),
-                            d.registrationClosesAt(),
-                            d.cancellationDeadline()))));
+                updateEventHandler.execute(
+                    new UpdateEventCommand(
+                        p(2),
+                        id(101),
+                        new EventDetailsPatch(
+                            PatchField.keep(),
+                            PatchField.keep(),
+                            PatchField.keep(),
+                            PatchField.keep(),
+                            PatchField.keep(),
+                            PatchField.set(
+                                ((java.sql.Timestamp)
+                                        jdbc.queryForObject(
+                                            "select starts_at from events where id=?",
+                                            java.sql.Timestamp.class,
+                                            id(101)))
+                                    .toInstant()
+                                    .plusSeconds(600)),
+                            PatchField.keep(),
+                            PatchField.keep(),
+                            PatchField.keep(),
+                            PatchField.keep())))));
     assertEquals(
         old,
         jdbc.queryForObject(
@@ -652,35 +821,43 @@ class PostgresIntegrationTest {
   @Test
   void IT21_cancelAndReregisterRetainsHistory() {
     published();
-    var first = registrations.register(p(6), id(101));
-    personal.bookmark(p(6), first.id(), id(201), false);
-    registrations.cancel(p(6), first.id());
-    var second = registrations.register(p(6), id(101));
+    var first = registerForEventHandler.execute(new RegisterForEventCommand(p(6), id(101)));
+    addBookmarkHandler.execute(new AddBookmarkCommand(p(6), first.id(), id(201)));
+    cancelRegistrationHandler.execute(new CancelRegistrationCommand(p(6), first.id()));
+    var second = registerForEventHandler.execute(new RegisterForEventCommand(p(6), id(101)));
     assertNotEquals(first.id(), second.id());
     assertNotEquals(first.code(), second.code());
     assertNull(store.byCode(id(101), first.code()));
-    assertEquals(0, ((List<?>) read.personal(p(6)).get("bookmarks")).size());
+    assertEquals(
+        0,
+        ((List<?>) myParticipationQueryHandler.execute(new MyParticipationQuery(p(6))).bookmarks())
+            .size());
   }
 
   @Test
   void IT22_mergedAgendaReadOwnershipAndReport() {
-    personal.bookmark(p(6), id(301), id(205), false);
-    var agenda = read.agenda(p(6), new ReadOptions(0, 25, "startsAt", Map.of()));
+    addBookmarkHandler.execute(new AddBookmarkCommand(p(6), id(301), id(205)));
+    var agenda =
+        myAgendaQueryHandler.execute(
+            new MyAgendaQuery(p(6), new ReadOptions(0, 25, "startsAt", Map.of())));
     assertEquals(1, agenda.total());
-    assertEquals(true, agenda.items().getFirst().get("bookmarked"));
-    assertEquals(true, agenda.items().getFirst().get("reserved"));
-    personal.read(p(6), id(501));
+    assertEquals(true, agenda.items().getFirst().bookmarked());
+    assertEquals(true, agenda.items().getFirst().reserved());
+    readNotificationHandler.execute(new ReadNotificationCommand(p(6), id(501)));
     var at =
         jdbc.queryForObject(
             "select read_at from notifications where id=?", java.sql.Timestamp.class, id(501));
     clock.time.set(clock.instant().plusSeconds(5));
-    personal.read(p(6), id(501));
+    readNotificationHandler.execute(new ReadNotificationCommand(p(6), id(501)));
     assertEquals(
         at,
         jdbc.queryForObject(
             "select read_at from notifications where id=?", java.sql.Timestamp.class, id(501)));
-    assertEquals("NOT_FOUND", code(() -> personal.read(p(7), id(501))));
-    assertEquals(3L, read.report(p(2), id(102)).get("confirmed"));
+    assertEquals(
+        "NOT_FOUND",
+        code(() -> readNotificationHandler.execute(new ReadNotificationCommand(p(7), id(501)))));
+    assertEquals(
+        3, eventReportQueryHandler.execute(new EventReportQuery(p(2), id(102))).confirmed());
   }
 
   @Test
@@ -695,8 +872,12 @@ class PostgresIntegrationTest {
     var open = new Allocation(id(21), reserved.startsAt(), reserved.endsAt(), null, null);
     var outcomes =
         race(
-            () -> sessions.schedule(p(2), id(101), id(203), reserved),
-            () -> sessions.schedule(p(3), id(103), id(207), open));
+            () ->
+                scheduleSessionHandler.execute(
+                    new ScheduleSessionCommand(p(2), id(101), id(203), reserved)),
+            () ->
+                scheduleSessionHandler.execute(
+                    new ScheduleSessionCommand(p(3), id(103), id(207), open)));
     assertTrue(outcomes.contains("OK"));
     assertTrue(outcomes.contains("ROOM_CONFLICT"));
   }
@@ -705,16 +886,28 @@ class PostgresIntegrationTest {
   void concurrentSpeakerAssignmentsAcrossTwoOwners() throws Exception {
     var outcomes =
         race(
-            () -> sessions.speakers(p(2), id(101), id(201), List.of(id(31))),
-            () -> sessions.speakers(p(3), id(103), id(207), List.of(id(31))));
+            () ->
+                assignSessionSpeakersHandler.execute(
+                    new AssignSessionSpeakersCommand(p(2), id(101), id(201), List.of(id(31)))),
+            () ->
+                assignSessionSpeakersHandler.execute(
+                    new AssignSessionSpeakersCommand(p(3), id(103), id(207), List.of(id(31)))));
     assertTrue(outcomes.contains("OK"));
     assertTrue(outcomes.contains("SPEAKER_CONFLICT"));
   }
 
   @Test
   void concurrentRoomReductionAndNewAllocation() throws Exception {
-    sessions.save(
-        p(2), id(101), id(203), new SessionDetails("SQL Lab", "", "RESERVATION_REQUIRED", 20));
+    updateSessionHandler.execute(
+        new UpdateSessionCommand(
+            p(2),
+            id(101),
+            id(203),
+            new SessionDetailsPatch(
+                PatchField.set("SQL Lab"),
+                PatchField.set(""),
+                PatchField.set("RESERVATION_REQUIRED"),
+                PatchField.set(20))));
     var allocation =
         new Allocation(
             id(22),
@@ -724,22 +917,31 @@ class PostgresIntegrationTest {
             Instant.parse("2026-12-03T03:00:00Z"));
     var outcomes =
         race(
-            () -> sessions.schedule(p(2), id(101), id(203), allocation),
             () ->
-                catalog.room(
-                    p(3),
-                    new ecms.planning.domain.Catalogue.Room(id(22), id(11), "Lab B", 16, true),
-                    true));
+                scheduleSessionHandler.execute(
+                    new ScheduleSessionCommand(p(2), id(101), id(203), allocation)),
+            () ->
+                updateRoomHandler.execute(
+                    new UpdateRoomCommand(
+                        p(3),
+                        id(22),
+                        new RoomPatch(
+                            PatchField.set(id(11)),
+                            PatchField.set("Lab B"),
+                            PatchField.set(16),
+                            PatchField.set(true)))));
     assertEquals(1, outcomes.stream().filter("OK"::equals).count());
     assertTrue(outcomes.contains("INVALID_INPUT") || outcomes.contains("ACTIVE_REFERENCES"));
   }
 
   @Test
   void cancellationVersusFirstSessionAttendance() throws Exception {
-    attendance.checkIn(p(4), id(102), null, "EC-301-K7M");
+    checkInEventHandler.execute(new CheckInEventCommand(p(4), id(102), "EC-301-K7M"));
     race(
-        () -> reservations.cancel(p(6), id(401)),
-        () -> attendance.checkIn(p(4), id(102), id(205), "EC-301-K7M"));
+        () -> cancelReservationHandler.execute(new CancelReservationCommand(p(6), id(401))),
+        () ->
+            checkInSessionHandler.execute(
+                new CheckInSessionCommand(p(4), id(102), id(205), "EC-301-K7M")));
     assertEquals(!store.reservation(id(401)).confirmed(), store.sessionAttendance(id(401)) == null);
   }
 
@@ -756,5 +958,47 @@ class PostgresIntegrationTest {
           java.sql.SQLException.class,
           () -> statement.executeUpdate("delete from session_attendance"));
     }
+  }
+
+  @Test
+  void readRoundTripsStayBoundedAcrossMultipleEventsAndSessions() {
+    var calls = new java.util.concurrent.atomic.AtomicInteger();
+    var source =
+        new org.springframework.jdbc.datasource.DelegatingDataSource(jdbc.getDataSource()) {
+          @Override
+          public java.sql.Connection getConnection() throws java.sql.SQLException {
+            var connection = super.getConnection();
+            return (java.sql.Connection)
+                java.lang.reflect.Proxy.newProxyInstance(
+                    getClass().getClassLoader(),
+                    new Class[] {java.sql.Connection.class},
+                    (proxy, method, args) -> {
+                      if (method.getName().equals("prepareStatement")
+                          || method.getName().equals("createStatement")) calls.incrementAndGet();
+                      try {
+                        return method.invoke(connection, args);
+                      } catch (java.lang.reflect.InvocationTargetException ex) {
+                        throw ex.getCause();
+                      }
+                    });
+          }
+        };
+    var projection = new ecms.infrastructure.ProjectionSql(new JdbcTemplate(source), tx);
+    var mappings = new ecms.infrastructure.ProjectionMapper(mapper);
+    var events =
+        new ecms.planning.infrastructure.persistence.dao.JdbcPlanningRead(
+            mappings, projection, tx, clock);
+    var participation =
+        new ecms.participation.infrastructure.persistence.dao.JdbcParticipationRead(
+            mappings, projection, tx, clock);
+    var options = new ReadOptions(0, 100, "startsAt", Map.of());
+    assertTrue(events.browseEvents(options).items().size() > 1);
+    assertEquals(2, calls.getAndSet(0));
+    assertTrue(events.eventWorkspace(p(2), id(101)).sessions().size() > 1);
+    assertTrue(calls.getAndSet(0) <= 10);
+    assertTrue(participation.eventReport(p(2), id(101)).sessions().size() > 1);
+    assertTrue(calls.getAndSet(0) <= 5);
+    participation.myParticipation(p(6));
+    assertTrue(calls.get() <= 10);
   }
 }

@@ -1,17 +1,35 @@
 package ecms.bootstrap;
 
-import ecms.identity.adapter.jdbc.*;
-import ecms.identity.application.*;
+import ecms.identity.application.ActiveReferences;
+import ecms.identity.application.IdentityService;
+import ecms.identity.application.LoginAttempts;
+import ecms.identity.application.PasswordHasher;
+import ecms.identity.application.ports.repositories.AccountStore;
 import ecms.identity.application.publicapi.IdentityAccess;
-import ecms.infrastructure.*;
-import ecms.participation.adapter.jdbc.*;
-import ecms.participation.application.*;
+import ecms.identity.infrastructure.persistence.dao.JdbcIdentityRead;
+import ecms.identity.infrastructure.persistence.repositories.JdbcAccountStore;
+import ecms.infrastructure.ProjectionMapper;
+import ecms.infrastructure.ProjectionSql;
+import ecms.infrastructure.SpringTransactionRunner;
+import ecms.participation.application.ParticipationEffects;
+import ecms.participation.application.PlanningFacts;
+import ecms.participation.application.ports.repositories.ParticipationStore;
 import ecms.participation.application.publicapi.ParticipationAccess;
-import ecms.planning.adapter.jdbc.*;
-import ecms.planning.application.*;
+import ecms.participation.infrastructure.persistence.dao.JdbcParticipationRead;
+import ecms.participation.infrastructure.persistence.repositories.JdbcParticipationStore;
+import ecms.planning.application.ParticipationImpact;
+import ecms.planning.application.PlanningFactsService;
+import ecms.planning.application.ports.repositories.CatalogStore;
+import ecms.planning.application.ports.repositories.PlanningStore;
 import ecms.planning.application.publicapi.PlanningAccess;
-import ecms.planning.domain.SchedulingPolicy;
-import ecms.shared.*;
+import ecms.planning.domain.policies.SchedulingPolicy;
+import ecms.planning.infrastructure.persistence.dao.JdbcPlanningRead;
+import ecms.planning.infrastructure.persistence.repositories.JdbcCatalogStore;
+import ecms.planning.infrastructure.persistence.repositories.JdbcPlanningStore;
+import ecms.shared.BusinessFailure;
+import ecms.shared.Principal;
+import ecms.shared.Role;
+import ecms.shared.TransactionRunner;
 import java.time.*;
 import java.util.*;
 import org.springframework.beans.factory.annotation.Value;
@@ -23,6 +41,25 @@ import org.springframework.transaction.PlatformTransactionManager;
 @Configuration
 public class Composition {
   @Bean
+  java.util.function.Supplier<String> registrationCodes() {
+    var random = new java.security.SecureRandom();
+    return () -> {
+      var code = new StringBuilder();
+      String alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      for (int i = 0; i < 32; i++) {
+        if (i > 0 && i % 4 == 0) code.append('-');
+        code.append(alphabet.charAt(random.nextInt(32)));
+      }
+      return code.toString();
+    };
+  }
+
+  @Bean
+  LoginAttempts loginAttempts() {
+    return new LoginAttempts(System::nanoTime);
+  }
+
+  @Bean
   Clock clock(@Value("${ecms.demo:false}") boolean demo) {
     return demo
         ? Clock.fixed(Instant.parse("2026-12-01T03:10:00Z"), ZoneOffset.UTC)
@@ -32,6 +69,11 @@ public class Composition {
   @Bean
   TransactionRunner transactions(PlatformTransactionManager m) {
     return new SpringTransactionRunner(m);
+  }
+
+  @Bean
+  ProjectionMapper projectionMapper(com.fasterxml.jackson.databind.ObjectMapper mapper) {
+    return new ProjectionMapper(mapper);
   }
 
   @Bean
@@ -94,24 +136,18 @@ public class Composition {
   }
 
   @Bean
-  AccountCommands accountCommands(
-      AccountStore s, IdentityAccess a, ActiveReferences r, PasswordHasher h, TransactionRunner t) {
-    return new AccountCommands(s, a, r, h, t);
-  }
-
-  @Bean
   ecms.planning.application.ActorAccess planningActors(IdentityAccess i) {
     return new ecms.planning.application.ActorAccess() {
-      public String current(Principal p) {
+      public Role current(Principal p) {
         return i.current(p).role();
       }
 
-      public String lock(Principal p, List<UUID> ids) {
+      public Role lock(Principal p, List<UUID> ids) {
         var a = i.lock(p, ids);
         for (var id : ids) {
           var subject = i.subject(id);
           BusinessFailure.require(
-              subject.active() && subject.role().equals("STAFF"),
+              subject.active() && subject.role() == Role.STAFF,
               "NOT_ELIGIBLE",
               "Choose active staff.");
         }
@@ -123,11 +159,11 @@ public class Composition {
   @Bean
   ecms.participation.application.ActorAccess participationActors(IdentityAccess i) {
     return new ecms.participation.application.ActorAccess() {
-      public String current(Principal p) {
+      public Role current(Principal p) {
         return i.current(p).role();
       }
 
-      public String lock(Principal p, List<UUID> ids) {
+      public Role lock(Principal p, List<UUID> ids) {
         return i.lock(p, ids).role();
       }
     };
@@ -205,108 +241,19 @@ public class Composition {
   }
 
   @Bean
-  EventCommands events(
-      PlanningStore s,
-      ecms.planning.application.ActorAccess a,
-      ParticipationImpact i,
-      TransactionRunner t,
-      Clock c,
-      SchedulingPolicy p) {
-    return new EventCommands(s, a, i, t, c, p);
+  JdbcIdentityRead identityRead(ProjectionMapper projections, ProjectionSql s) {
+    return new JdbcIdentityRead(projections, s);
   }
 
   @Bean
-  SessionCommands sessions(
-      PlanningStore s,
-      ecms.planning.application.ActorAccess a,
-      ParticipationImpact i,
-      TransactionRunner t,
-      Clock c,
-      SchedulingPolicy p) {
-    return new SessionCommands(s, a, i, t, c, p);
+  JdbcPlanningRead planningRead(
+      ProjectionMapper projections, ProjectionSql s, TransactionRunner t, Clock clock) {
+    return new JdbcPlanningRead(projections, s, t, clock);
   }
 
   @Bean
-  CatalogCommands catalog(
-      ecms.planning.application.ActorAccess a, CatalogStore s, TransactionRunner t, Clock c) {
-    return new CatalogCommands(a, s, t, c);
-  }
-
-  @Bean
-  RegistrationCommands registrations(
-      ParticipationStore s,
-      PlanningFacts p,
-      ecms.participation.application.ActorAccess a,
-      TransactionRunner t,
-      Clock c) {
-    var random = new java.security.SecureRandom();
-    return new RegistrationCommands(
-        s,
-        p,
-        a,
-        t,
-        c,
-        () -> {
-          byte[] bytes = new byte[20];
-          random.nextBytes(bytes);
-          String alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-          StringBuilder code = new StringBuilder();
-          int bits = 0, value = 0;
-          for (byte b : bytes) {
-            value = (value << 8) | (b & 255);
-            bits += 8;
-            while (bits >= 5) {
-              bits -= 5;
-              if (!code.isEmpty() && code.length() % 5 == 4) code.append('-');
-              code.append(alphabet.charAt((value >> bits) & 31));
-            }
-          }
-          return code.toString();
-        });
-  }
-
-  @Bean
-  ReservationCommands reservations(
-      ParticipationStore s,
-      PlanningFacts p,
-      ecms.participation.application.ActorAccess a,
-      TransactionRunner t,
-      Clock c) {
-    return new ReservationCommands(s, p, a, t, c);
-  }
-
-  @Bean
-  AttendanceCommands attendance(
-      ParticipationStore s,
-      PlanningFacts p,
-      ecms.participation.application.ActorAccess a,
-      TransactionRunner t,
-      Clock c) {
-    return new AttendanceCommands(s, p, a, t, c);
-  }
-
-  @Bean
-  PersonalCommands personal(
-      ParticipationStore s,
-      PlanningFacts p,
-      ecms.participation.application.ActorAccess a,
-      TransactionRunner t,
-      Clock c) {
-    return new PersonalCommands(s, p, a, t, c);
-  }
-
-  @Bean
-  IdentityRead identityRead(ProjectionSql s) {
-    return new JdbcIdentityRead(s);
-  }
-
-  @Bean
-  PlanningRead planningRead(ProjectionSql s, TransactionRunner t, Clock clock) {
-    return new JdbcPlanningRead(s, t, clock);
-  }
-
-  @Bean
-  ParticipationRead participationRead(ProjectionSql s, TransactionRunner t, Clock clock) {
-    return new JdbcParticipationRead(s, t, clock);
+  JdbcParticipationRead participationRead(
+      ProjectionMapper projections, ProjectionSql s, TransactionRunner t, Clock clock) {
+    return new JdbcParticipationRead(projections, s, t, clock);
   }
 }

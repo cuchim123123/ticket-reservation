@@ -2,9 +2,16 @@ package ecms;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import ecms.participation.domain.*;
-import ecms.planning.domain.*;
-import ecms.shared.*;
+import ecms.participation.domain.entities.Registration;
+import ecms.participation.domain.policies.AdmissionPolicy;
+import ecms.participation.domain.policies.AttendancePolicy;
+import ecms.planning.domain.entities.Event;
+import ecms.planning.domain.valueobjects.EventDetails;
+import ecms.shared.BusinessFailure;
+import ecms.shared.EventStatus;
+import ecms.shared.SessionStatus;
+import ecms.shared.TimeRange;
+import ecms.shared.Values;
 import java.time.*;
 import java.util.*;
 import org.junit.jupiter.api.*;
@@ -41,8 +48,8 @@ class DomainTest {
     policy.evaluate(
         new AdmissionPolicy.Context(
             true,
-            "ONGOING",
-            "SCHEDULED",
+            EventStatus.ONGOING,
+            SessionStatus.SCHEDULED,
             now.plusSeconds(1000),
             now.minusSeconds(5),
             now.plusSeconds(500),
@@ -58,8 +65,8 @@ class DomainTest {
                 policy.evaluate(
                     new AdmissionPolicy.Context(
                         true,
-                        "ONGOING",
-                        "SCHEDULED",
+                        EventStatus.ONGOING,
+                        SessionStatus.SCHEDULED,
                         now.plusSeconds(1000),
                         now.minusSeconds(5),
                         now.plusSeconds(500),
@@ -78,7 +85,8 @@ class DomainTest {
         new Registration(
             id, UUID.randomUUID(), UUID.randomUUID(), "old", "CANCELLED", now.minusSeconds(5), now);
     assertSame(
-        record, record.cancel(now.minusSeconds(10), "CANCELLED", true, now.plusSeconds(100)));
+        record,
+        record.cancel(now.minusSeconds(10), EventStatus.CANCELLED, true, now.plusSeconds(100)));
     assertEquals(id, record.id());
     assertEquals("old", record.code());
   }
@@ -88,10 +96,12 @@ class DomainTest {
     var policy = new AttendancePolicy();
     var start = now.plusSeconds(1800);
     var end = start.plusSeconds(3600);
-    policy.firstEntry("PUBLISHED", start, end, now);
+    policy.firstEntry(EventStatus.PUBLISHED, start, end, now);
     assertThrows(
-        BusinessFailure.class, () -> policy.firstEntry("PUBLISHED", start, end, now.minusNanos(1)));
-    assertThrows(BusinessFailure.class, () -> policy.firstEntry("PUBLISHED", start, end, end));
+        BusinessFailure.class,
+        () -> policy.firstEntry(EventStatus.PUBLISHED, start, end, now.minusNanos(1)));
+    assertThrows(
+        BusinessFailure.class, () -> policy.firstEntry(EventStatus.PUBLISHED, start, end, end));
   }
 
   @Test
@@ -115,6 +125,6 @@ class DomainTest {
         Event.restore(UUID.randomUUID(), UUID.randomUUID(), d, "PUBLISHED", now.minusSeconds(2000));
     assertThrows(BusinessFailure.class, () -> published.start(now));
     published.complete(now);
-    assertEquals("COMPLETED", published.status());
+    assertEquals(EventStatus.COMPLETED, published.status());
   }
 }

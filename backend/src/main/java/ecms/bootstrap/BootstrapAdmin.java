@@ -1,7 +1,8 @@
 package ecms.bootstrap;
 
-import ecms.identity.application.*;
-import ecms.identity.domain.Account;
+import ecms.identity.application.PasswordHasher;
+import ecms.identity.application.ports.repositories.AccountStore;
+import ecms.identity.domain.entities.Account;
 import ecms.shared.TransactionRunner;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;

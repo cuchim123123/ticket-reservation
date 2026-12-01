@@ -1,9 +1,10 @@
 package ecms.infrastructure.web;
 
 import com.fasterxml.jackson.databind.*;
-import com.fasterxml.jackson.databind.node.ObjectNode;
-import ecms.shared.*;
-import java.time.Instant;
+import ecms.shared.BusinessFailure;
+import ecms.shared.PatchField;
+import ecms.shared.Principal;
+import ecms.shared.ReadOptions;
 import java.util.*;
 
 public final class WebInput {
@@ -29,33 +30,10 @@ public final class WebInput {
     }
   }
 
-  public static <T> T merge(
-      ObjectMapper mapper,
-      Map<String, Object> patch,
-      T current,
-      Class<T> type,
-      Set<String> allowed) {
-    BusinessFailure.require(
-        !patch.isEmpty() && allowed.containsAll(patch.keySet()),
-        "INVALID_REQUEST",
-        "Only writable properties may be submitted.");
-    ObjectNode base = mapper.valueToTree(current);
-    patch.forEach((k, v) -> base.set(k, mapper.valueToTree(v)));
-    try {
-      return mapper.treeToValue(base, type);
-    } catch (Exception e) {
-      Throwable cause = e;
-      while (cause.getCause() != null) cause = cause.getCause();
-      if (cause instanceof BusinessFailure failure) throw failure;
-      throw new BusinessFailure("INVALID_REQUEST", "Invalid request fields.");
-    }
-  }
-
-  public static void instants(Object value) {
-    if (value instanceof Map<?, ?> m) m.forEach((k, v) -> instants(v));
-    else if (value instanceof Iterable<?> i) i.forEach(WebInput::instants);
-    else if (value instanceof Instant i)
-      BusinessFailure.require(
-          i.getNano() % 1_000_000 == 0, "INVALID_INPUT", "Use millisecond date precision.");
+  public static <T> PatchField<T> field(
+      JsonNode body, String key, java.util.function.Function<JsonNode, T> decode) {
+    if (!body.has(key)) return PatchField.keep();
+    var value = body.get(key);
+    return PatchField.set(value.isNull() ? null : decode.apply(value));
   }
 }

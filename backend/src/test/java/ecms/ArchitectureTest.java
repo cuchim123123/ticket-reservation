@@ -25,7 +25,8 @@ class ArchitectureTest {
             "javax.sql..",
             "ecms.infrastructure..",
             "ecms.bootstrap..",
-            "ecms..adapter..")
+            "ecms..presentation..",
+            "ecms..infrastructure..")
         .check(classes);
   }
 
@@ -49,10 +50,10 @@ class ArchitectureTest {
         .that()
         .resideInAPackage("ecms..application..")
         .and()
-        .haveSimpleNameEndingWith("Read")
+        .haveSimpleNameEndingWith("Dao")
         .should()
         .dependOnClassesThat()
-        .resideInAnyPackage("ecms..domain..", "ecms..adapter..")
+        .resideInAnyPackage("ecms..domain..", "ecms..presentation..", "ecms..infrastructure..")
         .check(classes);
   }
 
@@ -65,10 +66,58 @@ class ArchitectureTest {
   void webAdaptersDoNotCallJdbc() {
     noClasses()
         .that()
-        .resideInAPackage("ecms..adapter.web..")
+        .resideInAPackage("ecms..presentation..")
         .should()
         .dependOnClassesThat()
-        .resideInAPackage("ecms..adapter.jdbc..")
+        .resideInAnyPackage("ecms..infrastructure.persistence..", "ecms..application.ports..")
         .check(classes);
+  }
+
+  @Test
+  void domainNeverImportsApplication() {
+    noClasses()
+        .that()
+        .resideInAPackage("ecms..domain..")
+        .should()
+        .dependOnClassesThat()
+        .resideInAPackage("ecms..application..")
+        .check(classes);
+  }
+
+  @Test
+  void everyUseCasePairsAnImmutableInputWithOneEntryPoint() throws Exception {
+    var root = java.nio.file.Path.of("src/main/java");
+    try (var files = java.nio.file.Files.walk(root)) {
+      for (var file : files.filter(p -> p.toString().endsWith(".java")).toList()) {
+        var name =
+            root.relativize(file)
+                .toString()
+                .replace(java.io.File.separatorChar, '.')
+                .replaceFirst("[.]java$", "");
+        if (!name.matches(".*[.]application[.](commands|queries)[.].*")) continue;
+        var clazz = Class.forName(name);
+        var simple = clazz.getSimpleName();
+        if (simple.endsWith("Handler")) {
+          var methods =
+              java.util.Arrays.stream(clazz.getDeclaredMethods())
+                  .filter(m -> java.lang.reflect.Modifier.isPublic(m.getModifiers()))
+                  .toList();
+          org.junit.jupiter.api.Assertions.assertEquals(1, methods.size(), name);
+          var method = methods.getFirst();
+          org.junit.jupiter.api.Assertions.assertEquals("execute", method.getName(), name);
+          var input = method.getParameterTypes()[0];
+          org.junit.jupiter.api.Assertions.assertTrue(
+              input.isRecord() && input.getPackageName().equals(clazz.getPackageName()), name);
+          org.junit.jupiter.api.Assertions.assertFalse(
+              method.getGenericReturnType().getTypeName().contains("java.util.Map"), name);
+        } else {
+          org.junit.jupiter.api.Assertions.assertTrue(clazz.isRecord(), name);
+          Class.forName(
+              name.endsWith("Command")
+                  ? name.substring(0, name.length() - 7) + "Handler"
+                  : name + "Handler");
+        }
+      }
+    }
   }
 }

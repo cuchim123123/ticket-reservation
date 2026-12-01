@@ -1,0 +1,33 @@
+package ecms.planning.application.commands.startevent;
+
+import ecms.planning.application.ActorAccess;
+import ecms.planning.application.ports.repositories.PlanningStore;
+import ecms.shared.TransactionRunner;
+import java.time.Clock;
+import java.util.UUID;
+
+public final class StartEventHandler {
+  private final PlanningStore store;
+  private final ActorAccess actors;
+  private final TransactionRunner tx;
+  private final Clock clock;
+
+  public StartEventHandler(
+      PlanningStore store, ActorAccess actors, TransactionRunner tx, Clock clock) {
+    this.store = store;
+    this.actors = actors;
+    this.tx = tx;
+    this.clock = clock;
+  }
+
+  public UUID execute(StartEventCommand input) {
+    return tx.required(
+        () -> {
+          var e = actors.lockOwned(input.actor(), input.id(), store);
+          var now = clock.instant();
+          e.start(now);
+          store.save(e);
+          return input.id();
+        });
+  }
+}

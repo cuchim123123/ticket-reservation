@@ -1,5 +1,6 @@
 package ecms.participation.application;
 
+import ecms.participation.application.ports.repositories.ParticipationStore;
 import ecms.participation.application.publicapi.ParticipationAccess;
 import java.time.Instant;
 import java.util.UUID;

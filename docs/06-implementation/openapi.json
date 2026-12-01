@@ -7433,6 +7433,16 @@
               "type": "boolean"
             },
             "description": "Exact match unless q (case-insensitive literal substring)."
+          },
+          {
+            "name": "registrationIds",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 3699,
+              "pattern": "^[0-9a-fA-F-]{36}(,[0-9a-fA-F-]{36}){0,99}$"
+            },
+            "description": "Limit the event-scoped participant lookup to the listed registration IDs."
           }
         ],
         "responses": {

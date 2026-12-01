@@ -1,0 +1,23 @@
+package ecms.participation.application.ports.dao;
+
+import ecms.participation.application.readmodel.OperatorRegistrationView;
+import ecms.participation.application.readmodel.ParticipantsView;
+import ecms.participation.application.readmodel.ReportView;
+import ecms.participation.application.readmodel.ReservationDetailView;
+import ecms.shared.Page;
+import ecms.shared.Principal;
+import ecms.shared.ReadOptions;
+import java.time.*;
+import java.util.*;
+
+public interface OperationsDao {
+  ParticipantsView eventParticipants(Principal actor, UUID eid);
+
+  Page<OperatorRegistrationView> participantRegistrations(
+      Principal actor, UUID eid, ReadOptions options);
+
+  Page<ReservationDetailView> participantReservations(
+      Principal actor, UUID eid, UUID sid, ReadOptions options);
+
+  ReportView eventReport(Principal actor, UUID eid);
+}
