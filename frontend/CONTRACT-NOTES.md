@@ -1,0 +1,17 @@
+# Frontend contract decisions
+
+Backend integration on 1 December 2026 implements these combined projections through Java and PostgreSQL. The versioned OpenAPI contract in docs/06-implementation governs wire shapes. The HTTP adapter picks writable fields, normalizes only timestamp fields and redacted presentation values, handles CSRF rotation and uses X-ECMS-Time for display. HTTP is the default; dev:mock explicitly selects the earlier simulation. Backend/PROGRESS.md records live verification and environment limitations.
+
+The user approved frontend-only completion through the Mock API on 1 December 2026. This supersedes the Java-dependent frontend gates for this phase.
+
+The operation types in src/api/contracts and the route map in src/api/http are the executable client contract. Existing /api/v1 paths are preserved. The read projections for workspace, personal participation and participant lists combine scoped read requests. HTTP integration remains pending against Java.
+
+New detail reads, eligible staff, CSRF token/header shape and report projections follow section 5 of the approved plan. Lists are retrieved through bounded 100-item pages with total/page/pageSize. No frontend pagination truncates the schedule or capacity facts.
+
+The proposed GET /me/participation projection returns MyData (owner registrations, reservations, current bookmarks, historical event context and public session/resource details). GET /operations/events/{id}/participants returns Participants after owner/assignment checks. These two combined read projections and the full Workspace/EventData response shapes are integration assumptions. They consolidate the canonical read flows for the frontend. Backend DTOs can be mapped inside the HTTP adapter without changing feature components. The Java team must confirm these shapes or supply the corresponding constituent reads. HTTP contract tests use stub responses and do not establish live compatibility.
+
+Notifications are emitted atomically in the simulation for registration/reservation confirmation, event/session cancellation and published session time, room or speaker changes. Schedule-change notices go to confirmed event registrants once per actual change, session cancellation to affected confirmed registrants, and confirmations to the owner. Repeated cancellation/check-in does not emit another notice. Bookmark changes have no notice. Attendance survives organizer cancellation. Reports retain the approved numerator and denominator even if early attendance survives cancellation.
+
+Mock clock is fixed at 1 December 2026 10:10 Asia/Ho_Chi_Minh. The application always displays its active mode. HTTP never falls back to the simulation. Integrated builds exclude the mock module and its demo credentials. Session code credentials remain confined to the mock database.
+
+The simulation freezes the event start/end/zone at publication. Other metadata and valid registration/cancellation windows remain editable on nonterminal events before end, with capacity bounded by the confirmed count. The supplied baseline has no additional explicit event-field freeze. Confirm this editable-field policy against Java during integration. Session reservation windows always freeze after any booking history. Changing an unpublished scheduled OPEN session to reserved initially uses event registration opening and session start for its window, which the organizer can review in the schedule form.

@@ -1,0 +1,93 @@
+import type {
+  User,
+  UserInput,
+  Resources,
+  Venue,
+  Room,
+  Speaker,
+  EventInput,
+  SessionInput,
+  ScheduleInput,
+  EventSummary,
+  EventData,
+  Workspace,
+  MyData,
+  Participants,
+  Report,
+  Notice,
+  CheckInResult,
+  Meta,
+} from "./types";
+export interface Reads {
+  me: User | null;
+  meta: Meta;
+  users: User[];
+  resources: Resources;
+  events: EventSummary[];
+  owned: EventSummary[];
+  assigned: EventSummary[];
+  event: EventData;
+  operationEvent: EventData;
+  workspace: Workspace;
+  my: MyData;
+  participants: Participants;
+  report: Report;
+  notices: Notice[];
+}
+export interface ReadParams {
+  id?: string;
+}
+export interface Commands {
+  login: { email: string; password: string };
+  logout: Record<string, never>;
+  saveUser: { id?: string; data: UserInput };
+  saveVenue: { id?: string; data: Omit<Venue, "id"> };
+  saveRoom: { id?: string; data: Omit<Room, "id"> };
+  saveSpeaker: { id?: string; data: Omit<Speaker, "id"> };
+  saveEvent: { id?: string; data: EventInput };
+  lifecycle: {
+    id: string;
+    action: "publish" | "start" | "complete" | "cancel";
+  };
+  saveSession: { eventId: string; id?: string; data: SessionInput };
+  schedule: { eventId: string; id: string; data: ScheduleInput };
+  speakers: { eventId: string; id: string; speakerIds: string[] };
+  cancelSession: { eventId: string; id: string };
+  staff: { eventId: string; staffIds: string[] };
+  register: { eventId: string };
+  reserve: { eventId: string; sessionId: string };
+  cancelRegistration: { id: string };
+  cancelReservation: { id: string };
+  bookmark: { registrationId: string; sessionId: string; remove: boolean };
+  checkIn: { eventId: string; sessionId?: string; code: string };
+  readNotice: { id: string };
+}
+export interface CommandResults {
+  login: User;
+  logout: null;
+  saveUser: { id: string };
+  saveVenue: { id: string };
+  saveRoom: { id: string };
+  saveSpeaker: { id: string };
+  saveEvent: { id: string };
+  lifecycle: { id: string };
+  saveSession: { id: string };
+  schedule: { id: string };
+  speakers: { id: string };
+  cancelSession: { id: string };
+  staff: { id: string };
+  register: { id: string };
+  reserve: { id: string };
+  cancelRegistration: { id: string };
+  cancelReservation: { id: string };
+  bookmark: null;
+  checkIn: CheckInResult;
+  readNotice: { id: string };
+}
+export interface Api {
+  read<K extends keyof Reads>(key: K, params?: ReadParams): Promise<Reads[K]>;
+  command<K extends keyof Commands>(
+    key: K,
+    input: Commands[K],
+  ): Promise<CommandResults[K]>;
+}

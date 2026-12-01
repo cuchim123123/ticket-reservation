@@ -1,0 +1,133 @@
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import type {
+  Commands,
+  CommandResults,
+  Reads,
+  ReadParams,
+} from "../api/contracts/api";
+import { ApiError, type User } from "../api/contracts/types";
+import { api, subscribe } from "../api/client";
+const AppContext = createContext<{
+  user: User | null;
+  announce: (message: string) => void;
+}>({ user: null, announce: () => {} });
+export const useApp = () => useContext(AppContext);
+export function StateProvider({ children }: { children: ReactNode }) {
+  const client = useQueryClient(),
+    me = useQuery({ queryKey: ["api", "me"], queryFn: () => api.read("me") });
+  const [message, setMessage] = useState("");
+  const previousUser = useRef<User | null>(null);
+  useEffect(() => {
+    if (!me.isSuccess) return;
+    const old = previousUser.current;
+    const next = me.data ?? null;
+    if (old && (old.id !== next?.id || old.role !== next?.role)) {
+      void client.cancelQueries({ predicate: (q) => q.queryKey[1] === old.id });
+      client.removeQueries({ predicate: (q) => q.queryKey[1] === old.id });
+    }
+    previousUser.current = next;
+  }, [me.isSuccess, me.data, client]);
+  useEffect(
+    () =>
+      subscribe(() => {
+        void client.invalidateQueries();
+      }),
+    [client],
+  );
+  useEffect(() => {
+    if (!message) return;
+    const t = setTimeout(() => setMessage(""), 5000);
+    return () => clearTimeout(t);
+  }, [message]);
+  if (me.isPending)
+    return (
+      <div className="boot" role="status">
+        Opening ECMS…
+      </div>
+    );
+  if (me.isError)
+    return (
+      <div className="boot">
+        <p>Unable to open your session.</p>
+        <button onClick={() => void me.refetch()}>Retry</button>
+      </div>
+    );
+  return (
+    <AppContext.Provider
+      value={{ user: me.data ?? null, announce: setMessage }}
+    >
+      {children}
+      <div className={"toast " + (message ? "visible" : "")} role="status">
+        {message}
+      </div>
+    </AppContext.Provider>
+  );
+}
+export function useRead<K extends keyof Reads>(
+  key: K,
+  params: ReadParams = {},
+  enabled = true,
+) {
+  const { user } = useApp();
+  const client = useQueryClient();
+  return useQuery({
+    queryKey: ["api", user?.id ?? "public", key, params.id],
+    queryFn: async () => {
+      try {
+        return await api.read(key, params);
+      } catch (error) {
+        if (
+          error instanceof ApiError &&
+          (error.status === 401 || error.status === 403)
+        )
+          void client.invalidateQueries({ queryKey: ["api", "me"] });
+        throw error;
+      }
+    },
+    enabled,
+  });
+}
+export function useAction<K extends keyof Commands>(
+  key: K,
+  message = "Changes saved",
+) {
+  const client = useQueryClient(),
+    { announce } = useApp();
+  const mutation = useMutation({
+    mutationFn: (input: Commands[K]) => api.command(key, input),
+    onSuccess: async () => {
+      if (key === "login" || key === "logout") {
+        await client.cancelQueries();
+        client.clear();
+      }
+      await client.invalidateQueries();
+      if (message) announce(message);
+    },
+    onError: (error: Error) => {
+      if (
+        error instanceof ApiError &&
+        (error.status === 401 || error.status === 403)
+      )
+        void client.invalidateQueries();
+    },
+    retry: false,
+  });
+  async function run(
+    input: Commands[K],
+  ): Promise<CommandResults[K] | undefined> {
+    try {
+      return await mutation.mutateAsync(input);
+    } catch {
+      return undefined;
+    }
+  }
+  return { ...mutation, run };
+}
