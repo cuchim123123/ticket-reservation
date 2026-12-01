@@ -499,6 +499,12 @@ test("browser staff desk and administrator account edit use real HTTP", async ({
   await expect(
     page.getByRole("status").filter({ hasText: /Already checked in/ }),
   ).toBeVisible();
+  await page.goto("/staff/events/" + id(102) + "/attendees");
+  await page.getByLabel("Participant session").selectOption(id(205));
+  await page.getByPlaceholder("Search name, email or code").fill("Mai");
+  await expect(
+    page.getByRole("row").filter({ hasText: "mai@example.test" }),
+  ).toContainText("EC-301-K7M");
   const context = await browser.newContext();
   const admin = await context.newPage();
   await signIn(admin, "admin");

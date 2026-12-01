@@ -1,7 +1,14 @@
 import { useState } from "react";
 import { Clock3, MapPin, Mic2 } from "lucide-react";
 import type { EventData, Session } from "../../api/contracts/types";
-import { day, date, time } from "../../shared/time";
+import {
+  day,
+  date,
+  time,
+  timetableDays,
+  dayBounds,
+  clipSession,
+} from "../../shared/time";
 import { Empty, Status } from "../../shared/ui";
 import { SessionActions } from "../participation/Actions";
 export function SessionInfo({
@@ -43,20 +50,22 @@ export function Agenda({
     days = [
       ...new Set(
         data.sessions
-          .filter((x) => x.startsAt)
-          .map((x) => day(x.startsAt!, zone)),
+          .filter((x) => x.startsAt && x.endsAt)
+          .flatMap((x) => timetableDays(x.startsAt!, x.endsAt!, zone)),
       ),
     ].sort();
   const [selected, setSelected] = useState(
       days[0] ?? day(data.event.startsAt, zone),
     ),
     [room, setRoom] = useState("");
+  const [from, to] = dayBounds(selected, zone);
   const sessions = data.sessions
     .filter(
       (x) =>
         x.status !== "DRAFT" &&
         x.startsAt &&
-        day(x.startsAt, zone) === selected &&
+        x.endsAt &&
+        clipSession(x.startsAt, x.endsAt, from, to) &&
         (!room || x.roomId === room),
     )
     .sort(
@@ -74,7 +83,7 @@ export function Agenda({
           {days.length ? (
             days.map((d) => (
               <option key={d} value={d}>
-                {date(d + "T12:00:00Z", zone)}
+                {date(d + "T12:00:00Z", "UTC")}
               </option>
             ))
           ) : (
@@ -105,8 +114,20 @@ export function Agenda({
             key={x.id}
           >
             <div className="agenda-time">
-              <strong>{time(x.startsAt, zone)}</strong>
-              <span>{time(x.endsAt, zone)}</span>
+              <strong>
+                {time(
+                  new Date(
+                    Math.max(from, Date.parse(x.startsAt!)),
+                  ).toISOString(),
+                  zone,
+                )}
+              </strong>
+              <span>
+                {time(
+                  new Date(Math.min(to, Date.parse(x.endsAt!))).toISOString(),
+                  zone,
+                )}
+              </span>
             </div>
             <div className="agenda-content">
               <div className="session-title-line">

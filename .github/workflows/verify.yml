@@ -2,7 +2,7 @@ name: ECMS verification
 on: [push, pull_request]
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -32,7 +32,10 @@ jobs:
         working-directory: frontend
       - run: npx playwright test --config playwright.integrated.config.ts
         working-directory: frontend
-      - run: pip install -r backend/scripts/requirements-verify.txt && python backend/scripts/validate-http.py
+      - run: |
+          python3 -m venv "$RUNNER_TEMP/contracts"
+          "$RUNNER_TEMP/contracts/bin/pip" install -r backend/scripts/requirements-verify.txt
+          "$RUNNER_TEMP/contracts/bin/python" backend/scripts/validate-http.py
       - name: Verify database and application restart
         working-directory: backend
         run: |

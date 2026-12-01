@@ -79,7 +79,21 @@ export function useRead<K extends keyof Reads>(
   const { user } = useApp();
   const client = useQueryClient();
   return useQuery({
-    queryKey: ["api", user?.id ?? "public", key, params],
+    queryKey: ["api", user?.id ?? "public", key, params, user?.role],
+    placeholderData: (previous, query) => {
+      if (!key.endsWith("Page") || !query) return undefined;
+      const [, identity, read, old, role] = query.queryKey;
+      const scope = old as ReadParams | undefined;
+      return identity === (user?.id ?? "public") &&
+        role === user?.role &&
+        read === key &&
+        scope?.id === params.id &&
+        scope?.kind === params.kind &&
+        scope?.audience === params.audience &&
+        scope?.sessionId === params.sessionId
+        ? previous
+        : undefined;
+    },
     queryFn: async () => {
       try {
         return await api.read(key, params);
