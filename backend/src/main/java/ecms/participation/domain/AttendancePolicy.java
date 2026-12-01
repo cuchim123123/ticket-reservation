@@ -1,0 +1,16 @@
+package ecms.participation.domain;
+
+import static ecms.shared.BusinessFailure.require;
+
+import ecms.shared.Values;
+import java.time.Instant;
+
+public final class AttendancePolicy {
+  public void firstEntry(String eventStatus, Instant start, Instant end, Instant now) {
+    require(
+        java.util.Set.of("PUBLISHED", "ONGOING").contains(eventStatus),
+        "INVALID_STATE",
+        "New attendance requires a published or ongoing event.");
+    Values.window(now, start.minusSeconds(1800), end, "CHECK_IN_WINDOW_CLOSED");
+  }
+}

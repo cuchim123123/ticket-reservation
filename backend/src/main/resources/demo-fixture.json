@@ -1,0 +1,524 @@
+{
+  "meta": {
+    "now": "2026-12-01T03:10:00.000Z",
+    "generation": 1
+  },
+  "sequence": 1000,
+  "users": [
+    {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "email": "admin@example.test",
+      "displayName": "An Le",
+      "role": "ADMIN",
+      "active": true,
+      "password": "EcmsDemo-26!"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "email": "lan@example.test",
+      "displayName": "Lan Nguyen",
+      "role": "ORGANIZER",
+      "active": true,
+      "password": "EcmsDemo-26!"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000003",
+      "email": "minh@example.test",
+      "displayName": "Minh Le",
+      "role": "ORGANIZER",
+      "active": true,
+      "password": "EcmsDemo-26!"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000004",
+      "email": "desk@example.test",
+      "displayName": "Huy Pham",
+      "role": "STAFF",
+      "active": true,
+      "password": "EcmsDemo-26!"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000005",
+      "email": "relief@example.test",
+      "displayName": "Thao Vo",
+      "role": "STAFF",
+      "active": true,
+      "password": "EcmsDemo-26!"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000006",
+      "email": "mai@example.test",
+      "displayName": "Mai Tran",
+      "role": "ATTENDEE",
+      "active": true,
+      "password": "EcmsDemo-26!"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000007",
+      "email": "bao@example.test",
+      "displayName": "Bao Pham",
+      "role": "ATTENDEE",
+      "active": true,
+      "password": "EcmsDemo-26!"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000008",
+      "email": "anh@example.test",
+      "displayName": "Anh Do",
+      "role": "ATTENDEE",
+      "active": true,
+      "password": "EcmsDemo-26!"
+    }
+  ],
+  "events": [
+    {
+      "id": "00000000-0000-4000-8000-000000000101",
+      "organizerId": "00000000-0000-4000-8000-000000000002",
+      "title": "Community Data Forum",
+      "description": "A day of thoughtful conversations, practical workshops and shared ideas.",
+      "type": "CONFERENCE",
+      "timezone": "Asia/Ho_Chi_Minh",
+      "startsAt": "2026-12-03T02:00:00.000Z",
+      "endsAt": "2026-12-03T09:00:00.000Z",
+      "registrationOpensAt": "2026-11-29T02:00:00.000Z",
+      "registrationClosesAt": "2026-12-03T01:00:00.000Z",
+      "cancellationDeadline": "2026-12-03T01:30:00.000Z",
+      "capacity": 2,
+      "status": "DRAFT",
+      "publishedAt": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000102",
+      "organizerId": "00000000-0000-4000-8000-000000000002",
+      "title": "Design Practice Day",
+      "description": "A day of thoughtful conversations, practical workshops and shared ideas.",
+      "type": "CONFERENCE",
+      "timezone": "Asia/Ho_Chi_Minh",
+      "startsAt": "2026-12-01T02:00:00.000Z",
+      "endsAt": "2026-12-01T08:00:00.000Z",
+      "registrationOpensAt": "2026-11-27T02:00:00.000Z",
+      "registrationClosesAt": "2026-12-01T01:00:00.000Z",
+      "cancellationDeadline": "2026-12-01T01:30:00.000Z",
+      "capacity": 40,
+      "status": "ONGOING",
+      "publishedAt": "2026-11-26T02:00:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000103",
+      "organizerId": "00000000-0000-4000-8000-000000000003",
+      "title": "Partner Working Session",
+      "description": "A day of thoughtful conversations, practical workshops and shared ideas.",
+      "type": "CONFERENCE",
+      "timezone": "Asia/Ho_Chi_Minh",
+      "startsAt": "2026-12-03T02:00:00.000Z",
+      "endsAt": "2026-12-03T09:00:00.000Z",
+      "registrationOpensAt": "2026-11-29T02:00:00.000Z",
+      "registrationClosesAt": "2026-12-03T01:00:00.000Z",
+      "cancellationDeadline": "2026-12-03T01:30:00.000Z",
+      "capacity": 12,
+      "status": "DRAFT",
+      "publishedAt": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000104",
+      "organizerId": "00000000-0000-4000-8000-000000000002",
+      "title": "Research Roundtable",
+      "description": "A day of thoughtful conversations, practical workshops and shared ideas.",
+      "type": "CONFERENCE",
+      "timezone": "Asia/Ho_Chi_Minh",
+      "startsAt": "2026-11-28T02:00:00.000Z",
+      "endsAt": "2026-11-28T09:00:00.000Z",
+      "registrationOpensAt": "2026-11-24T02:00:00.000Z",
+      "registrationClosesAt": "2026-11-28T01:00:00.000Z",
+      "cancellationDeadline": "2026-11-28T01:30:00.000Z",
+      "capacity": 20,
+      "status": "COMPLETED",
+      "publishedAt": "2026-11-23T02:00:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000105",
+      "organizerId": "00000000-0000-4000-8000-000000000002",
+      "title": "Product Thinking Meetup",
+      "description": "A day of thoughtful conversations, practical workshops and shared ideas.",
+      "type": "CONFERENCE",
+      "timezone": "Asia/Ho_Chi_Minh",
+      "startsAt": "2026-12-05T02:00:00.000Z",
+      "endsAt": "2026-12-05T09:00:00.000Z",
+      "registrationOpensAt": "2026-12-01T02:00:00.000Z",
+      "registrationClosesAt": "2026-12-05T01:00:00.000Z",
+      "cancellationDeadline": "2026-12-05T01:30:00.000Z",
+      "capacity": 30,
+      "status": "CANCELLED",
+      "publishedAt": "2026-11-30T02:00:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000106",
+      "organizerId": "00000000-0000-4000-8000-000000000002",
+      "title": "Facilitator Exchange",
+      "description": "A day of thoughtful conversations, practical workshops and shared ideas.",
+      "type": "WORKSHOP",
+      "timezone": "Asia/Ho_Chi_Minh",
+      "startsAt": "2026-12-01T02:00:00.000Z",
+      "endsAt": "2026-12-01T05:00:00.000Z",
+      "registrationOpensAt": "2026-11-27T02:00:00.000Z",
+      "registrationClosesAt": "2026-12-01T01:00:00.000Z",
+      "cancellationDeadline": "2026-12-01T01:30:00.000Z",
+      "capacity": 16,
+      "status": "PUBLISHED",
+      "publishedAt": "2026-11-26T02:00:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000107",
+      "organizerId": "00000000-0000-4000-8000-000000000002",
+      "title": "Methods Retrospective",
+      "description": "A day of thoughtful conversations, practical workshops and shared ideas.",
+      "type": "SEMINAR",
+      "timezone": "Asia/Ho_Chi_Minh",
+      "startsAt": "2026-11-30T02:00:00.000Z",
+      "endsAt": "2026-11-30T09:00:00.000Z",
+      "registrationOpensAt": "2026-11-26T02:00:00.000Z",
+      "registrationClosesAt": "2026-11-30T01:00:00.000Z",
+      "cancellationDeadline": "2026-11-30T01:30:00.000Z",
+      "capacity": 20,
+      "status": "PUBLISHED",
+      "publishedAt": "2026-11-25T02:00:00.000Z"
+    }
+  ],
+  "venues": [
+    {
+      "id": "00000000-0000-4000-8000-000000000011",
+      "name": "Riverside",
+      "address": "18 Nguyen Hue, Ho Chi Minh City",
+      "active": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000012",
+      "name": "Annex",
+      "address": "42 Le Loi, Ho Chi Minh City",
+      "active": true
+    }
+  ],
+  "rooms": [
+    {
+      "id": "00000000-0000-4000-8000-000000000021",
+      "venueId": "00000000-0000-4000-8000-000000000011",
+      "name": "Main Hall",
+      "capacity": 80,
+      "active": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000022",
+      "venueId": "00000000-0000-4000-8000-000000000011",
+      "name": "Lab B",
+      "capacity": 24,
+      "active": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000023",
+      "venueId": "00000000-0000-4000-8000-000000000012",
+      "name": "Studio C",
+      "capacity": 16,
+      "active": true
+    }
+  ],
+  "speakers": [
+    {
+      "id": "00000000-0000-4000-8000-000000000031",
+      "name": "Linh Nguyen",
+      "bio": "Data practitioner and educator.",
+      "contactEmail": "linh@example.test",
+      "active": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000032",
+      "name": "Quang Tran",
+      "bio": "Researcher in participatory design.",
+      "contactEmail": "quang@example.test",
+      "active": true
+    }
+  ],
+  "sessions": [
+    {
+      "id": "00000000-0000-4000-8000-000000000210",
+      "eventId": "00000000-0000-4000-8000-000000000104",
+      "title": "Research perspectives",
+      "description": "An interactive session with space for questions and practical exploration.",
+      "status": "SCHEDULED",
+      "mode": "OPEN",
+      "capacity": 20,
+      "roomId": "00000000-0000-4000-8000-000000000021",
+      "startsAt": "2026-11-28T02:00:00.000Z",
+      "endsAt": "2026-11-28T03:00:00.000Z",
+      "speakerIds": [
+        "00000000-0000-4000-8000-000000000031"
+      ],
+      "reservationOpensAt": null,
+      "reservationClosesAt": null,
+      "publicAt": "2026-11-23T02:00:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000211",
+      "eventId": "00000000-0000-4000-8000-000000000105",
+      "title": "Product conversation",
+      "description": "An interactive session with space for questions and practical exploration.",
+      "status": "CANCELLED",
+      "mode": "OPEN",
+      "capacity": 16,
+      "roomId": "00000000-0000-4000-8000-000000000023",
+      "startsAt": "2026-12-05T02:00:00.000Z",
+      "endsAt": "2026-12-05T03:00:00.000Z",
+      "speakerIds": [],
+      "reservationOpensAt": null,
+      "reservationClosesAt": null,
+      "publicAt": "2026-11-30T02:00:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000208",
+      "eventId": "00000000-0000-4000-8000-000000000106",
+      "title": "Facilitation circle",
+      "description": "An interactive session with space for questions and practical exploration.",
+      "status": "SCHEDULED",
+      "mode": "OPEN",
+      "capacity": 16,
+      "roomId": "00000000-0000-4000-8000-000000000023",
+      "startsAt": "2026-12-01T02:00:00.000Z",
+      "endsAt": "2026-12-01T05:00:00.000Z",
+      "speakerIds": [],
+      "reservationOpensAt": null,
+      "reservationClosesAt": null,
+      "publicAt": "2026-11-26T02:00:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000209",
+      "eventId": "00000000-0000-4000-8000-000000000107",
+      "title": "Methods in review",
+      "description": "An interactive session with space for questions and practical exploration.",
+      "status": "SCHEDULED",
+      "mode": "OPEN",
+      "capacity": 20,
+      "roomId": "00000000-0000-4000-8000-000000000021",
+      "startsAt": "2026-11-30T02:00:00.000Z",
+      "endsAt": "2026-11-30T03:00:00.000Z",
+      "speakerIds": [],
+      "reservationOpensAt": null,
+      "reservationClosesAt": null,
+      "publicAt": "2026-11-25T02:00:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000201",
+      "eventId": "00000000-0000-4000-8000-000000000101",
+      "title": "Opening forum",
+      "description": "An interactive session with space for questions and practical exploration.",
+      "status": "SCHEDULED",
+      "mode": "OPEN",
+      "capacity": 60,
+      "roomId": "00000000-0000-4000-8000-000000000021",
+      "startsAt": "2026-12-03T02:00:00.000Z",
+      "endsAt": "2026-12-03T03:00:00.000Z",
+      "speakerIds": [],
+      "reservationOpensAt": null,
+      "reservationClosesAt": null,
+      "publicAt": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000202",
+      "eventId": "00000000-0000-4000-8000-000000000101",
+      "title": "Data Studio",
+      "description": "An interactive session with space for questions and practical exploration.",
+      "status": "SCHEDULED",
+      "mode": "RESERVATION_REQUIRED",
+      "capacity": 2,
+      "roomId": "00000000-0000-4000-8000-000000000023",
+      "startsAt": "2026-12-03T03:15:00.000Z",
+      "endsAt": "2026-12-03T04:15:00.000Z",
+      "speakerIds": [
+        "00000000-0000-4000-8000-000000000032"
+      ],
+      "reservationOpensAt": "2026-11-29T02:00:00.000Z",
+      "reservationClosesAt": "2026-12-03T03:15:00.000Z",
+      "publicAt": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000203",
+      "eventId": "00000000-0000-4000-8000-000000000101",
+      "title": "SQL Lab",
+      "description": "An interactive session with space for questions and practical exploration.",
+      "status": "DRAFT",
+      "mode": "RESERVATION_REQUIRED",
+      "capacity": 1,
+      "roomId": null,
+      "startsAt": null,
+      "endsAt": null,
+      "speakerIds": [],
+      "reservationOpensAt": null,
+      "reservationClosesAt": null,
+      "publicAt": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000204",
+      "eventId": "00000000-0000-4000-8000-000000000102",
+      "title": "Opening perspectives",
+      "description": "An interactive session with space for questions and practical exploration.",
+      "status": "SCHEDULED",
+      "mode": "OPEN",
+      "capacity": 40,
+      "roomId": "00000000-0000-4000-8000-000000000021",
+      "startsAt": "2026-12-01T02:00:00.000Z",
+      "endsAt": "2026-12-01T03:00:00.000Z",
+      "speakerIds": [
+        "00000000-0000-4000-8000-000000000031"
+      ],
+      "reservationOpensAt": null,
+      "reservationClosesAt": null,
+      "publicAt": "2026-11-26T02:00:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000205",
+      "eventId": "00000000-0000-4000-8000-000000000102",
+      "title": "Design Review",
+      "description": "An interactive session with space for questions and practical exploration.",
+      "status": "SCHEDULED",
+      "mode": "RESERVATION_REQUIRED",
+      "capacity": 2,
+      "roomId": "00000000-0000-4000-8000-000000000022",
+      "startsAt": "2026-12-01T03:30:00.000Z",
+      "endsAt": "2026-12-01T04:30:00.000Z",
+      "speakerIds": [
+        "00000000-0000-4000-8000-000000000032"
+      ],
+      "reservationOpensAt": "2026-11-27T02:00:00.000Z",
+      "reservationClosesAt": "2026-12-01T03:30:00.000Z",
+      "publicAt": "2026-11-26T02:00:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000206",
+      "eventId": "00000000-0000-4000-8000-000000000102",
+      "title": "Ideas in practice",
+      "description": "An interactive session with space for questions and practical exploration.",
+      "status": "SCHEDULED",
+      "mode": "OPEN",
+      "capacity": 40,
+      "roomId": "00000000-0000-4000-8000-000000000021",
+      "startsAt": "2026-12-01T06:00:00.000Z",
+      "endsAt": "2026-12-01T07:30:00.000Z",
+      "speakerIds": [
+        "00000000-0000-4000-8000-000000000031"
+      ],
+      "reservationOpensAt": null,
+      "reservationClosesAt": null,
+      "publicAt": "2026-11-26T02:00:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000207",
+      "eventId": "00000000-0000-4000-8000-000000000103",
+      "title": "Partner briefing",
+      "description": "An interactive session with space for questions and practical exploration.",
+      "status": "SCHEDULED",
+      "mode": "OPEN",
+      "capacity": 12,
+      "roomId": "00000000-0000-4000-8000-000000000022",
+      "startsAt": "2026-12-03T02:30:00.000Z",
+      "endsAt": "2026-12-03T03:00:00.000Z",
+      "speakerIds": [],
+      "reservationOpensAt": null,
+      "reservationClosesAt": null,
+      "publicAt": null
+    }
+  ],
+  "registrations": [
+    {
+      "id": "00000000-0000-4000-8000-000000000301",
+      "eventId": "00000000-0000-4000-8000-000000000102",
+      "attendeeId": "00000000-0000-4000-8000-000000000006",
+      "code": "EC-301-K7M",
+      "status": "CONFIRMED",
+      "registeredAt": "2026-11-28T03:00:00.000Z",
+      "cancelledAt": null,
+      "attendance": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000302",
+      "eventId": "00000000-0000-4000-8000-000000000102",
+      "attendeeId": "00000000-0000-4000-8000-000000000007",
+      "code": "EC-302-K7M",
+      "status": "CONFIRMED",
+      "registeredAt": "2026-11-28T03:00:00.000Z",
+      "cancelledAt": null,
+      "attendance": {
+        "checkedInAt": "2026-12-01T02:15:00.000Z",
+        "staffId": "00000000-0000-4000-8000-000000000004"
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000303",
+      "eventId": "00000000-0000-4000-8000-000000000102",
+      "attendeeId": "00000000-0000-4000-8000-000000000008",
+      "code": "EC-303-K7M",
+      "status": "CONFIRMED",
+      "registeredAt": "2026-11-28T03:00:00.000Z",
+      "cancelledAt": null,
+      "attendance": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000304",
+      "eventId": "00000000-0000-4000-8000-000000000102",
+      "attendeeId": "00000000-0000-4000-8000-000000000007",
+      "code": "EC-304-K7M",
+      "status": "CANCELLED",
+      "registeredAt": "2026-11-28T03:00:00.000Z",
+      "cancelledAt": "2026-11-29T03:00:00.000Z",
+      "attendance": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000305",
+      "eventId": "00000000-0000-4000-8000-000000000105",
+      "attendeeId": "00000000-0000-4000-8000-000000000006",
+      "code": "EC-305-K7M",
+      "status": "CANCELLED",
+      "registeredAt": "2026-11-28T03:00:00.000Z",
+      "cancelledAt": "2026-11-29T03:00:00.000Z",
+      "attendance": null
+    }
+  ],
+  "reservations": [
+    {
+      "id": "00000000-0000-4000-8000-000000000401",
+      "eventId": "00000000-0000-4000-8000-000000000102",
+      "sessionId": "00000000-0000-4000-8000-000000000205",
+      "registrationId": "00000000-0000-4000-8000-000000000301",
+      "status": "CONFIRMED",
+      "reservedAt": "2026-11-29T04:00:00.000Z",
+      "cancelledAt": null,
+      "attendance": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000402",
+      "eventId": "00000000-0000-4000-8000-000000000102",
+      "sessionId": "00000000-0000-4000-8000-000000000205",
+      "registrationId": "00000000-0000-4000-8000-000000000302",
+      "status": "CONFIRMED",
+      "reservedAt": "2026-11-29T04:00:00.000Z",
+      "cancelledAt": null,
+      "attendance": null
+    }
+  ],
+  "assignments": [
+    {
+      "eventId": "00000000-0000-4000-8000-000000000102",
+      "userId": "00000000-0000-4000-8000-000000000004"
+    }
+  ],
+  "bookmarks": [],
+  "notices": [
+    {
+      "id": "00000000-0000-4000-8000-000000000501",
+      "userId": "00000000-0000-4000-8000-000000000006",
+      "eventId": "00000000-0000-4000-8000-000000000102",
+      "sessionId": null,
+      "title": "You’re registered",
+      "message": "Your place at Design Practice Day is confirmed. Your registration code is ready.",
+      "createdAt": "2026-11-28T03:00:00.000Z",
+      "readAt": null
+    }
+  ]
+}
