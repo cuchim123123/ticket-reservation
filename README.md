@@ -18,10 +18,17 @@ Install Java 21 and Node 22. From the repository root start the PostgreSQL servi
 docker compose up -d db
 cd backend
 ./mvnw verify
-./mvnw spring-boot:run -Dspring-boot.run.profiles=demo
+./mvnw -Dspring-boot.run.profiles=demo spring-boot:run
 ```
 
-On Windows use mvnw.cmd. Tests start a disposable PostgreSQL Testcontainer when Docker is available. To test an existing disposable PostgreSQL database instead, set ECMS_TEST_DATABASE_URL before verify. Tests recreate its fixture rows.
+In Windows PowerShell, from the repository root, start the backend with:
+
+```powershell
+Set-Location backend
+.\mvnw.cmd "-Dspring-boot.run.profiles=demo" spring-boot:run
+```
+
+Tests start a disposable PostgreSQL Testcontainer when Docker is available. To test an existing disposable PostgreSQL database instead, set ECMS_TEST_DATABASE_URL before verify. Tests recreate its fixture rows.
 
 ```sh
 cd frontend
