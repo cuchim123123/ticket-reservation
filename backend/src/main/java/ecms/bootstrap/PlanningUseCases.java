@@ -1,5 +1,7 @@
 package ecms.bootstrap;
 
+import ecms.infrastructure.ProjectionSql;
+import ecms.planning.application.ActorAccess;
 import ecms.planning.application.ParticipationImpact;
 import ecms.planning.application.commands.assigneventstaff.AssignEventStaffHandler;
 import ecms.planning.application.commands.assignsessionspeakers.AssignSessionSpeakersHandler;
@@ -12,6 +14,8 @@ import ecms.planning.application.commands.createsession.CreateSessionHandler;
 import ecms.planning.application.commands.createspeaker.CreateSpeakerHandler;
 import ecms.planning.application.commands.createvenue.CreateVenueHandler;
 import ecms.planning.application.commands.publishevent.PublishEventHandler;
+import ecms.planning.application.commands.removeeventcover.RemoveEventCoverHandler;
+import ecms.planning.application.commands.replaceeventcover.ReplaceEventCoverHandler;
 import ecms.planning.application.commands.schedulesession.ScheduleSessionHandler;
 import ecms.planning.application.commands.startevent.StartEventHandler;
 import ecms.planning.application.commands.updateevent.UpdateEventHandler;
@@ -19,7 +23,10 @@ import ecms.planning.application.commands.updateroom.UpdateRoomHandler;
 import ecms.planning.application.commands.updatesession.UpdateSessionHandler;
 import ecms.planning.application.commands.updatespeaker.UpdateSpeakerHandler;
 import ecms.planning.application.commands.updatevenue.UpdateVenueHandler;
+import ecms.planning.application.ports.dao.EventCoverDao;
+import ecms.planning.application.ports.dao.OrganizerCalendarDao;
 import ecms.planning.application.ports.repositories.CatalogStore;
+import ecms.planning.application.ports.repositories.EventCoverRepository;
 import ecms.planning.application.ports.repositories.PlanningStore;
 import ecms.planning.application.queries.assignedevents.AssignedEventsQueryHandler;
 import ecms.planning.application.queries.assignedstaff.AssignedStaffQueryHandler;
@@ -27,22 +34,27 @@ import ecms.planning.application.queries.browseevents.BrowseEventsQueryHandler;
 import ecms.planning.application.queries.deskevent.DeskEventQueryHandler;
 import ecms.planning.application.queries.eligiblestaff.EligibleStaffQueryHandler;
 import ecms.planning.application.queries.eventworkspace.EventWorkspaceQueryHandler;
+import ecms.planning.application.queries.geteventcover.GetEventCoverQueryHandler;
 import ecms.planning.application.queries.getroom.GetRoomQueryHandler;
 import ecms.planning.application.queries.getspeaker.GetSpeakerQueryHandler;
 import ecms.planning.application.queries.getvenue.GetVenueQueryHandler;
 import ecms.planning.application.queries.listrooms.ListRoomsQueryHandler;
 import ecms.planning.application.queries.listspeakers.ListSpeakersQueryHandler;
 import ecms.planning.application.queries.listvenues.ListVenuesQueryHandler;
+import ecms.planning.application.queries.organizercalendar.OrganizerCalendarQueryHandler;
 import ecms.planning.application.queries.ownedevents.OwnedEventsQueryHandler;
 import ecms.planning.application.queries.ownedsession.OwnedSessionQueryHandler;
 import ecms.planning.application.queries.ownedsessions.OwnedSessionsQueryHandler;
 import ecms.planning.application.queries.publicagenda.PublicAgendaQueryHandler;
 import ecms.planning.application.queries.publicevent.PublicEventQueryHandler;
 import ecms.planning.domain.policies.SchedulingPolicy;
+import ecms.planning.infrastructure.persistence.dao.JdbcOrganizerCalendarDao;
+import ecms.planning.infrastructure.persistence.repositories.JdbcEventCovers;
 import ecms.shared.TransactionRunner;
 import java.time.*;
 import java.util.*;
 import org.springframework.context.annotation.*;
+import org.springframework.jdbc.core.JdbcTemplate;
 
 @Configuration(proxyBeanMethods = false)
 class PlanningUseCases {
@@ -303,5 +315,45 @@ class PlanningUseCases {
   DeskEventQueryHandler deskEventQueryHandler(
       ecms.planning.application.ports.dao.ProgrammeDao dao) {
     return new DeskEventQueryHandler(dao);
+  }
+
+  @Bean
+  ReplaceEventCoverHandler replaceEventCoverHandler(
+      ActorAccess actors,
+      PlanningStore events,
+      EventCoverRepository covers,
+      TransactionRunner tx,
+      Clock clock) {
+    return new ReplaceEventCoverHandler(actors, events, covers, tx, clock);
+  }
+
+  @Bean
+  RemoveEventCoverHandler removeEventCoverHandler(
+      ActorAccess actors,
+      PlanningStore events,
+      EventCoverRepository covers,
+      TransactionRunner tx,
+      Clock clock) {
+    return new RemoveEventCoverHandler(actors, events, covers, tx, clock);
+  }
+
+  @Bean
+  GetEventCoverQueryHandler getEventCoverQueryHandler(EventCoverDao covers) {
+    return new GetEventCoverQueryHandler(covers);
+  }
+
+  @Bean
+  JdbcEventCovers eventCovers(JdbcTemplate jdbc) {
+    return new JdbcEventCovers(jdbc);
+  }
+
+  @Bean
+  OrganizerCalendarDao organizerCalendarDao(ProjectionSql sql) {
+    return new JdbcOrganizerCalendarDao(sql);
+  }
+
+  @Bean
+  OrganizerCalendarQueryHandler organizerCalendar(OrganizerCalendarDao dao) {
+    return new OrganizerCalendarQueryHandler(dao);
   }
 }

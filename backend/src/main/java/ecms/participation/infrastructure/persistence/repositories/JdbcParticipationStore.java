@@ -121,6 +121,21 @@ and s.starts_at<? and ?<s.ends_at)
         time(start));
   }
 
+  public boolean insertIfCodeAvailable(Registration r) {
+    return jdbc.update(
+            """
+insert into event_registrations(id,event_id,attendee_id,code,status,registered_at,cancelled_at)
+values(?,?,?,?,?,?,null) on conflict(code) do nothing
+""",
+            r.id(),
+            r.eventId(),
+            r.attendeeId(),
+            r.code(),
+            r.status().name(),
+            time(r.registeredAt()))
+        == 1;
+  }
+
   public void save(Registration r) {
     jdbc.update(
         """
@@ -183,6 +198,12 @@ insert into session_reservations values(?,?,?,?,?,?,?) on conflict(id) do update
 
   public void cancelChildren(UUID rid, Instant now) {
     jdbc.update(
+        """
+delete from waitlist_entries w using event_registrations r
+where r.id=? and r.event_id=w.event_id and r.attendee_id=w.attendee_id and w.session_id is not null
+""",
+        rid);
+    jdbc.update(
         "update session_reservations set status='CANCELLED',cancelled_at=? where registration_id=?"
             + " and status='CONFIRMED'",
         time(now),
@@ -190,6 +211,7 @@ insert into session_reservations values(?,?,?,?,?,?,?) on conflict(id) do update
   }
 
   public void cancelEvent(UUID eid, Instant now) {
+    jdbc.update("delete from waitlist_entries where event_id=?", eid);
     jdbc.update(
         "update session_reservations set status='CANCELLED',cancelled_at=? where event_id=? and"
             + " status='CONFIRMED'",
@@ -203,6 +225,7 @@ insert into session_reservations values(?,?,?,?,?,?,?) on conflict(id) do update
   }
 
   public void cancelSession(UUID sid, Instant now) {
+    jdbc.update("delete from waitlist_entries where session_id=?", sid);
     jdbc.update(
         "update session_reservations set status='CANCELLED',cancelled_at=? where session_id=? and"
             + " status='CONFIRMED'",

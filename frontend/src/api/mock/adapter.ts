@@ -21,6 +21,7 @@ import {
 } from "./rules";
 import * as management from "./management";
 import * as participation from "./participation";
+import { changeWaitlist } from "./waitlist";
 export interface SessionPort {
   getItem(key: string): string | null;
   setItem(key: string, value: string): void;
@@ -48,6 +49,10 @@ export function createMockApi(
       if (
         key !== "me" &&
         key !== "events" &&
+        !(
+          key === "eventsPage" &&
+          (!params.audience || params.audience === "public")
+        ) &&
         key !== "event" &&
         key !== "meta" &&
         !user
@@ -64,6 +69,19 @@ export function createMockApi(
     key: K,
     input: Commands[K],
   ): Promise<CommandResults[K]> {
+    let demoCover: string | undefined;
+    if (key === "replaceCover") {
+      const image = (input as Commands["replaceCover"]).image;
+      demoCover = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = () =>
+          reject(
+            new ApiError("INVALID_INPUT", "Could not read this image.", 422),
+          );
+        reader.readAsDataURL(image);
+      });
+    }
     const result = await transaction((s) => {
       const user = current(s);
       let value: CommandResults[keyof CommandResults];
@@ -92,6 +110,38 @@ export function createMockApi(
           storage.removeItem("ecms-session");
           value = null;
           break;
+        case "updateProfile": {
+          ensure(user, "UNAUTHENTICATED", "Sign in to continue.", 401);
+          const inputData = input as Commands["updateProfile"];
+          const account = find(s.users, user.id);
+          const email = inputData.email.trim().toLowerCase();
+          const name = inputData.displayName.trim();
+          const signInRequired = email !== account.email;
+          ensure(
+            name && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email),
+            "INVALID_INPUT",
+            "Enter a name and valid email.",
+            422,
+          );
+          ensure(
+            !signInRequired || inputData.currentPassword === account.password,
+            "INVALID_CURRENT_PASSWORD",
+            "Enter your current password to change your email.",
+          );
+          ensure(
+            !s.users.some((a) => a.id !== account.id && a.email === email),
+            "DUPLICATE_EMAIL",
+            "That email address is already in use.",
+          );
+          account.email = email;
+          account.displayName = name;
+          if (signInRequired) {
+            session = null;
+            storage.removeItem("ecms-session");
+          }
+          value = { signInRequired };
+          break;
+        }
         case "saveUser": {
           const p = input as Commands["saveUser"];
           value = management.saveUser(s, user, p.id, p.data);
@@ -115,6 +165,28 @@ export function createMockApi(
         case "saveEvent": {
           const p = input as Commands["saveEvent"];
           value = management.saveEvent(s, user, p.id, p.data);
+          break;
+        }
+        case "replaceCover":
+        case "removeCover": {
+          const p = input as Commands["removeCover"];
+          const event = owner(s, user, p.eventId);
+          editable(event, s.meta.now);
+          event.demoCover = demoCover;
+          value = null;
+          break;
+        }
+        case "joinWaitlist":
+        case "leaveWaitlist": {
+          const p = input as Commands["joinWaitlist"];
+          changeWaitlist(
+            s,
+            user,
+            p.eventId,
+            p.sessionId,
+            key === "joinWaitlist",
+          );
+          value = null;
           break;
         }
         case "lifecycle": {

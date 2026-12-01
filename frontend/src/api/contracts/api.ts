@@ -16,10 +16,13 @@ import type {
   Report,
   Notice,
   CheckInResult,
+  WaitlistCount,
+  CalendarEntry,
   Meta,
 } from "./types";
 export interface Reads {
   me: User | null;
+  organizerCalendar: { entries: CalendarEntry[] };
   meta: Meta;
   users: User[];
   usersPage: { items: User[]; total: number };
@@ -46,9 +49,16 @@ export interface Reads {
     total: number;
   };
   report: Report;
+  waitlistCounts: { entries: WaitlistCount[] };
   notices: Notice[];
 }
 export interface ReadParams {
+  phase?: string;
+  registration?: string;
+  venue?: string;
+  from?: string;
+  to?: string;
+  space?: string;
   audience?: "public" | "owner" | "staff";
   kind?: keyof Resources;
   type?: string;
@@ -66,12 +76,21 @@ export interface ReadParams {
 }
 export interface Commands {
   login: { email: string; password: string };
+  updateProfile: {
+    displayName: string;
+    email: string;
+    currentPassword?: string;
+  };
   logout: Record<string, never>;
   saveUser: { id?: string; data: UserInput };
   saveVenue: { id?: string; data: Omit<Venue, "id"> };
   saveRoom: { id?: string; data: Omit<Room, "id"> };
   saveSpeaker: { id?: string; data: Omit<Speaker, "id"> };
   saveEvent: { id?: string; data: EventInput };
+  replaceCover: { eventId: string; image: File };
+  removeCover: { eventId: string };
+  joinWaitlist: { eventId: string; sessionId?: string };
+  leaveWaitlist: { eventId: string; sessionId?: string };
   lifecycle: {
     id: string;
     action: "publish" | "start" | "complete" | "cancel";
@@ -91,19 +110,24 @@ export interface Commands {
 }
 export interface CommandResults {
   login: User;
+  updateProfile: { signInRequired: boolean };
   logout: null;
   saveUser: { id: string };
   saveVenue: { id: string };
   saveRoom: { id: string };
   saveSpeaker: { id: string };
   saveEvent: { id: string };
+  replaceCover: null;
+  removeCover: null;
+  joinWaitlist: null;
+  leaveWaitlist: null;
   lifecycle: { id: string };
   saveSession: { id: string };
   schedule: { id: string };
   speakers: { id: string };
   cancelSession: { id: string };
   staff: { id: string };
-  register: { id: string };
+  register: { id: string; code: string };
   reserve: { id: string };
   cancelRegistration: { id: string };
   cancelReservation: { id: string };

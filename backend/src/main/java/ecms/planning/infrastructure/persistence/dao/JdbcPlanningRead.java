@@ -63,8 +63,9 @@ public final class JdbcPlanningRead implements CatalogueDao, ProgrammeDao {
     return sql.one(
         "select"
             + " e.id,e.organizer_id,e.title,e.description,e.type,e.timezone,e.starts_at,e.ends_at,e.capacity,e.registration_opens_at,e.registration_closes_at,e.cancellation_deadline,e.status,e.published_at,(select"
-            + " count(*) from event_registrations r where r.event_id=e.id and r.status='CONFIRMED')"
-            + " as confirmed_count,array(select distinct v.name from sessions ps join rooms r on"
+            + " revision from event_covers where event_id=e.id) as cover_key,(select count(*) from"
+            + " event_registrations r where r.event_id=e.id and r.status='CONFIRMED') as"
+            + " confirmed_count,array(select distinct v.name from sessions ps join rooms r on"
             + " r.id=ps.room_id join venues v on v.id=r.venue_id where ps.event_id=e.id and"
             + " ps.status='SCHEDULED' order by v.name) as venue_names from events e where e.id=?"
             + " and "
@@ -76,21 +77,48 @@ public final class JdbcPlanningRead implements CatalogueDao, ProgrammeDao {
     return tx.read(
         () -> {
           var scope = scope(p, audience);
+          var criteria =
+              EventDiscoveryFilters.apply(scope.predicate(), scope.arguments(), o, clock.instant());
+          var filters = new HashMap<>(criteria.page().filters());
+          var space = filters.remove("space");
+          BusinessFailure.require(
+              space == null || Set.of("available", "full").contains(space),
+              "INVALID_REQUEST",
+              "Choose a valid capacity filter.");
+          var capacity =
+              space == null
+                  ? ""
+                  : (space.equals("full")
+                      ? " where confirmed_count>=capacity"
+                      : " where confirmed_count<capacity");
           var page =
               sql.page(
-                  "select"
+                  "select * from (select"
                       + " e.id,e.organizer_id,e.title,e.description,e.type,e.timezone,e.starts_at,e.ends_at,e.capacity,e.registration_opens_at,e.registration_closes_at,e.cancellation_deadline,e.status,e.published_at,(select"
+                      + " revision from event_covers where event_id=e.id) as cover_key,(select"
                       + " count(*) from event_registrations r where r.event_id=e.id and"
                       + " r.status='CONFIRMED') as confirmed_count,array(select distinct v.name"
                       + " from sessions ps join rooms r on r.id=ps.room_id join venues v on"
                       + " v.id=r.venue_id where ps.event_id=e.id and ps.status='SCHEDULED' order by"
                       + " v.name) as venue_names from events e where "
-                      + scope.predicate(),
-                  scope.arguments(),
-                  o,
-                  Map.of("startsAt", "starts_at", "-startsAt", "starts_at desc", "title", "title"),
+                      + criteria.predicate()
+                      + ") events_with_capacity"
+                      + capacity,
+                  criteria.arguments(),
+                  new ReadOptions(o.page(), o.pageSize(), o.sort(), filters),
+                  Map.of(
+                      "startsAt",
+                      "starts_at",
+                      "-startsAt",
+                      "starts_at desc",
+                      "title",
+                      "lower(title)",
+                      "-publishedAt",
+                      "published_at desc",
+                      "-seatsLeft",
+                      "(capacity-confirmed_count) desc"),
                   Map.of("status", "status", "type", "type"),
-                  List.of("title"));
+                  List.of("title", "description"));
           return new Page<>(
               page.items().stream().map(e -> summary(e)).toList(),
               page.page(),
@@ -142,8 +170,8 @@ public final class JdbcPlanningRead implements CatalogueDao, ProgrammeDao {
                   owner
                       ? "select id,venue_id,name,capacity,active from rooms order by name,id"
                       : "select distinct r.id,r.venue_id,r.name,r.capacity,r.active from rooms r"
-                            + " join sessions s on s.room_id=r.id where s.event_id=? and"
-                            + " s.status='SCHEDULED' order by r.name,r.id",
+                          + " join sessions s on s.room_id=r.id where s.event_id=? and"
+                          + " s.status='SCHEDULED' order by r.name,r.id",
                   owner ? new Object[] {} : new Object[] {eid}));
           dto.put(
               "venues",
@@ -151,8 +179,8 @@ public final class JdbcPlanningRead implements CatalogueDao, ProgrammeDao {
                   owner
                       ? "select id,name,address,active from venues order by name,id"
                       : "select distinct v.id,v.name,v.address,v.active from venues v join rooms r"
-                            + " on r.venue_id=v.id join sessions s on s.room_id=r.id where"
-                            + " s.event_id=? and s.status='SCHEDULED' order by v.name,v.id",
+                          + " on r.venue_id=v.id join sessions s on s.room_id=r.id where"
+                          + " s.event_id=? and s.status='SCHEDULED' order by v.name,v.id",
                   owner ? new Object[] {} : new Object[] {eid}));
           dto.put(
               "speakers",
@@ -167,8 +195,8 @@ public final class JdbcPlanningRead implements CatalogueDao, ProgrammeDao {
           Map<String, Object> counts = new LinkedHashMap<>();
           for (var s : sessions) counts.put(s.get("id").toString(), s.remove("confirmed"));
           dto.put("counts", counts);
+          dto.put("confirmed", count);
           if (owner) {
-            dto.put("confirmed", count);
             dto.put(
                 "staff",
                 sql.rows(

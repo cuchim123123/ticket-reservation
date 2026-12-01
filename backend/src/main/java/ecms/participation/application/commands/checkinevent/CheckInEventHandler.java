@@ -45,7 +45,8 @@ public final class CheckInEventHandler {
           var now = clock.instant();
           var r =
               registrations.byCode(
-                  input.eventId(), input.code() == null ? "" : input.code().trim());
+                  input.eventId(),
+                  ecms.participation.domain.valueobjects.RegistrationCode.forLookup(input.code()));
           require(
               r != null && r.confirmed(),
               "INVALID_CODE",

@@ -366,7 +366,7 @@ function CheckIn({
               setCode(e.target.value);
               action.reset();
             }}
-            placeholder="EC-…"
+            placeholder="Enter or scan code"
           />
           <button
             className="button primary full"
@@ -377,8 +377,9 @@ function CheckIn({
           </button>
         </form>
         <p className="small muted">
-          New check-in opens 30 minutes before start and closes at the end. An
-          existing record can be looked up after the window.
+          Type or paste a registration code, or use a QR scanner that enters
+          text. New check-in opens 30 minutes before start. An existing record
+          can be looked up after the window.
         </p>
       </div>
       <div>

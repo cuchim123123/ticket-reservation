@@ -9,7 +9,8 @@ public record EventDataView(
     List<RoomView> rooms,
     List<VenueView> venues,
     List<PublicSpeakerView> speakers,
-    Map<String, Integer> counts) {
+    Map<String, Integer> counts,
+    Integer confirmed) {
   public EventDataView {
     sessions = List.copyOf(sessions);
     rooms = List.copyOf(rooms);

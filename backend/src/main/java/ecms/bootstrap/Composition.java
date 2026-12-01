@@ -45,10 +45,10 @@ public class Composition {
     var random = new java.security.SecureRandom();
     return () -> {
       var code = new StringBuilder();
-      String alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-      for (int i = 0; i < 32; i++) {
-        if (i > 0 && i % 4 == 0) code.append('-');
-        code.append(alphabet.charAt(random.nextInt(32)));
+      String alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+      for (int i = 0; i < 10; i++) {
+        if (i == 5) code.append('-');
+        code.append(alphabet.charAt(random.nextInt(alphabet.length())));
       }
       return code.toString();
     };
@@ -253,7 +253,11 @@ public class Composition {
 
   @Bean
   JdbcParticipationRead participationRead(
-      ProjectionMapper projections, ProjectionSql s, TransactionRunner t, Clock clock) {
-    return new JdbcParticipationRead(projections, s, t, clock);
+      ProjectionMapper projections,
+      ProjectionSql s,
+      TransactionRunner t,
+      Clock clock,
+      ecms.participation.application.ports.dao.WaitlistDao waitlists) {
+    return new JdbcParticipationRead(projections, s, t, clock, waitlists);
   }
 }

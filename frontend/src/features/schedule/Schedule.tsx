@@ -1,6 +1,12 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { useState } from "react";
-import { CalendarDays, List, Plus } from "lucide-react";
+import { useEffect, useState } from "react";
+import {
+  CalendarDays,
+  ChevronLeft,
+  ChevronRight,
+  List,
+  Plus,
+} from "lucide-react";
 import type { Workspace } from "../../api/contracts/types";
 import {
   day,
@@ -13,7 +19,10 @@ import {
 import { Empty, Status } from "../../shared/ui";
 import { Agenda } from "./Agenda";
 import { SessionEditor } from "./SessionEditor";
+import { useRead } from "../../app/state";
+import { overlapLanes } from "../calendar/layout";
 export function SchedulePage({ data }: { data: Workspace }) {
+  const meta = useRead("meta");
   const e = data.event,
     root = "/organizer/events/" + e.id + "/schedule",
     location = useLocation(),
@@ -27,10 +36,27 @@ export function SchedulePage({ data }: { data: Workspace }) {
     ),
     [selectedDay, setDay] = useState(day(e.startsAt, e.timezone)),
     [roomId, setRoom] = useState("");
+  const selectedStart = data.sessions.find(
+    (session) => session.id === selection,
+  )?.startsAt;
+  useEffect(() => {
+    if (selectedStart) setDay(day(selectedStart, e.timezone));
+  }, [selectedStart, e.timezone, selection]);
   const days = timetableDays(e.startsAt, e.endsAt, e.timezone);
-  const [midnight, nextMidnight] = dayBounds(selectedDay, e.timezone);
+  const activeDay = days.includes(selectedDay) ? selectedDay : days[0]!;
+  const dayIndex = days.indexOf(activeDay);
+  const now = meta.data?.now ?? e.startsAt;
+  const today = day(now, e.timezone);
+  const clock = meta.data ? Date.parse(now) : Number.NaN;
+  const [midnight, nextMidnight] = dayBounds(activeDay, e.timezone);
   const sessions = data.sessions.flatMap((s) => {
-    if (s.status !== "SCHEDULED" || !s.startsAt || !s.endsAt) return [];
+    if (
+      s.status !== "SCHEDULED" ||
+      !s.startsAt ||
+      !s.endsAt ||
+      (roomId && s.roomId !== roomId)
+    )
+      return [];
     const clipped = clipSession(
       s.startsAt,
       s.endsAt,
@@ -42,7 +68,7 @@ export function SchedulePage({ data }: { data: Workspace }) {
   const roomRows = data.rooms.filter((r) => !roomId || r.id === roomId);
   const draft = data.sessions.filter((x) => x.status === "DRAFT");
   const hour = 3600000,
-    scale = 112;
+    scale = 90;
   const firstHour = Math.min(
     8,
     ...sessions.map((x) => Math.floor((x.from - midnight) / hour)),
@@ -56,9 +82,7 @@ export function SchedulePage({ data }: { data: Workspace }) {
       <div className="section-heading">
         <div>
           <h2>Sessions & schedule</h2>
-          <p className="muted small">
-            Room allocations and speakers, on one shared timeline.
-          </p>
+          <p className="muted small">Programme timetable</p>
         </div>
         <Link className="button primary" to={root + "/new"}>
           <Plus size={17} />
@@ -67,14 +91,38 @@ export function SchedulePage({ data }: { data: Workspace }) {
       </div>
       <div className="schedule-toolbar">
         <div className="filters">
+          <button
+            className="icon-button"
+            aria-label="Previous schedule day"
+            disabled={dayIndex <= 0}
+            onClick={() => setDay(days[dayIndex - 1]!)}
+          >
+            <ChevronLeft size={18} />
+          </button>
+          <button
+            className="button secondary small-button"
+            disabled={!days.includes(today)}
+            onClick={() => setDay(today)}
+          >
+            Today
+          </button>
+          <button
+            className="icon-button"
+            aria-label="Next schedule day"
+            disabled={dayIndex >= days.length - 1}
+            onClick={() => setDay(days[dayIndex + 1]!)}
+          >
+            <ChevronRight size={18} />
+          </button>
           <select
             aria-label="Schedule day"
-            value={selectedDay}
+            value={activeDay}
             onChange={(x) => setDay(x.target.value)}
           >
             {days.map((d) => (
               <option key={d} value={d}>
                 {date(d + "T12:00:00Z", "UTC")}
+                {d === today ? " · Today" : ""}
               </option>
             ))}
           </select>
@@ -129,13 +177,25 @@ export function SchedulePage({ data }: { data: Workspace }) {
             </div>
           </div>
           {view === "agenda" ? (
-            <Agenda data={data} onSelect={(id) => navigate(root + "/" + id)} />
+            <Agenda
+              data={data}
+              onSelect={(id) => navigate(root + "/" + id)}
+              dayFilter={activeDay}
+              roomFilter={roomId}
+            />
           ) : (
             <>
               <p className="schedule-zone">
-                {e.timezone} · Select a session to edit
+                {e.timezone}
+                {activeDay === today ? " · Today" : ""} · Select a session to
+                edit
               </p>
-              <div className="timetable-scroll">
+              <div
+                className="timetable-scroll"
+                tabIndex={0}
+                role="region"
+                aria-label="Room timetable"
+              >
                 <div
                   className="timetable"
                   style={{ minWidth: 85 + roomRows.length * 210 }}
@@ -191,53 +251,69 @@ export function SchedulePage({ data }: { data: Workspace }) {
                         key={r.id}
                         style={{ backgroundSize: "100% " + scale + "px" }}
                       >
-                        {sessions
-                          .filter((x) => x.roomId === r.id)
-                          .map((x) => (
-                            <button
-                              key={x.id}
-                              className={
-                                "session-block " +
-                                (x.mode === "OPEN"
-                                  ? "open-block"
-                                  : "reserved-block") +
-                                (selection === x.id ? " selected" : "")
-                              }
+                        {clock >= midnight + firstHour * hour &&
+                          clock < midnight + endHour * hour && (
+                            <div
+                              className="calendar-now"
+                              aria-label="Current time"
                               style={{
                                 top:
-                                  ((x.from - midnight) / hour - firstHour) *
+                                  ((clock - midnight) / hour - firstHour) *
                                   scale,
-                                height: ((x.to - x.from) / hour) * scale,
-                                minHeight: 0,
-                                overflow: "hidden",
                               }}
-                              onClick={() => navigate(root + "/" + x.id)}
-                            >
-                              <span className="block-time">
-                                {time(
-                                  new Date(x.from).toISOString(),
-                                  e.timezone,
-                                )}
-                                –
-                                {time(new Date(x.to).toISOString(), e.timezone)}
-                              </span>
-                              <strong>{x.title}</strong>
-                              <span>
-                                {x.speakerIds
-                                  .map(
-                                    (id) =>
-                                      data.speakers.find((p) => p.id === id)
-                                        ?.name,
-                                  )
-                                  .join(", ") || "No speakers"}
-                              </span>
-                              <span>
-                                {x.mode === "OPEN"
-                                  ? "Open · cap " + x.capacity
-                                  : `Reserved · ${data.counts[x.id] ?? 0}/${x.capacity}`}
-                              </span>
-                            </button>
-                          ))}
+                            />
+                          )}
+                        {overlapLanes(
+                          sessions.filter((x) => x.roomId === r.id),
+                        ).map((x) => (
+                          <button
+                            key={x.id}
+                            className={
+                              "session-block " +
+                              (x.mode === "OPEN"
+                                ? "open-block"
+                                : "reserved-block") +
+                              (selection === x.id ? " selected" : "")
+                            }
+                            style={{
+                              top:
+                                ((x.from - midnight) / hour - firstHour) *
+                                scale,
+                              height: ((x.to - x.from) / hour) * scale,
+                              minHeight: 0,
+                              left:
+                                "calc(5px + (100% - 10px) * " +
+                                x.lane / x.lanes +
+                                ")",
+                              width:
+                                "calc((100% - 10px) / " + x.lanes + " - 3px)",
+                              overflow: "hidden",
+                            }}
+                            aria-pressed={selection === x.id}
+                            title={x.title}
+                            onClick={() => navigate(root + "/" + x.id)}
+                          >
+                            <span className="block-time">
+                              {time(new Date(x.from).toISOString(), e.timezone)}
+                              –{time(new Date(x.to).toISOString(), e.timezone)}
+                            </span>
+                            <strong>{x.title}</strong>
+                            <span>
+                              {x.speakerIds
+                                .map(
+                                  (id) =>
+                                    data.speakers.find((p) => p.id === id)
+                                      ?.name,
+                                )
+                                .join(", ") || "No speakers"}
+                            </span>
+                            <span>
+                              {x.mode === "OPEN"
+                                ? "Open · cap " + x.capacity
+                                : `Reserved · ${data.counts[x.id] ?? 0}/${x.capacity}`}
+                            </span>
+                          </button>
+                        ))}
                       </div>
                     ))}
                   </div>
@@ -245,7 +321,18 @@ export function SchedulePage({ data }: { data: Workspace }) {
               </div>
               {!sessions.length && (
                 <Empty title="No scheduled sessions on this day">
-                  <p>Choose a session from the unscheduled queue.</p>
+                  {roomId ? (
+                    <button
+                      className="button secondary"
+                      onClick={() => setRoom("")}
+                    >
+                      Show all rooms
+                    </button>
+                  ) : (
+                    <Link className="button secondary" to={root + "/new"}>
+                      Add a session
+                    </Link>
+                  )}
                 </Empty>
               )}
             </>

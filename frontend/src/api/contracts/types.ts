@@ -63,6 +63,9 @@ export interface EventInput {
   cancellationDeadline: string;
 }
 export interface Event extends EventInput {
+  coverKey?: string | null;
+  demoCover?: string;
+
   id: string;
   organizerId: string;
   status: EventStatus;
@@ -145,6 +148,18 @@ export interface Report extends Counts {
     | { mode: "RESERVATION_REQUIRED"; counts: Counts }
   ))[];
 }
+export interface CalendarEntry {
+  eventId: string;
+  sessionId: string | null;
+  eventTitle: string;
+  title: string;
+  status: string;
+  startsAt: string;
+  endsAt: string;
+  timezone: string;
+  venue: string | null;
+  room: string | null;
+}
 export interface EventSummary {
   event: Event;
   venues: string[];
@@ -159,13 +174,33 @@ export interface AgendaData {
 }
 export interface EventData extends AgendaData {
   event: Event;
+  confirmed?: number;
 }
 export interface Workspace extends EventData {
   staff: User[];
   eligibleStaff: User[];
   confirmed: number;
 }
+export interface WaitlistEntry {
+  eventId: string;
+  sessionId: string | null;
+  eventTitle: string;
+  sessionTitle: string | null;
+  joinedAt: string;
+  startsAt?: string;
+  endsAt?: string;
+  timezone?: string;
+  venue?: string | null;
+  type?: Event["type"];
+  coverKey?: string | null;
+}
+export interface WaitlistCount {
+  sessionId: string | null;
+  count: number;
+}
 export interface MyData {
+  waitlist?: WaitlistEntry[];
+
   registrations: Registration[];
   reservations: Reservation[];
   bookmarks: Bookmark[];

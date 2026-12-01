@@ -7,13 +7,12 @@ import ecms.participation.application.PlanningFacts;
 import ecms.participation.application.model.RegistrationCreated;
 import ecms.participation.application.ports.repositories.PersonalRepository;
 import ecms.participation.application.ports.repositories.RegistrationRepository;
+import ecms.participation.application.ports.repositories.WaitlistRepository;
 import ecms.participation.domain.entities.Registration;
-import ecms.shared.EventStatus;
+import ecms.participation.domain.policies.EventRegistrationEligibility;
 import ecms.shared.Role;
 import ecms.shared.TransactionRunner;
-import ecms.shared.Values;
 import java.time.Clock;
-import java.util.Set;
 import java.util.function.Supplier;
 
 public final class RegisterForEventHandler {
@@ -24,6 +23,7 @@ public final class RegisterForEventHandler {
   private final TransactionRunner tx;
   private final Clock clock;
   private final Supplier<String> codes;
+  private final WaitlistRepository waitlists;
 
   public RegisterForEventHandler(
       RegistrationRepository registrations,
@@ -32,7 +32,8 @@ public final class RegisterForEventHandler {
       ActorAccess actors,
       TransactionRunner tx,
       Clock clock,
-      Supplier<String> codes) {
+      Supplier<String> codes,
+      WaitlistRepository waitlists) {
     this.registrations = registrations;
     this.personalRecords = personalRecords;
     this.planning = planning;
@@ -40,6 +41,7 @@ public final class RegisterForEventHandler {
     this.tx = tx;
     this.clock = clock;
     this.codes = codes;
+    this.waitlists = waitlists;
   }
 
   public RegistrationCreated execute(RegisterForEventCommand input) {
@@ -48,23 +50,16 @@ public final class RegisterForEventHandler {
           actors.requireRole(input.actor(), Role.ATTENDEE);
           var event = planning.lockEvent(input.eventId());
           var now = clock.instant();
-          if (Set.of(EventStatus.DRAFT, EventStatus.CANCELLED).contains(event.status()))
-            throw missing();
-          require(
-              event.status() == EventStatus.PUBLISHED,
-              "NOT_ELIGIBLE",
-              "This event is not accepting registrations.");
-          Values.window(now, event.open(), event.close(), "REGISTRATION_CLOSED");
-          require(
-              registrations.parent(input.eventId(), input.actor().id()) == null,
-              "ALREADY_REGISTERED",
-              "You are already registered.");
+          EventRegistrationEligibility.requireEligible(
+              event.status(), event.open(), event.close(), now);
+          EventRegistrationEligibility.requireUnregistered(
+              registrations.parent(event.id(), input.actor().id()) != null);
           require(
               registrations.registrations(input.eventId()) < event.capacity(),
               "EVENT_FULL",
               "This event has reached capacity.");
-          var r = Registration.confirm(input.eventId(), input.actor().id(), codes.get(), now);
-          registrations.save(r);
+          var r = allocateCode(event.id(), input.actor().id(), now);
+          waitlists.clearForAttendee(event.id(), input.actor().id());
           personalRecords.notice(
               input.actor().id(),
               input.eventId(),
@@ -75,5 +70,15 @@ public final class RegisterForEventHandler {
               now);
           return new RegistrationCreated(r.id(), r.code());
         });
+  }
+
+  private Registration allocateCode(
+      java.util.UUID eventId, java.util.UUID attendeeId, java.time.Instant now) {
+    for (int attempt = 0; attempt < 8; attempt++) {
+      var registration = Registration.confirm(eventId, attendeeId, codes.get(), now);
+      if (registrations.insertIfCodeAvailable(registration)) return registration;
+    }
+    throw new ecms.shared.BusinessFailure(
+        "TEMPORARILY_UNAVAILABLE", "A registration code could not be allocated. Try again.");
   }
 }

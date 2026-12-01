@@ -29,13 +29,19 @@ public final class JdbcParticipationRead implements OperationsDao, PersonalDao {
   private final ProjectionSql sql;
   private final TransactionRunner tx;
   private final Clock clock;
+  private final ecms.participation.application.ports.dao.WaitlistDao waitlists;
 
   public JdbcParticipationRead(
-      ProjectionMapper projections, ProjectionSql s, TransactionRunner t, Clock clock) {
+      ProjectionMapper projections,
+      ProjectionSql s,
+      TransactionRunner t,
+      Clock clock,
+      ecms.participation.application.ports.dao.WaitlistDao waitlists) {
     this.projections = projections;
     sql = s;
     tx = t;
     this.clock = clock;
+    this.waitlists = waitlists;
   }
 
   private String operator(Principal p, UUID eid, boolean ownerOnly) {
@@ -53,7 +59,7 @@ public final class JdbcParticipationRead implements OperationsDao, PersonalDao {
 
   private String registrationSql(String predicate) {
     return """
-select r.id,r.event_id,r.attendee_id,r.status,r.registered_at,r.cancelled_at,r.code,e.id as parent_id,e.organizer_id as parent_organizer_id,e.title as parent_title,e.description as parent_description,e.type as parent_type,e.timezone as parent_timezone,e.starts_at as parent_starts_at,e.ends_at as parent_ends_at,e.capacity as parent_capacity,e.registration_opens_at as parent_registration_opens_at,e.registration_closes_at as parent_registration_closes_at,e.cancellation_deadline as parent_cancellation_deadline,e.status as parent_status,e.published_at as parent_published_at,u.display_name,u.email,a.checked_in_at,a.staff_id,(a.registration_id is not null) as attended
+select r.id,r.event_id,r.attendee_id,r.status,r.registered_at,r.cancelled_at,r.code,e.id as parent_id,e.organizer_id as parent_organizer_id,e.title as parent_title,e.description as parent_description,e.type as parent_type,e.timezone as parent_timezone,e.starts_at as parent_starts_at,e.ends_at as parent_ends_at,e.capacity as parent_capacity,e.registration_opens_at as parent_registration_opens_at,e.registration_closes_at as parent_registration_closes_at,e.cancellation_deadline as parent_cancellation_deadline,e.status as parent_status,e.published_at as parent_published_at,(select revision from event_covers where event_id=e.id) as parent_cover_key,u.display_name,u.email,a.checked_in_at,a.staff_id,(a.registration_id is not null) as attended
 from event_registrations r join events e on e.id=r.event_id join users u on u.id=r.attendee_id left join event_attendance a on a.registration_id=r.id where
 """
         + predicate;
@@ -99,7 +105,8 @@ join users u on u.id=p.attendee_id left join session_attendance a on a.reservati
             "registrationClosesAt",
             "cancellationDeadline",
             "status",
-            "publishedAt"))
+            "publishedAt",
+            "coverKey"))
       event.put(key, r.remove("parent" + Character.toUpperCase(key.charAt(0)) + key.substring(1)));
     if (detail) {
       r.put("event", event);
@@ -183,9 +190,10 @@ where r.attendee_id=? and r.status='CONFIRMED'
               "events",
               sql.rows(
                   "select"
-                      + " e.id,e.organizer_id,e.title,e.description,e.type,e.timezone,e.starts_at,e.ends_at,e.capacity,e.registration_opens_at,e.registration_closes_at,e.cancellation_deadline,e.status,e.published_at"
-                      + " from events e where exists(select 1 from event_registrations r where"
-                      + " r.event_id=e.id and r.attendee_id=?)",
+                      + " e.id,e.organizer_id,e.title,e.description,e.type,e.timezone,e.starts_at,e.ends_at,e.capacity,e.registration_opens_at,e.registration_closes_at,e.cancellation_deadline,e.status,e.published_at,(select"
+                      + " revision from event_covers where event_id=e.id) as cover_key from events"
+                      + " e where exists(select 1 from event_registrations r where r.event_id=e.id"
+                      + " and r.attendee_id=?)",
                   p.id()),
               "sessions",
               publicHistorySessions(p.id()),
@@ -201,6 +209,8 @@ select r.id,r.venue_id,r.name,r.capacity,r.active from rooms r where exists(sele
 select v.id,v.name,v.address,v.active from venues v where exists(select 1 from rooms r join sessions s on s.room_id=r.id join event_registrations x on x.event_id=s.event_id where r.venue_id=v.id and s.public_at is not null and x.attendee_id=?)
 """,
                   p.id()),
+              "waitlist",
+              waitlists.personalEntries(p.id(), clock.instant()),
               "speakers",
               sql.rows(
                   """

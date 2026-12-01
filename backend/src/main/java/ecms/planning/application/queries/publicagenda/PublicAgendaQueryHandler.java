@@ -27,6 +27,12 @@ public final class PublicAgendaQueryHandler {
                                 && s.endsAt().isAfter(input.day().atStartOfDay(zone).toInstant()))))
             .toList();
     return new EventDataView(
-        data.event(), sessions, data.rooms(), data.venues(), data.speakers(), data.counts());
+        data.event(),
+        sessions,
+        data.rooms(),
+        data.venues(),
+        data.speakers(),
+        data.counts(),
+        data.confirmed());
   }
 }

@@ -6,6 +6,7 @@ import ecms.identity.application.PasswordHasher;
 import ecms.identity.application.commands.createaccount.CreateAccountHandler;
 import ecms.identity.application.commands.login.LoginHandler;
 import ecms.identity.application.commands.updateaccount.UpdateAccountHandler;
+import ecms.identity.application.commands.updateprofile.UpdateProfileHandler;
 import ecms.identity.application.ports.repositories.AccountStore;
 import ecms.identity.application.publicapi.IdentityAccess;
 import ecms.identity.application.queries.currentuser.CurrentUserQueryHandler;
@@ -51,5 +52,15 @@ class IdentityUseCases {
   @Bean
   GetUserQueryHandler getUserQueryHandler(ecms.identity.application.ports.dao.UserDao dao) {
     return new GetUserQueryHandler(dao);
+  }
+
+  @Bean
+  UpdateProfileHandler updateProfileHandler(
+      AccountStore accounts,
+      IdentityAccess identity,
+      PasswordHasher passwords,
+      LoginAttempts attempts,
+      TransactionRunner tx) {
+    return new UpdateProfileHandler(accounts, identity, passwords, attempts, tx);
   }
 }

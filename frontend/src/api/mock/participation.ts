@@ -42,12 +42,24 @@ export function register(s: State, user: User | null, eventId: string) {
     "This event has reached registration capacity.",
   );
   const id = nextId(s);
+  const alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  let code: string;
+  do {
+    const letters = Array.from(
+      crypto.getRandomValues(new Uint8Array(10)),
+      (n) => alphabet[n % alphabet.length],
+    ).join("");
+    code = letters.slice(0, 5) + "-" + letters.slice(5);
+  } while (s.registrations.some((r) => r.code === code));
+  s.waitlist = s.waitlist?.filter(
+    (w) => w.eventId !== eventId || w.attendeeId !== user.id,
+  );
   s.registrations.push({
     id,
     eventId,
     attendeeId: user.id,
     status: "CONFIRMED",
-    code: `EC-${s.sequence.toString(36).toUpperCase()}-K7M`,
+    code,
     registeredAt: s.meta.now,
     cancelledAt: null,
     attendance: null,
@@ -59,7 +71,7 @@ export function register(s: State, user: User | null, eventId: string) {
     "You’re registered",
     `Your place at ${e.title} is confirmed. Your registration code is ready.`,
   );
-  return { id };
+  return { id, code };
 }
 export function reserve(
   s: State,
@@ -125,6 +137,9 @@ export function reserve(
     "This overlaps another reserved session in your agenda. Cancel that reservation first.",
   );
   const id = nextId(s);
+  s.waitlist = s.waitlist?.filter(
+    (w) => w.sessionId !== sessionId || w.attendeeId !== user.id,
+  );
   s.reservations.push({
     id,
     eventId,

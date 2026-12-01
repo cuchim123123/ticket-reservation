@@ -20,6 +20,7 @@ import {
   LogOut,
   RefreshCcw,
   PanelLeft,
+  UserRound,
 } from "lucide-react";
 import { useState } from "react";
 import { useApp, useAction, useRead } from "./state";
@@ -36,6 +37,8 @@ import {
   PersonalAgenda,
   Notices,
 } from "../features/participation/Personal";
+import { ProfilePage } from "../features/access/Profile";
+import { OrganizerCalendarPage } from "../features/calendar/OrganizerCalendar";
 import { StaffPage } from "../features/operations/Staff";
 export const home = (role: Role) =>
   ({
@@ -75,7 +78,8 @@ function Shell() {
       ? [{ to: "/admin/users", text: "Users & roles", icon: Users }]
       : user?.role === "ORGANIZER"
         ? [
-            { to: "/organizer/events", text: "My events", icon: CalendarDays },
+            { to: "/organizer/events", text: "My events", icon: LayoutGrid },
+            { to: "/organizer/calendar", text: "Calendar", icon: CalendarDays },
             { to: "/organizer/venues", text: "Venues & rooms", icon: MapPin },
             { to: "/organizer/speakers", text: "Speakers", icon: Mic2 },
           ]
@@ -183,6 +187,13 @@ function Shell() {
               <div>
                 <strong>{user.displayName}</strong>
                 <small>{user.role.toLowerCase()}</small>
+                <NavLink
+                  className="account-profile"
+                  to="/profile"
+                  onClick={() => setMobile(false)}
+                >
+                  <UserRound size={14} /> My Profile
+                </NavLink>
               </div>
               <button
                 className="icon-button"
@@ -243,6 +254,13 @@ export function App() {
         <Route index element={<Navigate to="/events" replace />} />
         <Route path="/events" element={<EventList audience="public" />} />
         <Route path="/events/:eid/*" element={<EventDetail />} />
+        <Route
+          element={
+            <Guard roles={["ADMIN", "ORGANIZER", "STAFF", "ATTENDEE"]} />
+          }
+        >
+          <Route path="/profile" element={<ProfilePage />} />
+        </Route>
         <Route element={<Guard roles={["ADMIN"]} />}>
           <Route path="/admin/users/*" element={<UsersPage />} />
         </Route>
@@ -250,6 +268,10 @@ export function App() {
           <Route
             path="/organizer/events"
             element={<EventList audience="owner" />}
+          />
+          <Route
+            path="/organizer/calendar"
+            element={<OrganizerCalendarPage />}
           />
           <Route path="/organizer/events/new" element={<EventEditor />} />
           <Route path="/organizer/events/:eid/edit" element={<EventEditor />} />

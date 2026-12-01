@@ -40,6 +40,12 @@ public class SecurityConfiguration {
       ObjectMapper mapper,
       Clock clock)
       throws Exception {
+    final String contractVersion;
+    try (var file =
+        new org.springframework.core.io.ClassPathResource("contracts/openapi.json")
+            .getInputStream()) {
+      contractVersion = mapper.readTree(file).at("/info/version").asText();
+    }
     http.csrf(
         c ->
             c.csrfTokenRepository(csrf)
@@ -64,7 +70,7 @@ public class SecurityConfiguration {
                 .hasRole("STAFF")
                 .requestMatchers("/api/v1/operations/**")
                 .hasAnyRole("ORGANIZER", "STAFF")
-                .requestMatchers("/api/v1/auth/me", "/api/v1/auth/logout")
+                .requestMatchers("/api/v1/auth/me", "/api/v1/auth/logout", "/api/v1/auth/profile")
                 .authenticated()
                 .anyRequest()
                 .permitAll());
@@ -100,6 +106,7 @@ public class SecurityConfiguration {
               HttpServletRequest req, HttpServletResponse res, FilterChain chain)
               throws ServletException, IOException {
             res.setHeader("X-ECMS-Time", clock.instant().toString());
+            res.setHeader("X-ECMS-Contract-Version", contractVersion);
             res.setHeader("Cache-Control", "no-store");
             var auth = SecurityContextHolder.getContext().getAuthentication();
             if (auth != null && auth.getPrincipal() instanceof Principal p) {

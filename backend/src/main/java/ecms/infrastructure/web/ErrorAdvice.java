@@ -59,6 +59,7 @@ public class ErrorAdvice {
   @ExceptionHandler({
     org.springframework.http.converter.HttpMessageNotReadableException.class,
     org.springframework.web.method.annotation.MethodArgumentTypeMismatchException.class,
+    org.springframework.web.multipart.support.MissingServletRequestPartException.class,
     IllegalArgumentException.class
   })
   ResponseEntity<?> shape(Exception e) {

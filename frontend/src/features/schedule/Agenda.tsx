@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useLocation } from "react-router-dom";
+import { useEffect, useState } from "react";
 import { Clock3, MapPin, Mic2 } from "lucide-react";
 import type { EventData, Session } from "../../api/contracts/types";
 import {
@@ -41,11 +42,17 @@ export function Agenda({
   data,
   attendee = false,
   onSelect,
+  dayFilter,
+  roomFilter,
 }: {
   data: EventData;
   attendee?: boolean;
   onSelect?: (id: string) => void;
+  dayFilter?: string;
+  roomFilter?: string;
 }) {
+  const { hash } = useLocation();
+  const focusSession = data.sessions.find((s) => hash === "#session-" + s.id);
   const zone = data.event.timezone,
     days = [
       ...new Set(
@@ -55,10 +62,22 @@ export function Agenda({
       ),
     ].sort();
   const [selected, setSelected] = useState(
-      days[0] ?? day(data.event.startsAt, zone),
+      focusSession?.startsAt
+        ? day(focusSession.startsAt, zone)
+        : (days[0] ?? day(data.event.startsAt, zone)),
     ),
     [room, setRoom] = useState("");
-  const [from, to] = dayBounds(selected, zone);
+  useEffect(() => {
+    if (focusSession?.startsAt) setSelected(day(focusSession.startsAt, zone));
+  }, [focusSession?.startsAt, zone]);
+  useEffect(() => {
+    if (hash.startsWith("#session-")) {
+      const target = document.getElementById(hash.slice(1));
+      target?.scrollIntoView({ block: "center" });
+      target?.focus({ preventScroll: true });
+    }
+  }, [hash, selected]);
+  const [from, to] = dayBounds(dayFilter ?? selected, zone);
   const sessions = data.sessions
     .filter(
       (x) =>
@@ -66,7 +85,7 @@ export function Agenda({
         x.startsAt &&
         x.endsAt &&
         clipSession(x.startsAt, x.endsAt, from, to) &&
-        (!room || x.roomId === room),
+        (!(roomFilter ?? room) || x.roomId === (roomFilter ?? room)),
     )
     .sort(
       (a, b) =>
@@ -74,39 +93,48 @@ export function Agenda({
     );
   return (
     <>
-      <div className="filters agenda-filters">
-        <select
-          aria-label="Agenda day"
-          value={selected}
-          onChange={(e) => setSelected(e.target.value)}
-        >
-          {days.length ? (
-            days.map((d) => (
-              <option key={d} value={d}>
-                {date(d + "T12:00:00Z", "UTC")}
+      {!dayFilter && (
+        <div className="filters agenda-filters">
+          <select
+            aria-label="Agenda day"
+            value={selected}
+            onChange={(e) => setSelected(e.target.value)}
+          >
+            {days.length ? (
+              days.map((d) => (
+                <option key={d} value={d}>
+                  {date(d + "T12:00:00Z", "UTC")}
+                </option>
+              ))
+            ) : (
+              <option value={selected}>
+                {date(data.event.startsAt, zone)}
               </option>
-            ))
-          ) : (
-            <option value={selected}>{date(data.event.startsAt, zone)}</option>
-          )}
-        </select>
-        <select
-          aria-label="Agenda room"
-          value={room}
-          onChange={(e) => setRoom(e.target.value)}
-        >
-          <option value="">All rooms</option>
-          {data.rooms.map((r) => (
-            <option value={r.id} key={r.id}>
-              {r.name}
-            </option>
-          ))}
-        </select>
-        <small>{zone}</small>
-      </div>
+            )}
+          </select>
+          <select
+            aria-label="Agenda room"
+            value={room}
+            onChange={(e) => setRoom(e.target.value)}
+          >
+            <option value="">All rooms</option>
+            {data.rooms.map((r) => (
+              <option value={r.id} key={r.id}>
+                {r.name}
+              </option>
+            ))}
+          </select>
+          <small>{zone}</small>
+        </div>
+      )}
       <div className="agenda-list">
         {sessions.map((x) => (
           <article
+            id={"session-" + x.id}
+            tabIndex={-1}
+            data-linked-record={
+              hash === "#session-" + x.id ? "true" : undefined
+            }
             className={
               "agenda-row " +
               (x.status === "CANCELLED" ? "cancelled-session" : "")
@@ -157,7 +185,13 @@ export function Agenda({
                     : `${Math.max(0, x.capacity - (data.counts[x.id] ?? 0))} / ${x.capacity} places available`}
                 </span>
               </div>
-              {attendee && <SessionActions session={x} event={data.event} />}
+              {attendee && (
+                <SessionActions
+                  session={x}
+                  event={data.event}
+                  confirmed={data.counts[x.id]}
+                />
+              )}
             </div>
           </article>
         ))}

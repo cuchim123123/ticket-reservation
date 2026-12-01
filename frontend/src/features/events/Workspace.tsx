@@ -13,6 +13,7 @@ import { date, time } from "../../shared/time";
 import { SchedulePage } from "../schedule/Schedule";
 import { StaffAssignment, ParticipantsPage } from "../operations/Staff";
 import { ReportPage } from "../reports/Report";
+import { WaitlistCounts } from "../participation/Waitlist";
 export function WorkspacePage() {
   const { eid } = useParams(),
     q = useRead("workspace", { id: eid }),
@@ -62,7 +63,10 @@ export function WorkspacePage() {
           ) : tab === "staff" ? (
             <StaffAssignment data={q.data} />
           ) : tab === "attendees" ? (
-            <ParticipantsPage eventId={eid!} sessions={q.data.sessions} />
+            <>
+              <ParticipantsPage eventId={eid!} sessions={q.data.sessions} />
+              <WaitlistCounts eventId={eid!} sessions={q.data.sessions} />
+            </>
           ) : tab === "report" ? (
             <ReportPage eventId={eid!} />
           ) : (
@@ -75,7 +79,16 @@ export function WorkspacePage() {
 }
 function Overview({ data }: { data: Workspace }) {
   const e = data.event,
-    action = useAction("lifecycle", "Event updated"),
+    action = useAction(
+      "lifecycle",
+      ({ action }) =>
+        ({
+          publish: "Event published",
+          start: "Event started",
+          complete: "Event completed",
+          cancel: "Event cancelled",
+        })[action],
+    ),
     meta = useRead("meta"),
     now = meta.data?.now ?? "";
   const alive = !["CANCELLED", "COMPLETED"].includes(e.status);

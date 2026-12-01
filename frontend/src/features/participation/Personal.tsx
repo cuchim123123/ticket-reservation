@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Bookmark, CalendarDays, CheckCircle2, Ticket } from "lucide-react";
 import { useAction, useRead } from "../../app/state";
@@ -14,6 +14,8 @@ import {
 } from "../../shared/ui";
 import { date, time } from "../../shared/time";
 import { SessionActions } from "./Actions";
+import { RegistrationPass } from "./RegistrationPass";
+import { PersonalWaitlist } from "./Waitlist";
 export function MyParticipation() {
   const q = useRead("my"),
     location = useLocation(),
@@ -108,7 +110,8 @@ export function MyParticipation() {
                       );
                     })}
                   </div>
-                  {!rows.length && (
+                  <PersonalWaitlist entries={q.data.waitlist ?? []} />
+                  {!rows.length && !q.data.waitlist?.length && (
                     <Empty title="No registrations yet">
                       <Link to="/events">Find an event</Link>
                     </Empty>
@@ -153,14 +156,7 @@ function RegistrationDetail({
       </Link>
       <div className="registration-detail-grid">
         <section className="surface">
-          <Status value={r.status} />
-          <h2>{event.title}</h2>
-          <p>
-            {date(event.startsAt, event.timezone)} ·{" "}
-            {time(event.startsAt, event.timezone)}–
-            {time(event.endsAt, event.timezone)}
-          </p>
-          <p className="muted small">{event.timezone}</p>
+          <h2>Registration details</h2>
           <dl className="detail-list">
             <div>
               <dt>Registered</dt>
@@ -216,28 +212,22 @@ function RegistrationDetail({
             )
           )}
         </section>
-        <section
-          className={
-            "code-panel " + (r.status === "CANCELLED" ? "invalid-code" : "")
-          }
-        >
-          <Ticket size={32} />
-          <h2>
-            {r.status === "CONFIRMED"
-              ? "Your registration code"
-              : "Cancelled registration"}
-          </h2>
-          {r.status === "CONFIRMED" ? (
-            <>
-              <code>{r.code}</code>
-              <p>
-                Show this code at the event desk and your reserved session desk.
-              </p>
-            </>
-          ) : (
-            <p>This historical registration cannot be used for admission.</p>
+        <RegistrationPass
+          event={event}
+          venues={data.venues.filter((v) =>
+            data.rooms.some(
+              (room) =>
+                room.venueId === v.id &&
+                data.sessions.some(
+                  (session) =>
+                    session.eventId === event.id && session.roomId === room.id,
+                ),
+            ),
           )}
-        </section>
+          code={r.code}
+          cancelled={r.status === "CANCELLED"}
+          checkedInAt={r.attendance?.checkedInAt}
+        />
       </div>
       <div className="section-heading">
         <h2>Session reservations</h2>
@@ -253,6 +243,14 @@ function ReservationList({
   data: MyData;
   registrationId?: string;
 }) {
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (hash.startsWith("#reservation-")) {
+      const target = document.getElementById(hash.slice(1));
+      target?.scrollIntoView({ block: "center" });
+      target?.focus({ preventScroll: true });
+    }
+  }, [hash, data.reservations]);
   const rows = data.reservations.filter(
     (x) => !registrationId || x.registrationId === registrationId,
   );
@@ -262,7 +260,15 @@ function ReservationList({
         const session = data.sessions.find((s) => s.id === r.sessionId),
           event = data.events.find((e) => e.id === r.eventId);
         return (
-          <article className="surface reservation-row" key={r.id}>
+          <article
+            className="surface reservation-row"
+            id={"reservation-" + r.id}
+            tabIndex={-1}
+            data-linked-record={
+              hash === "#reservation-" + r.id ? "true" : undefined
+            }
+            key={r.id}
+          >
             <div className="section-heading">
               <div>
                 <h3>{session?.title}</h3>

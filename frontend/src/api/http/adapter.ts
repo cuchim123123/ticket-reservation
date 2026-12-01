@@ -1,4 +1,4 @@
-import { validateResponse } from "./validation";
+import { validateResponse, contractVersion } from "./validation";
 import type {
   Api,
   Reads,
@@ -23,12 +23,17 @@ export function createHttpApi(): Api {
         credentials: "same-origin",
         headers: {
           Accept: "application/json",
-          ...(data === undefined ? {} : { "Content-Type": "application/json" }),
+          ...(data === undefined || data instanceof FormData
+            ? {}
+            : { "Content-Type": "application/json" }),
           ...(method !== "GET" && csrf
             ? { [csrf.headerName]: csrf.token }
             : {}),
         },
-        body: data === undefined ? undefined : JSON.stringify(data),
+        body:
+          data === undefined || data instanceof FormData
+            ? data
+            : JSON.stringify(data),
       });
     } catch {
       throw new ApiError(
@@ -37,6 +42,22 @@ export function createHttpApi(): Api {
           ? "Unable to connect. Check the server and retry."
           : "Outcome unknown. Refresh the relevant records before trying again.",
         0,
+      );
+    }
+    const apiVersion = response.headers.get("X-ECMS-Contract-Version");
+    const [serverMajor, serverMinor] = (apiVersion ?? "")
+      .split(".")
+      .map(Number);
+    const [major, minor] = contractVersion.split(".").map(Number);
+    if (
+      serverMajor !== major ||
+      !Number.isFinite(serverMinor) ||
+      (serverMinor ?? -1) < (minor ?? 0)
+    ) {
+      throw new ApiError(
+        "INCOMPATIBLE_API",
+        "This frontend is connected to an incompatible ECMS backend. Start the backend and frontend from the same checkout.",
+        503,
       );
     }
     const date =
@@ -165,36 +186,61 @@ export function createHttpApi(): Api {
       case "venueOptions":
         result = await all("/venues");
         break;
+      case "organizerCalendar": {
+        const range = new URLSearchParams({ from: p.from!, to: p.to! });
+        result = await request("/organizer/calendar?" + range);
+        break;
+      }
+      case "eventsPage": {
+        const params = new URLSearchParams({
+          page: String(p.page ?? 0),
+          pageSize: String(p.pageSize ?? 9),
+          sort: p.sort ?? "startsAt",
+        });
+        const keys =
+          p.audience === "staff"
+            ? (["q", "status", "type"] as const)
+            : ([
+                "q",
+                "status",
+                "type",
+                "phase",
+                "registration",
+                "venue",
+                "from",
+                "to",
+                "space",
+              ] as const);
+        for (const key of keys) {
+          const value = p[key]?.trim();
+          if (value) params.set(key, value);
+        }
+        const route =
+          p.audience === "owner"
+            ? "/organizer/events"
+            : p.audience === "staff"
+              ? "/operations/events"
+              : "/events";
+        result = await request(route + "?" + params);
+        break;
+      }
       case "usersPage":
-      case "eventsPage":
       case "noticesPage":
       case "resourcePage": {
         const params = new URLSearchParams({
           page: String(p.page ?? 0),
           pageSize: String(p.pageSize ?? 10),
         });
-        for (const key of [
-          "q",
-          "status",
-          "type",
-          "active",
-          "role",
-          "unread",
-          "sort",
-        ] as const)
-          if (p[key]) params.set(key, p[key]!);
+        for (const key of ["q", "role", "active", "unread", "sort"] as const) {
+          const value = p[key]?.trim();
+          if (value) params.set(key, value);
+        }
         const route =
           key === "resourcePage"
             ? "/" + p.kind
             : key === "noticesPage"
               ? "/me/notifications"
-              : key === "usersPage"
-                ? "/users"
-                : p.audience === "owner"
-                  ? "/organizer/events"
-                  : p.audience === "staff"
-                    ? "/operations/events"
-                    : "/events";
+              : "/users";
         result = await request(route + "?" + params);
         break;
       }
@@ -290,6 +336,9 @@ export function createHttpApi(): Api {
       case "participants":
         result = await request("/operations/events/" + p.id + "/participants");
         break;
+      case "waitlistCounts":
+        result = await request("/organizer/events/" + p.id + "/waitlist");
+        break;
       case "report":
         result = await request("/organizer/events/" + p.id + "/report");
         break;
@@ -313,6 +362,10 @@ export function createHttpApi(): Api {
       case "logout":
         path = "/auth/logout";
         body = undefined;
+        break;
+      case "updateProfile":
+        path = "/auth/profile";
+        method = "PATCH";
         break;
       case "saveUser": {
         const p = input as Commands["saveUser"];
@@ -358,6 +411,34 @@ export function createHttpApi(): Api {
           "registrationClosesAt",
           "cancellationDeadline",
         ]);
+        break;
+      }
+      case "replaceCover": {
+        const p = input as Commands["replaceCover"];
+        path = "/organizer/events/" + p.eventId + "/cover";
+        method = "PUT";
+        const form = new FormData();
+        form.set("image", p.image);
+        body = form;
+        break;
+      }
+      case "removeCover":
+        path =
+          "/organizer/events/" +
+          (input as Commands["removeCover"]).eventId +
+          "/cover";
+        method = "DELETE";
+        body = undefined;
+        break;
+      case "joinWaitlist":
+      case "leaveWaitlist": {
+        const p = input as Commands["joinWaitlist"];
+        path =
+          "/me/waitlist/events/" +
+          p.eventId +
+          (p.sessionId ? "/sessions/" + p.sessionId : "");
+        method = key === "joinWaitlist" ? "PUT" : "DELETE";
+        body = undefined;
         break;
       }
       case "lifecycle": {
@@ -447,7 +528,13 @@ export function createHttpApi(): Api {
         );
     }
     const result = await request<CommandResults[K]>(path, method, body);
-    if (key === "login" || key === "logout") csrf = undefined;
+    if (
+      key === "login" ||
+      key === "logout" ||
+      (key === "updateProfile" &&
+        (result as CommandResults["updateProfile"]).signInRequired)
+    )
+      csrf = undefined;
     return result;
   }
   return { read, command };

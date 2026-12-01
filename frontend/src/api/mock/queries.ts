@@ -1,5 +1,7 @@
 import type { Reads, ReadParams } from "../contracts/api";
 import type { State } from "./seed";
+import { activeWaitlist } from "./waitlist";
+import { day, dayBounds } from "../../shared/time";
 import type {
   User,
   Event,
@@ -24,6 +26,7 @@ function agenda(s: State, e: Event, privateView: boolean): EventData {
   );
   return {
     event: e,
+    confirmed: countEvent(s, e.id),
     sessions,
     rooms: s.rooms.filter((r) => sessions.some((x) => x.roomId === r.id)),
     venues: s.venues.filter((v) =>
@@ -80,8 +83,132 @@ export function query<K extends keyof Reads>(
     case "venueOptions":
       result = query(s, user, "resources").venues;
       break;
+    case "eventsPage": {
+      const now = s.meta.now;
+      const scope =
+        p.audience === "owner"
+          ? "owned"
+          : p.audience === "staff"
+            ? "assigned"
+            : "events";
+      const rows = query(s, user, scope).filter(
+        ({ event: e, venues, confirmed }) => {
+          const registration =
+            e.status === "PUBLISHED" &&
+            e.registrationOpensAt <= now &&
+            now < e.registrationClosesAt
+              ? "open"
+              : "closed";
+          const phase =
+            e.startsAt > now ? "upcoming" : e.endsAt > now ? "ongoing" : "past";
+          return (
+            (!p.type || p.type === e.type) &&
+            (!p.status || p.status === e.status) &&
+            (!p.q ||
+              (e.title + " " + e.description)
+                .toLowerCase()
+                .includes(p.q.toLowerCase())) &&
+            (!p.venue ||
+              venues.some((v) =>
+                v.toLowerCase().includes(p.venue!.toLowerCase()),
+              )) &&
+            (!p.phase || p.phase === phase) &&
+            (!p.registration || p.registration === registration) &&
+            (!p.space ||
+              p.space === (e.capacity <= confirmed ? "full" : "available")) &&
+            (!p.from ||
+              Date.parse(e.endsAt) > dayBounds(p.from, e.timezone)[0]) &&
+            (!p.to || day(e.startsAt, e.timezone) <= p.to)
+          );
+        },
+      );
+      const start = (p.page ?? 0) * (p.pageSize ?? 10);
+      rows.sort((a, b) => {
+        if (p.sort === "title")
+          return a.event.title.localeCompare(b.event.title);
+        if (p.sort === "-startsAt")
+          return b.event.startsAt.localeCompare(a.event.startsAt);
+        if (p.sort === "-publishedAt")
+          return (b.event.publishedAt ?? "").localeCompare(
+            a.event.publishedAt ?? "",
+          );
+        if (p.sort === "-seatsLeft")
+          return (
+            b.event.capacity - b.confirmed - (a.event.capacity - a.confirmed)
+          );
+        return a.event.startsAt.localeCompare(b.event.startsAt);
+      });
+      result = {
+        items: rows.slice(start, start + (p.pageSize ?? 10)),
+        total: rows.length,
+      };
+      break;
+    }
+    case "organizerCalendar": {
+      requireRole(user, "ORGANIZER");
+      const overlaps = (start: string, end: string) =>
+        start < p.to! && end > p.from!;
+      const entries = query(s, user, "owned").flatMap(({ event, venues }) => {
+        if (!overlaps(event.startsAt, event.endsAt)) return [];
+        const shared = {
+          eventId: event.id,
+          eventTitle: event.title,
+          timezone: event.timezone,
+        };
+        return [
+          {
+            ...shared,
+            sessionId: null as string | null,
+            title: event.title,
+            status: event.status,
+            startsAt: event.startsAt,
+            endsAt: event.endsAt,
+            venue: venues.join(" · ") || null,
+            room: null as string | null,
+          },
+          ...s.sessions
+            .filter(
+              (item) =>
+                item.eventId === event.id &&
+                item.startsAt &&
+                item.endsAt &&
+                overlaps(item.startsAt, item.endsAt),
+            )
+            .map((item) => {
+              const room = s.rooms.find((r) => r.id === item.roomId);
+              return {
+                ...shared,
+                sessionId: item.id,
+                title: item.title,
+                status: item.status,
+                startsAt: item.startsAt!,
+                endsAt: item.endsAt!,
+                room: room?.name ?? null,
+                venue:
+                  s.venues.find((v) => v.id === room?.venueId)?.name ?? null,
+              };
+            }),
+        ];
+      });
+      result = { entries };
+      break;
+    }
+    case "waitlistCounts": {
+      owner(s, user, p.id!);
+      const counts = new Map<string | null, number>();
+      for (const e of activeWaitlist(s).filter((w) => w.eventId === p.id)) {
+        const key = e.sessionId ?? null;
+        counts.set(key, (counts.get(key) ?? 0) + 1);
+      }
+      result = {
+        entries: [...counts].map(([sessionId, count]) => ({
+          sessionId,
+          count,
+        })),
+      };
+      break;
+    }
     case "usersPage":
-    case "eventsPage":
     case "noticesPage":
     case "resourcePage": {
       const match = (v: string) =>
@@ -99,22 +226,7 @@ export function query<K extends keyof Reads>(
                 (r) =>
                   match(r.name) && (!p.active || String(r.active) === p.active),
               )
-            : key === "noticesPage"
-              ? query(s, user, "notices").filter((n) => !p.unread || !n.readAt)
-              : query(
-                  s,
-                  user,
-                  p.audience === "owner"
-                    ? "owned"
-                    : p.audience === "staff"
-                      ? "assigned"
-                      : "events",
-                ).filter(
-                  (x) =>
-                    match(x.event.title) &&
-                    (!p.type || p.type === x.event.type) &&
-                    (!p.status || p.status === x.event.status),
-                );
+            : query(s, user, "notices").filter((n) => !p.unread || !n.readAt);
       const start = (p.page ?? 0) * (p.pageSize ?? 10);
       result = {
         items: rows.slice(start, start + (p.pageSize ?? 10)),
@@ -206,6 +318,17 @@ export function query<K extends keyof Reads>(
         sessions.some((x) => x.roomId === r.id),
       );
       result = {
+        waitlist: activeWaitlist(s)
+          .filter((w) => w.attendeeId === user.id)
+          .map((w) => ({
+            eventId: w.eventId,
+            sessionId: w.sessionId ?? null,
+            joinedAt: w.joinedAt,
+            eventTitle: find(s.events, w.eventId).title,
+            sessionTitle: w.sessionId
+              ? find(s.sessions, w.sessionId).title
+              : null,
+          })),
         registrations,
         reservations,
         bookmarks,

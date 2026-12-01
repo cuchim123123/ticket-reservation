@@ -3,6 +3,8 @@ import addFormats from "ajv-formats";
 import spec from "../../../../docs/06-implementation/openapi.json";
 import { ApiError } from "../contracts/types";
 
+export const contractVersion = spec.info.version;
+
 const ajv = new Ajv2020({ strict: false });
 addFormats(ajv);
 const root = "urn:ecms:responses";

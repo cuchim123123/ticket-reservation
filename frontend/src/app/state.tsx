@@ -14,6 +14,7 @@ import type {
   ReadParams,
 } from "../api/contracts/api";
 import { ApiError, type User } from "../api/contracts/types";
+import { ErrorMessage } from "../shared/ui";
 import { api, subscribe } from "../api/client";
 const AppContext = createContext<{
   user: User | null;
@@ -57,6 +58,7 @@ export function StateProvider({ children }: { children: ReactNode }) {
     return (
       <div className="boot">
         <p>Unable to open your session.</p>
+        <ErrorMessage error={me.error} />
         <button onClick={() => void me.refetch()}>Retry</button>
       </div>
     );
@@ -111,24 +113,29 @@ export function useRead<K extends keyof Reads>(
 }
 export function useAction<K extends keyof Commands>(
   key: K,
-  message = "Changes saved",
+  message: string | ((input: Commands[K]) => string) = "Changes saved",
 ) {
   const client = useQueryClient(),
     { announce } = useApp();
   const mutation = useMutation({
     mutationFn: (input: Commands[K]) => api.command(key, input),
-    onSuccess: async () => {
+    onSuccess: async (_result, input) => {
       if (key === "login" || key === "logout") {
         await client.cancelQueries();
         client.clear();
       }
       await client.invalidateQueries();
-      if (message) announce(message);
+      const feedback = typeof message === "function" ? message(input) : message;
+      if (feedback) announce(feedback);
     },
     onError: (error: Error) => {
       if (
         error instanceof ApiError &&
-        (error.status === 401 || error.status === 403)
+        (error.status === 401 ||
+          error.status === 403 ||
+          ["PLACE_AVAILABLE", "EVENT_FULL", "SESSION_FULL"].includes(
+            error.code,
+          ))
       )
         void client.invalidateQueries();
     },

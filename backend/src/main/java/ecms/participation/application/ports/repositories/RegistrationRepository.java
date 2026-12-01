@@ -12,6 +12,8 @@ public interface RegistrationRepository {
 
   int registrations(UUID eid);
 
+  boolean insertIfCodeAvailable(Registration registration);
+
   void save(Registration registration);
 
   String attendeeName(UUID registrationId);

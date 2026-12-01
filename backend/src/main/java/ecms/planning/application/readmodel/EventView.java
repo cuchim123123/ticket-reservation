@@ -17,4 +17,5 @@ public record EventView(
     Instant cancellationDeadline,
     UUID organizerId,
     String status,
-    Instant publishedAt) {}
+    Instant publishedAt,
+    UUID coverKey) {}

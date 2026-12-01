@@ -32,6 +32,12 @@ public interface AdmissionPolicy {
 
   final class Reserved implements AdmissionPolicy {
     public void evaluate(Context c) {
+      requireEligibility(c);
+      require(c.count() < c.capacity(), "SESSION_FULL", "All session places are reserved.");
+      requireNoOverlap(c);
+    }
+
+    public void requireEligibility(Context c) {
       require(
           c.parent()
               && java.util.Set.of(EventStatus.PUBLISHED, EventStatus.ONGOING)
@@ -42,7 +48,9 @@ public interface AdmissionPolicy {
           "A confirmed parent and future scheduled session are required.");
       Values.window(c.now(), c.open(), c.close(), "RESERVATION_CLOSED");
       require(!c.duplicate(), "ALREADY_RESERVED", "You already reserved this session.");
-      require(c.count() < c.capacity(), "SESSION_FULL", "All session places are reserved.");
+    }
+
+    public void requireNoOverlap(Context c) {
       require(
           !c.overlap(), "PERSONAL_SCHEDULE_CONFLICT", "This overlaps another reserved session.");
     }

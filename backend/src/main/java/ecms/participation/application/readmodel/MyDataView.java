@@ -10,7 +10,8 @@ public record MyDataView(
     List<SessionView> sessions,
     List<RoomView> rooms,
     List<VenueView> venues,
-    List<PublicSpeakerView> speakers) {
+    List<PublicSpeakerView> speakers,
+    List<WaitlistEntryView> waitlist) {
   public MyDataView {
     registrations = List.copyOf(registrations);
     reservations = List.copyOf(reservations);
@@ -20,5 +21,6 @@ public record MyDataView(
     rooms = List.copyOf(rooms);
     venues = List.copyOf(venues);
     speakers = List.copyOf(speakers);
+    waitlist = List.copyOf(waitlist);
   }
 }

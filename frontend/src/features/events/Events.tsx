@@ -1,5 +1,10 @@
 import { useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import {
+  Link,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from "react-router-dom";
 import { CalendarDays, Clock3, MapPin, Plus, Users } from "lucide-react";
 import { useRead, useAction, useApp } from "../../app/state";
 import {
@@ -15,7 +20,6 @@ import {
   Pagination,
   QueryState,
   Save,
-  SearchField,
   Status,
 } from "../../shared/ui";
 import {
@@ -28,22 +32,23 @@ import {
 } from "../../shared/time";
 import { Agenda } from "../schedule/Agenda";
 import { EventParticipation } from "../participation/Actions";
+import { CoverEditor, CoverPicker, EventCover } from "./EventCover";
+import { DiscoveryFilters, defaultFilters } from "./DiscoveryFilters";
 export function EventList({
   audience,
 }: {
   audience: "public" | "owner" | "staff";
 }) {
-  const [search, setSearch] = useState(""),
-    [filter, setFilter] = useState(""),
+  const [filters, setFilters] = useState(defaultFilters),
     [page, setPage] = useState(0);
   const q = useRead("eventsPage", {
     audience,
     page,
     pageSize: 9,
-    q: search,
-    type: audience === "public" ? filter : "",
-    status: audience === "public" ? "" : filter,
-    sort: "startsAt",
+    ...filters,
+    ...(audience === "staff"
+      ? { phase: "", registration: "", venue: "", from: "", to: "", space: "" }
+      : {}),
   });
   const rows = q.data?.items ?? [];
   return (
@@ -51,21 +56,21 @@ export function EventList({
       <PageTitle
         eyebrow={
           audience === "public"
-            ? "Meet. Learn. Connect."
+            ? undefined
             : audience === "owner"
               ? "Organizer workspace"
               : "Event operations"
         }
         title={
           audience === "public"
-            ? "Find your next idea."
+            ? "Explore events"
             : audience === "owner"
               ? "Your events"
               : "Assigned events"
         }
         description={
           audience === "public"
-            ? "Conversations worth having. People worth meeting."
+            ? undefined
             : audience === "owner"
               ? "Plan the details. Make room for what matters."
               : "Choose an event to open the check-in desk."
@@ -78,55 +83,15 @@ export function EventList({
           </Link>
         )}
       </PageTitle>
-      {audience === "public" && (
-        <section className="discovery-banner">
-          <div>
-            <p className="eyebrow">Happening in our community</p>
-            <h2>
-              A shared space.
-              <br />A fresh perspective.
-            </h2>
-            <p>Explore the programme. Reserve your place.</p>
-          </div>
-          <div className="banner-art" aria-hidden="true">
-            <div />
-            <div />
-            <div />
-            <div />
-          </div>
-        </section>
-      )}
-      <div className="filters event-filters">
-        <SearchField
-          value={search}
-          onChange={(s) => {
-            setSearch(s);
-            setPage(0);
-          }}
-          placeholder="Search events"
-        />
-        <select
-          aria-label="Filter events"
-          value={filter}
-          onChange={(e) => {
-            setFilter(e.target.value);
-            setPage(0);
-          }}
-        >
-          <option value="">
-            All {audience === "public" ? "types" : "statuses"}
-          </option>
-          {(audience === "public"
-            ? eventTypes
-            : ["DRAFT", "PUBLISHED", "ONGOING", "COMPLETED", "CANCELLED"]
-          ).map((x) => (
-            <option key={x} value={x}>
-              {pretty(x)}
-            </option>
-          ))}
-        </select>
-        <span className="result-count">{q.data?.total ?? 0} events</span>
-      </div>
+      <DiscoveryFilters
+        filters={filters}
+        audience={audience}
+        total={q.data?.total ?? 0}
+        onChange={(next) => {
+          setFilters(next);
+          setPage(0);
+        }}
+      />
       <QueryState pending={q.isPending} error={q.error} retry={q.refetch}>
         <div
           className={
@@ -148,11 +113,7 @@ export function EventList({
               <div className={"event-card-top theme-" + e.type.toLowerCase()}>
                 <span className="event-type">{pretty(e.type)}</span>
                 <Status value={e.status} />
-                <div className="event-card-graphic" aria-hidden="true">
-                  <span />
-                  <span />
-                  <span />
-                </div>
+                <EventCover event={e} className="card-cover" />
               </div>
               <div className="event-card-body">
                 <p className="event-date">
@@ -169,7 +130,9 @@ export function EventList({
                     <Users size={15} />
                     {audience === "owner"
                       ? `${confirmed} / ${e.capacity} registered`
-                      : "Free registration"}
+                      : confirmed >= e.capacity
+                        ? "Full"
+                        : e.capacity - confirmed + " places left"}
                   </span>
                   <span className="text-link">Open event</span>
                 </div>
@@ -183,12 +146,14 @@ export function EventList({
               audience === "staff" ? "No assigned events" : "No matching events"
             }
           >
-            {search || filter ? (
+            {Object.entries(filters).some(
+              ([key, value]) => key !== "sort" && !!value,
+            ) ? (
               <button
                 className="button secondary"
                 onClick={() => {
-                  setSearch("");
-                  setFilter("");
+                  setFilters(defaultFilters);
+                  setPage(0);
                 }}
               >
                 Clear filters
@@ -236,6 +201,11 @@ export function EventEditor() {
             now={meta.data.now}
           />
         )}
+        {q.data &&
+          ["DRAFT", "PUBLISHED", "ONGOING"].includes(q.data.event.status) &&
+          (meta.data?.now ?? "") < q.data.event.endsAt && (
+            <CoverEditor event={q.data.event} />
+          )}
       </QueryState>
     </>
   );
@@ -243,8 +213,20 @@ export function EventEditor() {
 function EventForm({ event, now }: { event?: Event; now: string }) {
   const zone = event?.timezone ?? defaultZone,
     navigate = useNavigate(),
-    action = useAction("saveEvent", event ? "Event updated" : "Draft created");
-  const future = new Date(Date.parse(now) + 5 * 86400000).toISOString();
+    action = useAction("saveEvent", event ? "Event updated" : "Draft created"),
+    upload = useAction("replaceCover", "");
+  const [cover, setCover] = useState<File>(),
+    [createdId, setCreatedId] = useState<string>();
+  const [params] = useSearchParams();
+  const prefill = params.get("slot");
+  const slot =
+    !event &&
+    prefill &&
+    Number.isFinite(Date.parse(prefill)) &&
+    Date.parse(prefill) > Date.parse(now)
+      ? new Date(prefill).toISOString()
+      : null;
+  const future = slot ?? new Date(Date.parse(now) + 5 * 86400000).toISOString();
   const [data, setData] = useState<EventInput>(
     event ?? {
       title: "",
@@ -256,10 +238,16 @@ function EventForm({ event, now }: { event?: Event; now: string }) {
       endsAt: new Date(Date.parse(future) + 6 * 3600000).toISOString(),
       registrationOpensAt: now,
       registrationClosesAt: new Date(
-        Date.parse(future) - 3600000,
+        Math.max(
+          Date.parse(future) - 3600000,
+          (Date.parse(future) + Date.parse(now)) / 2,
+        ),
       ).toISOString(),
       cancellationDeadline: new Date(
-        Date.parse(future) - 1800000,
+        Math.max(
+          Date.parse(future) - 1800000,
+          (Date.parse(future) * 3 + Date.parse(now)) / 4,
+        ),
       ).toISOString(),
     },
   );
@@ -291,97 +279,137 @@ function EventForm({ event, now }: { event?: Event; now: string }) {
         e.preventDefault();
         setError(null);
         try {
+          const eventId = createdId ?? event?.id;
           const converted = Object.fromEntries(
             Object.entries(times).map(([key, value]) => [
               key,
               toInstant(value, data.timezone),
             ]),
           ) as typeof times;
-          const result = await action.run({
-            id: event?.id,
-            data: { ...data, ...converted },
-          });
-          if (result) navigate("/organizer/events/" + result.id);
+          const result = createdId
+            ? { id: createdId }
+            : await action.run({
+                id: eventId,
+                data: { ...data, ...converted },
+              });
+          if (!result) return;
+          if (!event && cover) {
+            setCreatedId(result.id);
+            if (
+              (await upload.run({ eventId: result.id, image: cover })) !== null
+            )
+              return;
+          }
+          navigate("/organizer/events/" + result.id);
         } catch (err) {
           setError(err);
         }
       }}
     >
-      <ErrorMessage error={error ?? action.error} />
-      <h2>Event details</h2>
-      <Field label="Event title">
-        <input
-          required
-          maxLength={160}
-          value={data.title}
-          onChange={(e) => setData({ ...data, title: e.target.value })}
-        />
-      </Field>
-      <Field label="Description">
-        <textarea
-          rows={3}
-          value={data.description}
-          onChange={(e) => setData({ ...data, description: e.target.value })}
-        />
-      </Field>
-      <div className="form-grid">
-        <Field label="Event type">
-          <select
-            value={data.type}
-            onChange={(e) =>
-              setData({ ...data, type: e.target.value as EventInput["type"] })
-            }
-          >
-            {eventTypes.map((t) => (
-              <option key={t} value={t}>
-                {pretty(t)}
-              </option>
-            ))}
-          </select>
-        </Field>
-        <Field label="Event capacity">
+      <ErrorMessage error={error ?? upload.error ?? action.error} />
+      {createdId && (
+        <p role="status">
+          Draft saved. Retry the cover upload or{" "}
+          <Link to={"/organizer/events/" + createdId}>open the draft</Link>.
+        </p>
+      )}
+      <fieldset className="event-fields" disabled={!!createdId}>
+        <h2>Event details</h2>
+        <Field label="Event title">
           <input
-            type="number"
-            min={1}
-            step={1}
             required
-            value={data.capacity}
-            onChange={(e) =>
-              setData({ ...data, capacity: e.target.valueAsNumber })
-            }
+            maxLength={160}
+            value={data.title}
+            onChange={(e) => setData({ ...data, title: e.target.value })}
           />
         </Field>
-      </div>
-      <h2>Dates & timezone</h2>
-      <Field
-        label="IANA timezone"
-        hint="All times below are local to this event."
-      >
-        <input
-          value={data.timezone}
-          required
-          disabled={!!event?.publishedAt}
-          onChange={(e) => setData({ ...data, timezone: e.target.value })}
-          list="timezones"
-        />
-        <datalist id="timezones">
-          <option>Asia/Ho_Chi_Minh</option>
-          <option>Asia/Bangkok</option>
-          <option>Europe/London</option>
-          <option>America/New_York</option>
-          <option>UTC</option>
-        </datalist>
-      </Field>
-      <div className="form-grid">
-        {dateField("startsAt", "Event start", !!event?.publishedAt)}
-        {dateField("endsAt", "Event end", !!event?.publishedAt)}
-      </div>
-      <h2>Registration window</h2>
-      <div className="form-grid">
-        {dateField("registrationOpensAt", "Registration opens")}
-        {dateField("registrationClosesAt", "Registration closes")}
-        {dateField("cancellationDeadline", "Cancellation deadline")}
-      </div>
+        <Field label="Description">
+          <textarea
+            rows={3}
+            value={data.description}
+            onChange={(e) => setData({ ...data, description: e.target.value })}
+          />
+        </Field>
+        <div className="form-grid">
+          <Field label="Event type">
+            <select
+              value={data.type}
+              onChange={(e) =>
+                setData({ ...data, type: e.target.value as EventInput["type"] })
+              }
+            >
+              {eventTypes.map((t) => (
+                <option key={t} value={t}>
+                  {pretty(t)}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Field label="Event capacity">
+            <input
+              type="number"
+              min={1}
+              step={1}
+              required
+              value={data.capacity}
+              onChange={(e) =>
+                setData({ ...data, capacity: e.target.valueAsNumber })
+              }
+            />
+          </Field>
+        </div>
+        <h2>Dates & timezone</h2>
+        <Field
+          label="IANA timezone"
+          hint="All times below are local to this event."
+        >
+          <input
+            value={data.timezone}
+            required
+            disabled={!!event?.publishedAt}
+            onChange={(e) => setData({ ...data, timezone: e.target.value })}
+            list="timezones"
+          />
+          <datalist id="timezones">
+            <option>Asia/Ho_Chi_Minh</option>
+            <option>Asia/Bangkok</option>
+            <option>Europe/London</option>
+            <option>America/New_York</option>
+            <option>UTC</option>
+          </datalist>
+        </Field>
+        <div className="form-grid">
+          {dateField("startsAt", "Event start", !!event?.publishedAt)}
+          {dateField("endsAt", "Event end", !!event?.publishedAt)}
+        </div>
+        <h2>Registration window</h2>
+        <div className="form-grid">
+          {dateField("registrationOpensAt", "Registration opens")}
+          {dateField("registrationClosesAt", "Registration closes")}
+          {dateField("cancellationDeadline", "Cancellation deadline")}
+        </div>
+      </fieldset>
+      {!event && (
+        <section className="draft-cover">
+          <h2>Cover image</h2>
+          <CoverPicker
+            event={{ id: "", type: data.type }}
+            file={cover}
+            onSelect={setCover}
+            busy={action.isPending || upload.isPending}
+          />
+          {cover && (
+            <button
+              type="button"
+              className="button secondary"
+              onClick={() => setCover(undefined)}
+              disabled={upload.isPending}
+            >
+              Discard preview
+            </button>
+          )}
+        </section>
+      )}
       <div className="form-actions">
         <Link
           className="button secondary"
@@ -390,8 +418,16 @@ function EventForm({ event, now }: { event?: Event; now: string }) {
           Cancel
         </Link>
         <Save
-          pending={action.isPending}
-          label={event ? "Save event" : "Create draft"}
+          pending={action.isPending || upload.isPending}
+          label={
+            createdId
+              ? cover
+                ? "Retry cover upload"
+                : "Open draft"
+              : event
+                ? "Save event"
+                : "Create draft"
+          }
         />
       </div>
     </form>
@@ -408,6 +444,7 @@ export function EventDetail() {
           <Link className="breadcrumb" to="/events">
             Explore events
           </Link>
+          <EventCover event={q.data.event} className="detail-cover" />
           <div className="event-detail-heading">
             <p className="eyebrow">
               {pretty(q.data.event.type)} ·{" "}
@@ -434,7 +471,11 @@ export function EventDetail() {
             <small className="muted">{q.data.event.timezone}</small>
           </div>
           {user?.role === "ATTENDEE" ? (
-            <EventParticipation event={q.data.event} />
+            <EventParticipation
+              event={q.data.event}
+              venues={q.data.venues}
+              confirmed={q.data.confirmed}
+            />
           ) : !user ? (
             <div className="registration-strip">
               <span>Free registration · Sign in to reserve your place</span>

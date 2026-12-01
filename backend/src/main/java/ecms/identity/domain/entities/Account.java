@@ -36,6 +36,18 @@ public record Account(
         "Invalid account state.");
   }
 
+  public Account updateProfile(String name, String email) {
+    var normalized = Values.nonblank(email).toLowerCase(Locale.ROOT);
+    return new Account(
+        id,
+        normalized,
+        name,
+        role,
+        active,
+        passwordHash,
+        sessionVersion + (this.email.equals(normalized) ? 0 : 1));
+  }
+
   public Account revise(
       String email, String name, String role, boolean active, int admins, boolean references) {
     boolean losing = this.active && (!active || this.role != Role.parse(role));

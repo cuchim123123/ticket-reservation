@@ -25,6 +25,12 @@ export interface State {
   bookmarks: Bookmark[];
   notices: Notice[];
   assignments: { eventId: string; userId: string }[];
+  waitlist?: {
+    eventId: string;
+    sessionId?: string;
+    attendeeId: string;
+    joinedAt: string;
+  }[];
 }
 export const uid = (n: number) =>
   `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
