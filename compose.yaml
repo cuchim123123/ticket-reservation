@@ -1,0 +1,18 @@
+services:
+  db:
+    image: postgres:17.12
+    environment:
+      POSTGRES_DB: ecms
+      POSTGRES_USER: ecms
+      POSTGRES_PASSWORD: local-ecms
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - ecms-data:/var/lib/postgresql/data
+      - ./infra/init-runtime.sql:/docker-entrypoint-initdb.d/10-runtime.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ecms"]
+      interval: 3s
+      retries: 20
+volumes:
+  ecms-data:
