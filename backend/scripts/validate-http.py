@@ -29,7 +29,10 @@ for exchange in capture:
         validator = Draft202012Validator(schema, resolver=resolver, format_checker=FormatChecker())
         for error in validator.iter_errors(exchange["body"]):
             errors.append(f"{operation['operationId']} {exchange['status']} at {list(error.absolute_path)}: {error.validator}")
-    elif exchange["body"] is not None:
+    elif exchange.get("contentType") in response.get("content", {}):
+        if not isinstance(exchange.get("byteLength"), int) or not 0 < exchange["byteLength"] <= 4194304:
+            errors.append(f"{operation['operationId']} invalid binary response length")
+    elif response.get("content") or exchange["body"] is not None:
         errors.append(f"{operation['operationId']} expected empty response")
 print(f"Validated {len(capture)} captured responses covering {len(covered)} operations.")
 expected = {operation["operationId"] for methods in spec["paths"].values() for operation in methods.values()}

@@ -4,7 +4,10 @@ afterEach(() => vi.unstubAllGlobals());
 const response = (data: unknown, status = 200) =>
   new Response(JSON.stringify(data), {
     status,
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      "X-ECMS-Contract-Version": "1.3.0",
+    },
   });
 const user = {
   id: "00000000-0000-4000-8000-000000000001",
@@ -82,19 +85,28 @@ describe("HTTP adapter boundary", () => {
   it("rejects a successful response whose nested DTO is malformed", async () => {
     vi.stubGlobal(
       "fetch",
-      vi
-        .fn()
-        .mockResolvedValue(
-          response({
-            items: [{ ...user, active: "yes" }],
-            page: 0,
-            pageSize: 10,
-            total: 1,
-          }),
-        ),
+      vi.fn().mockResolvedValue(
+        response({
+          items: [{ ...user, active: "yes" }],
+          page: 0,
+          pageSize: 10,
+          total: 1,
+        }),
+      ),
     );
     await expect(
       createHttpApi().read("usersPage", { page: 0, pageSize: 10 }),
     ).rejects.toMatchObject({ code: "INVALID_RESPONSE", status: 502 });
+  });
+  it("reports an incompatible running backend before sending newer commands", async () => {
+    const fetch = vi
+      .fn()
+      .mockResolvedValue(new Response(JSON.stringify(user), { status: 200 }));
+    vi.stubGlobal("fetch", fetch);
+    await expect(createHttpApi().read("me")).rejects.toMatchObject({
+      code: "INCOMPATIBLE_API",
+      status: 503,
+    });
+    expect(fetch).toHaveBeenCalledTimes(1);
   });
 });

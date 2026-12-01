@@ -9,7 +9,14 @@ import fs from "node:fs";
 const prefix = "/api/v1";
 const id = (n: number) =>
   "00000000-0000-4000-8000-" + String(n).padStart(12, "0");
-type Capture = { path: string; method: string; status: number; body: unknown };
+type Capture = {
+  path: string;
+  method: string;
+  status: number;
+  body: unknown;
+  contentType?: string;
+  byteLength?: number;
+};
 const captures: Capture[] = [];
 const contexts: APIRequestContext[] = [];
 async function api(email?: string) {
@@ -39,6 +46,7 @@ async function call(
   path: string,
   data?: unknown,
   expected = 200,
+  multipart = false,
 ) {
   let headers = {};
   if (method !== "get") {
@@ -54,21 +62,33 @@ async function call(
   }
   const response = await context.fetch(prefix + path, {
     method,
-    data,
+    ...(multipart
+      ? {
+          multipart: data as NonNullable<
+            Parameters<APIRequestContext["fetch"]>[1]
+          >["multipart"],
+        }
+      : { data }),
     headers,
   });
-  const body = response.status() === 204 ? null : await response.json();
+  const contentType = response.headers()["content-type"]?.split(";")[0];
+  const image = contentType?.startsWith("image/")
+    ? await response.body()
+    : undefined;
+  const body =
+    response.status() === 204 || image ? null : await response.json();
   captures.push({
     path: path.split("?")[0]!,
     method,
     status: response.status(),
     body,
+    ...(image ? { contentType, byteLength: image.length } : {}),
   });
   expect(
     response.status(),
     method + " " + path + " " + JSON.stringify(body),
   ).toBe(expected);
-  return body;
+  return image ?? body;
 }
 test.afterAll(async () => {
   fs.mkdirSync("test-results", { recursive: true });
@@ -523,4 +543,501 @@ test("browser staff desk and administrator account edit use real HTTP", async ({
     admin.getByRole("row").filter({ hasText: "Browser account edited" }),
   ).toBeVisible();
   await context.close();
+});
+
+test("event covers, discovery filters, QR passes and waitlists across roles", async ({
+  page,
+  browser,
+}) => {
+  const organizer = await api("lan"),
+    attendee = await api("mai"),
+    second = await api("bao"),
+    third = await api("anh"),
+    anonymous = await api();
+  const created = await call(
+    organizer,
+    "post",
+    "/organizer/events",
+    {
+      title: "Product upgrade rehearsal",
+      description: "Searchable graphite workshop",
+      type: "WORKSHOP",
+      timezone: "Asia/Ho_Chi_Minh",
+      capacity: 2,
+      startsAt: "2026-12-13T02:00:00.000Z",
+      endsAt: "2026-12-13T08:00:00.000Z",
+      registrationOpensAt: "2026-11-27T02:00:00.000Z",
+      registrationClosesAt: "2026-12-13T01:00:00.000Z",
+      cancellationDeadline: "2026-12-13T01:30:00.000Z",
+    },
+    201,
+  );
+  const root = "/organizer/events/" + created.id;
+  const publicPath = "/events/" + created.id;
+  const png = Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jR90AAAAASUVORK5CYII=",
+    "base64",
+  );
+  const bad = {
+    name: "invalid.png",
+    mimeType: "image/png",
+    buffer: Buffer.from("not an image"),
+  };
+  await call(organizer, "put", root + "/cover", { image: bad }, 422, true);
+  await call(
+    organizer,
+    "put",
+    root + "/cover",
+    { image: { name: "cover.png", mimeType: "image/png", buffer: png } },
+    204,
+    true,
+  );
+  const draft = await call(organizer, "get", root);
+  expect(draft.event.coverKey).toBeTruthy();
+  await call(anonymous, "get", publicPath + "/cover", undefined, 404);
+
+  const session = await call(
+    organizer,
+    "post",
+    root + "/sessions",
+    {
+      title: "Graphite lab",
+      description: "",
+      mode: "RESERVATION_REQUIRED",
+      capacity: 1,
+    },
+    201,
+  );
+  await call(organizer, "put", root + "/sessions/" + session.id + "/schedule", {
+    roomId: id(21),
+    startsAt: "2026-12-13T02:00:00.000Z",
+    endsAt: "2026-12-13T03:00:00.000Z",
+    reservationOpensAt: "2026-11-27T02:00:00.000Z",
+    reservationClosesAt: "2026-12-13T02:00:00.000Z",
+  });
+  await call(organizer, "post", root + "/publish");
+  const cover = await call(
+    anonymous,
+    "get",
+    publicPath + "/cover?v=" + draft.event.coverKey,
+  );
+  expect(cover.subarray(0, 8).equals(png.subarray(0, 8))).toBe(true);
+  await call(organizer, "delete", root + "/cover", undefined, 204);
+  await call(anonymous, "get", publicPath + "/cover", undefined, 404);
+
+  await signIn(page, "lan");
+  await page.goto(root + "/edit");
+  await page
+    .getByLabel("Choose cover image")
+    .setInputFiles({ name: "cover.png", mimeType: "image/png", buffer: png });
+  await expect(page.locator(".cover-editor img")).toBeVisible();
+  await page.getByRole("button", { name: "Save cover" }).click();
+  await expect(page.locator(".cover-editor img")).toHaveAttribute(
+    "src",
+    /\/api\/v1\/events\/.+\/cover\?v=/,
+  );
+
+  const firstRevision = await page
+    .locator(".cover-editor img")
+    .getAttribute("src");
+  await page.getByLabel("Choose cover image").setInputFiles({
+    name: "replacement.png",
+    mimeType: "image/png",
+    buffer: png,
+  });
+  await page.getByRole("button", { name: "Save cover" }).click();
+  await expect(page.locator(".cover-editor img")).toHaveAttribute(
+    "src",
+    /\/cover\?v=/,
+  );
+  await expect(page.locator(".cover-editor img")).not.toHaveAttribute(
+    "src",
+    firstRevision!,
+  );
+  await page.goto("/organizer/events");
+  const card = page.getByRole("link").filter({
+    has: page.getByRole("heading", {
+      name: "Product upgrade rehearsal",
+      exact: true,
+    }),
+  });
+  await expect(card.locator("img")).toBeVisible();
+  const discovery = await call(
+    anonymous,
+    "get",
+    "/events?q=graphite&type=WORKSHOP&phase=upcoming&registration=open&venue=Riverside&from=2026-12-13&to=2026-12-13&space=available&sort=-publishedAt&pageSize=1",
+  );
+  expect(discovery.total).toBe(1);
+  expect(discovery.items[0].event.id).toBe(created.id);
+  await call(
+    anonymous,
+    "get",
+    "/events?from=2026-12-14&to=2026-12-13",
+    undefined,
+    400,
+  );
+
+  const context = await browser.newContext({
+    baseURL: process.env.ECMS_WEB_ORIGIN ?? "http://127.0.0.1:5173",
+    viewport: { width: 390, height: 844 },
+  });
+  const guest = await context.newPage();
+  await signIn(guest, "mai");
+  await guest.goto(publicPath);
+  await expect(guest.locator(".detail-cover img")).toBeVisible();
+  await guest.getByRole("button", { name: "Register for event" }).click();
+  const confirmation = guest.getByRole("dialog", {
+    name: "Registration confirmed",
+  });
+  await expect(confirmation.getByTestId("registration-qr")).toBeVisible();
+  await expect(confirmation.locator("code")).toHaveText(
+    /^[A-HJ-KM-NP-Z2-9]{5}-[A-HJ-KM-NP-Z2-9]{5}$/,
+  );
+  await confirmation.getByRole("link", { name: "View my pass" }).click();
+  await expect(guest.getByTestId("registration-qr")).toBeVisible();
+  await expect(guest.locator(".pass-cover img")).toBeVisible();
+  expect(
+    await guest.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  await guest.screenshot({
+    path: "test-results/registration-pass-mobile.png",
+    fullPage: true,
+  });
+  await context.close();
+
+  const secondRegistration = await call(
+    second,
+    "post",
+    publicPath + "/registrations",
+    undefined,
+    201,
+  );
+  const eventQueue = "/me/waitlist/events/" + created.id;
+  const sessionQueue = eventQueue + "/sessions/" + session.id;
+  await call(third, "put", eventQueue, undefined, 204);
+  await call(third, "put", eventQueue, undefined, 204);
+  const booking = await call(
+    attendee,
+    "post",
+    publicPath + "/sessions/" + session.id + "/reservations",
+    undefined,
+    201,
+  );
+  await call(second, "put", sessionQueue, undefined, 204);
+  const counts = await call(organizer, "get", root + "/waitlist");
+  expect(counts.entries).toEqual([
+    { sessionId: null, count: 1 },
+    { sessionId: session.id, count: 1 },
+  ]);
+  await call(second, "delete", sessionQueue, undefined, 204);
+  await call(second, "put", sessionQueue, undefined, 204);
+  await call(attendee, "post", "/me/reservations/" + booking.id + "/cancel");
+  expect(
+    (await call(second, "get", "/me/participation")).waitlist,
+  ).toHaveLength(1);
+  await call(
+    second,
+    "post",
+    publicPath + "/sessions/" + session.id + "/reservations",
+    undefined,
+    201,
+  );
+  expect(
+    (await call(second, "get", "/me/participation")).waitlist,
+  ).toHaveLength(0);
+  await call(third, "delete", eventQueue, undefined, 204);
+  await call(third, "put", eventQueue, undefined, 204);
+  await call(
+    second,
+    "post",
+    "/me/registrations/" + secondRegistration.id + "/cancel",
+  );
+  await call(third, "post", publicPath + "/registrations", undefined, 201);
+  expect((await call(organizer, "get", root + "/waitlist")).entries).toEqual(
+    [],
+  );
+  await page.goto(root + "/edit");
+  await page.getByRole("button", { name: "Remove cover", exact: true }).click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Remove cover", exact: true })
+    .click();
+  await expect(page.locator(".cover-editor img")).toHaveCount(0);
+  await call(anonymous, "get", publicPath + "/cover", undefined, 404);
+});
+
+test("filters, calendar navigation and cover upload while creating a draft", async ({
+  page,
+}) => {
+  const anonymous = await api(),
+    organizer = await api("lan");
+  for (const option of [
+    "q=Practice",
+    "type=CONFERENCE",
+    "status=ONGOING",
+    "phase=ongoing",
+    "registration=closed",
+    "venue=Riverside",
+    "from=2026-12-01",
+    "to=2026-12-02",
+    "space=available",
+    ...["startsAt", "-startsAt", "title", "-publishedAt", "-seatsLeft"].map(
+      (sort) => "sort=" + sort,
+    ),
+  ]) {
+    const result = await call(
+      anonymous,
+      "get",
+      "/events?page=0&pageSize=2&" + option,
+    );
+    expect(result.pageSize).toBe(2);
+    expect(result.items.length).toBeLessThanOrEqual(2);
+  }
+  const filter =
+    "/events?q=Practice&type=CONFERENCE&venue=Riverside&phase=ongoing&registration=closed&from=2026-12-01&to=2026-12-01&sort=-seatsLeft&pageSize=1";
+  const first = await call(anonymous, "get", filter + "&page=0");
+  const second = await call(anonymous, "get", filter + "&page=1");
+  expect(first.items[0].event.title).toBe("Design Practice Day");
+  expect(second.total).toBe(first.total);
+  expect(second.items).toHaveLength(0);
+  await call(anonymous, "get", "/events?space=unknown", undefined, 400);
+  const calendarPath =
+    "/organizer/calendar?from=2026-12-01T00%3A00%3A00Z&to=2026-12-07T00%3A00%3A00Z";
+  const own = await call(organizer, "get", calendarPath);
+  expect(
+    own.entries.some((entry: { eventId: string }) => entry.eventId === id(102)),
+  ).toBe(true);
+  expect(
+    own.entries.some((entry: { eventId: string }) => entry.eventId === id(103)),
+  ).toBe(false);
+  await call(anonymous, "get", calendarPath, undefined, 401);
+  await call(
+    organizer,
+    "get",
+    "/organizer/calendar?from=2026-12-01T00%3A00%3A00Z&to=2027-06-01T00%3A00%3A00Z",
+    undefined,
+    400,
+  );
+
+  await page.goto("/events");
+  await page.getByRole("button", { name: "Filters", exact: true }).click();
+  await page.getByLabel("When", { exact: true }).selectOption("ongoing");
+  await page.getByLabel("Sort events").selectOption("-seatsLeft");
+  await page
+    .getByRole("textbox", { name: "Search events" })
+    .fill("Design Practice");
+  await expect(
+    page.getByRole("heading", { name: "Design Practice Day", exact: true }),
+  ).toBeVisible();
+  await expect(page.getByRole("alert")).toHaveCount(0);
+
+  await signIn(page, "lan");
+  await page.getByRole("link", { name: "Calendar", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: "Planning calendar", exact: true }),
+  ).toBeVisible();
+  await page.getByLabel("Calendar date", { exact: true }).fill("2026-12-01");
+  await page.getByLabel("Calendar view", { exact: true }).selectOption("day");
+  await expect(
+    page.getByRole("button", {
+      name: "Design Practice Day, event",
+      exact: true,
+    }),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: "Design Practice Day, event", exact: true })
+    .click();
+  await page
+    .getByRole("dialog")
+    .getByRole("link", { name: "Open event", exact: true })
+    .click();
+  await page
+    .getByRole("link", { name: "Sessions & schedule", exact: true })
+    .click();
+  await expect(
+    page.getByRole("region", { name: "Room timetable" }),
+  ).toBeVisible();
+  await page
+    .getByLabel("Schedule room", { exact: true })
+    .selectOption({ label: "Lab B" });
+  await expect(
+    page.getByRole("button", { name: /Design Review/ }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "Calendar", exact: true }).click();
+  await page.getByLabel("Calendar view", { exact: true }).selectOption("week");
+  await page.getByRole("button", { name: "Next period", exact: true }).click();
+  await expect(page.getByLabel("Calendar date", { exact: true })).toHaveValue(
+    "2026-12-08",
+  );
+  await page.getByLabel("Calendar view", { exact: true }).selectOption("month");
+  await page.getByRole("button", { name: "Today", exact: true }).click();
+  await page.getByRole("button", { name: "18 Dec 2026", exact: true }).click();
+  await page
+    .getByRole("button", {
+      name: "Create event 18 Dec 2026 10:00",
+      exact: true,
+    })
+    .click();
+  await expect(page.getByLabel("Event start", { exact: true })).toHaveValue(
+    "2026-12-18T10:00",
+  );
+
+  const png = Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jR90AAAAASUVORK5CYII=",
+    "base64",
+  );
+  await page.getByLabel("Event title").fill("Calendar draft with cover");
+  await page
+    .getByLabel("Choose cover image")
+    .setInputFiles({ name: "cover.png", mimeType: "image/png", buffer: png });
+  await expect(page.locator(".draft-cover img")).toBeVisible();
+  await page.getByRole("button", { name: "Create draft", exact: true }).click();
+  await expect(
+    page.getByRole("heading", {
+      name: "Calendar draft with cover",
+      exact: true,
+    }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "Edit event", exact: true }).click();
+  await page.reload();
+  await expect(page.locator(".cover-editor img")).toHaveAttribute(
+    "src",
+    /\/cover\?v=/,
+  );
+});
+
+test("profile editing, session revocation and personal booking links", async ({
+  page,
+}) => {
+  const admin = await api("admin"),
+    anonymous = await api();
+  await call(
+    anonymous,
+    "patch",
+    "/auth/profile",
+    { displayName: "Nobody", email: "nobody@example.test" },
+    401,
+  );
+  const created = await call(
+    admin,
+    "post",
+    "/users",
+    {
+      email: "profile-fixture@example.test",
+      displayName: "Profile Fixture",
+      role: "ATTENDEE",
+      active: true,
+      password: "EcmsDemo-26!",
+    },
+    201,
+  );
+  const old = await api("profile-fixture"),
+    other = await api("profile-fixture");
+  await call(
+    old,
+    "patch",
+    "/auth/profile",
+    {
+      displayName: "Updated",
+      email: "mai@example.test",
+      currentPassword: "EcmsDemo-26!",
+    },
+    409,
+  );
+  await call(
+    old,
+    "patch",
+    "/auth/profile",
+    {
+      displayName: "Updated",
+      email: "profile-new@example.test",
+      currentPassword: "wrong",
+    },
+    409,
+  );
+  await call(
+    old,
+    "patch",
+    "/auth/profile",
+    {
+      displayName: "Updated",
+      email: "profile-fixture@example.test",
+      role: "ADMIN",
+    },
+    400,
+  );
+  await call(
+    old,
+    "patch",
+    "/auth/profile",
+    {
+      displayName: "Updated",
+      email: "profile-fixture@example.test",
+      active: false,
+    },
+    400,
+  );
+  const same = await call(old, "patch", "/auth/profile", {
+    displayName: "Updated",
+    email: "profile-fixture@example.test",
+  });
+  expect(same.signInRequired).toBe(false);
+  expect((await call(old, "get", "/auth/me")).displayName).toBe("Updated");
+  await signIn(page, "profile-fixture");
+  await page.getByRole("link", { name: "My Profile", exact: true }).click();
+  await page
+    .getByLabel("Display name", { exact: true })
+    .fill("Profile saved in browser");
+  await page
+    .getByLabel("Email address", { exact: true })
+    .fill("profile-new@example.test");
+  await page
+    .getByLabel("Current password", { exact: true })
+    .fill("EcmsDemo-26!");
+  await page.getByRole("button", { name: "Save profile", exact: true }).click();
+  await expect(page).toHaveURL(/login/);
+  await call(other, "get", "/auth/me", undefined, 401);
+  await signIn(page, "profile-new");
+  expect((await call(admin, "get", "/users/" + created.id)).role).toBe(
+    "ATTENDEE",
+  );
+  await page.getByRole("button", { name: "Sign out", exact: true }).click();
+
+  await signIn(page, "mai");
+  await page.getByRole("link", { name: "My Profile", exact: true }).click();
+  await expect(
+    page.getByRole("heading", {
+      name: "My bookings and reservations",
+      exact: true,
+    }),
+  ).toBeVisible();
+  await page.getByLabel("Calendar view", { exact: true }).selectOption("day");
+  await expect(
+    page.getByRole("button", {
+      name: "Design Practice Day, event",
+      exact: true,
+    }),
+  ).toBeVisible();
+  const booking = page
+    .locator(".profile-record")
+    .filter({
+      has: page.getByRole("heading", { name: "Design Review", exact: true }),
+    })
+    .first();
+  await expect(booking).toBeVisible();
+  await booking
+    .getByRole("link", { name: "View session", exact: true })
+    .click();
+  await expect(page).toHaveURL(/#session-/);
+  await expect(page.locator("article[data-linked-record]")).toBeFocused();
+  await expect(page.locator("article[data-linked-record]")).toContainText(
+    "Design Review",
+  );
+  await page.getByRole("link", { name: "My Profile", exact: true }).click();
+  await page
+    .getByLabel("Participation period", { exact: true })
+    .selectOption("cancelled");
+  await expect(page.locator(".profile-record").first()).toBeVisible();
 });

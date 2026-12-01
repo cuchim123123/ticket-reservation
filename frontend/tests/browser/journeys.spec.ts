@@ -1,14 +1,23 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+const live = process.env.ECMS_E2E_MODE === "http";
+const accounts: Record<string, string> = {
+  Organizer: "lan",
+  Attendee: "mai",
+  "Event staff": "desk",
+  Administrator: "admin",
+};
 async function login(
   page: Page,
   role: "Organizer" | "Attendee" | "Event staff" | "Administrator" | string,
 ) {
   await page.goto("/login");
-  if (["Organizer", "Attendee", "Event staff", "Administrator"].includes(role))
+  if (!live && accounts[role])
     await page.getByRole("button", { name: new RegExp("^" + role) }).click();
   else {
-    await page.getByLabel("Email address").fill(role + "@example.test");
+    await page
+      .getByLabel("Email address")
+      .fill((accounts[role] ?? role) + "@example.test");
     await page.getByLabel("Password", { exact: true }).fill("EcmsDemo-26!");
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
   }
@@ -31,6 +40,7 @@ async function reset(page: Page) {
 test("complete cross-role rehearsal, reservations, cancellation, attendance and notices", async ({
   page,
   context,
+  browser,
 }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -40,7 +50,7 @@ test("complete cross-role rehearsal, reservations, cancellation, attendance and 
     .getByRole("button", { name: "Publish event", exact: true })
     .click();
   await expect(page.getByRole("alert")).toContainText(
-    "Schedule every active session",
+    /Schedule (every|all) active session/,
   );
   await page.getByRole("link", { name: "Sessions & schedule" }).click();
   await page.getByRole("link", { name: "SQL Lab", exact: true }).click();
@@ -57,7 +67,9 @@ test("complete cross-role rehearsal, reservations, cancellation, attendance and 
     .getByLabel("Reservations close", { exact: true })
     .fill("2026-12-03T09:45");
   await page.getByRole("button", { name: "Save schedule" }).click();
-  await expect(page.getByRole("alert")).toContainText("Lab B is occupied");
+  await expect(page.getByRole("alert")).toContainText(
+    /occupied|overlapping allocation/i,
+  );
   await page
     .getByLabel("Session start", { exact: true })
     .fill("2026-12-03T10:00");
@@ -74,7 +86,9 @@ test("complete cross-role rehearsal, reservations, cancellation, attendance and 
   await expect(page.getByLabel("Session title")).toHaveValue("Data Studio");
   await page.getByLabel("Linh Nguyen").check();
   await page.getByRole("button", { name: "Save speakers" }).click();
-  await expect(page.getByRole("alert")).toContainText("another session");
+  await expect(page.getByRole("alert")).toContainText(
+    /another session|overlapping session/,
+  );
   await page.getByRole("button", { name: "Close session editor" }).click();
   await page.screenshot({
     path: "test-results/timetable-desktop.png",
@@ -83,10 +97,24 @@ test("complete cross-role rehearsal, reservations, cancellation, attendance and 
   await page.getByRole("link", { name: "Overview", exact: true }).click();
   await page.getByRole("button", { name: "Publish event" }).click();
   await expect(page.getByText("Published", { exact: true })).toBeVisible();
-  const attendee = await context.newPage();
+  const attendee = await (live
+    ? browser.newPage({
+        baseURL: process.env.ECMS_WEB_ORIGIN ?? "http://127.0.0.1:5173",
+      })
+    : context.newPage());
   await login(attendee, "Attendee");
   await openEvent(attendee, "Community Data Forum");
   await attendee.getByRole("button", { name: "Register for event" }).click();
+  const confirmation = attendee.getByRole("dialog", {
+    name: "Registration confirmed",
+  });
+  await expect(confirmation.getByTestId("registration-qr")).toBeVisible();
+  await expect(confirmation.locator("code")).toHaveText(
+    /^[A-HJ-KM-NP-Z2-9]{5}-[A-HJ-KM-NP-Z2-9]{5}$/,
+  );
+  await confirmation
+    .getByRole("button", { name: "Continue to programme" })
+    .click();
   await expect(
     attendee.getByRole("link", { name: "View registration code" }),
   ).toBeVisible();
@@ -115,16 +143,29 @@ test("complete cross-role rehearsal, reservations, cancellation, attendance and 
   await expect(
     attendee.getByRole("heading", { name: "Data Studio", exact: true }),
   ).toBeVisible();
-  const bao = await context.newPage();
+  const bao = await (live
+    ? browser.newPage({
+        baseURL: process.env.ECMS_WEB_ORIGIN ?? "http://127.0.0.1:5173",
+      })
+    : context.newPage());
   await login(bao, "bao");
   await openEvent(bao, "Community Data Forum");
   await bao.getByRole("button", { name: "Register for event" }).click();
   await bao
-    .getByRole("article")
-    .filter({ has: bao.getByRole("heading", { name: "SQL Lab", exact: true }) })
-    .getByRole("button", { name: "Reserve session", exact: true })
+    .getByRole("dialog")
+    .getByRole("button", { name: "Continue to programme" })
     .click();
-  await expect(bao.getByRole("alert")).toContainText("All places");
+  const fullSession = bao.getByRole("article").filter({
+    has: bao.getByRole("heading", { name: "SQL Lab", exact: true }),
+  });
+  await fullSession.getByRole("button", { name: "Join waitlist" }).click();
+  await expect(
+    fullSession.getByText("Waitlisted", { exact: true }),
+  ).toBeVisible();
+  await fullSession.getByRole("button", { name: "Leave waitlist" }).click();
+  await expect(
+    fullSession.getByRole("button", { name: "Join waitlist" }),
+  ).toBeVisible();
   await bao
     .getByRole("article")
     .filter({
@@ -132,13 +173,24 @@ test("complete cross-role rehearsal, reservations, cancellation, attendance and 
     })
     .getByRole("button", { name: "Reserve session", exact: true })
     .click();
-  const anh = await context.newPage();
+  const anh = await (live
+    ? browser.newPage({
+        baseURL: process.env.ECMS_WEB_ORIGIN ?? "http://127.0.0.1:5173",
+      })
+    : context.newPage());
   await login(anh, "anh");
   await openEvent(anh, "Community Data Forum");
-  await anh.getByRole("button", { name: "Register for event" }).click();
-  await expect(anh.getByRole("alert")).toContainText(
-    "reached registration capacity",
-  );
+  await anh
+    .getByRole("button", { name: "Join waitlist", exact: true })
+    .first()
+    .click();
+  await expect(anh.getByText("Waitlisted", { exact: true })).toBeVisible();
+  await anh
+    .getByRole("link", { name: "My registrations", exact: true })
+    .click();
+  await expect(
+    anh.getByRole("heading", { name: "Waitlists", exact: true }),
+  ).toBeVisible();
   await bao.getByRole("link", { name: "View registration code" }).click();
   const oldCode = await bao.locator(".code-panel code").innerText();
   await bao
@@ -153,7 +205,10 @@ test("complete cross-role rehearsal, reservations, cancellation, attendance and 
   );
   await bao.getByRole("link", { name: "Open event programme" }).click();
   await bao.getByRole("button", { name: "Register for event" }).click();
-  await bao.getByRole("link", { name: "View registration code" }).click();
+  await bao
+    .getByRole("dialog")
+    .getByRole("link", { name: "View my pass" })
+    .click();
   await expect(bao.locator(".code-panel code")).not.toHaveText(oldCode);
   await attendee
     .getByRole("link", { name: "My registrations", exact: true })
@@ -163,7 +218,11 @@ test("complete cross-role rehearsal, reservations, cancellation, attendance and 
     .filter({ hasText: "Design Practice Day" })
     .click();
   const code = await attendee.locator(".code-panel code").innerText();
-  const staff = await context.newPage();
+  const staff = await (live
+    ? browser.newPage({
+        baseURL: process.env.ECMS_WEB_ORIGIN ?? "http://127.0.0.1:5173",
+      })
+    : context.newPage());
   await login(staff, "Event staff");
   await openEvent(staff, "Design Practice Day");
   await staff
@@ -218,8 +277,10 @@ test("complete cross-role rehearsal, reservations, cancellation, attendance and 
   await expect(
     attendee.getByRole("heading", { name: "Notifications", exact: true }),
   ).toBeVisible();
-  await reset(page);
-  await expect(attendee).toHaveURL(/login/);
+  if (!live) {
+    await reset(page);
+    await expect(attendee).toHaveURL(/login/);
+  }
   expect(errors).toEqual([]);
 });
 test("new event, resource and session forms run through normal entry points", async ({
@@ -286,6 +347,7 @@ test("administrator validates role changes and creates a usable account", async 
 });
 test("desktop and mobile layouts, keyboard access and accessibility", async ({
   page,
+  browser,
 }) => {
   await page.goto("/events");
   const catalog = await new AxeBuilder({ page }).analyze();
@@ -303,49 +365,60 @@ test("desktop and mobile layouts, keyboard access and accessibility", async ({
   await expect(
     page.getByRole("heading", { name: "Opening forum", exact: true }),
   ).toBeVisible();
-  await page.setViewportSize({ width: 390, height: 844 });
-  await login(page, "Attendee");
-  await openEvent(page, "Design Practice Day");
+  const attendeeContext = live
+    ? await browser.newContext({ baseURL: page.url() })
+    : null;
+  const attendee = attendeeContext ? await attendeeContext.newPage() : page;
+  await attendee.setViewportSize({ width: 390, height: 844 });
+  await login(attendee, "Attendee");
+  await openEvent(attendee, "Design Practice Day");
   await expect(
-    page.getByRole("heading", { name: "Design Review" }),
+    attendee.getByRole("heading", { name: "Design Review" }),
   ).toBeVisible();
   expect(
-    await page.evaluate(
+    await attendee.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
-  const mobile = await new AxeBuilder({ page }).analyze();
+  const mobile = await new AxeBuilder({ page: attendee }).analyze();
   expect(mobile.violations).toEqual([]);
-  await page.screenshot({
+  await attendee.screenshot({
     path: "test-results/attendee-mobile.png",
     fullPage: true,
   });
-  await page.setViewportSize({ width: 320, height: 720 });
+  await attendee.setViewportSize({ width: 320, height: 720 });
   expect(
-    await page.evaluate(
+    await attendee.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
-  await login(page, "Event staff");
-  await openEvent(page, "Design Practice Day");
+  const desk = live
+    ? await browser.newPage({
+        baseURL: page.url(),
+        viewport: { width: 320, height: 720 },
+      })
+    : attendee;
+  await login(desk, "Event staff");
+  await openEvent(desk, "Design Practice Day");
   await expect(
-    page.getByLabel("Registration code", { exact: true }),
+    desk.getByLabel("Registration code", { exact: true }),
   ).toBeVisible();
   expect(
-    await page.evaluate(
+    await desk.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
-  await page.getByLabel("Registration code", { exact: true }).focus();
-  await page.keyboard.press("Tab");
+  await desk.getByLabel("Registration code", { exact: true }).focus();
+  await desk.keyboard.press("Tab");
   await expect(
-    page.getByRole("button", { name: "Check in attendee" }),
+    desk.getByRole("button", { name: "Check in attendee" }),
   ).toBeFocused();
 });
 
 test("lifecycle and assignment changes revalidate another tab", async ({
   page,
   context,
+  browser,
 }) => {
   await login(page, "Organizer");
   await openEvent(page, "Facilitator Exchange");
@@ -357,7 +430,11 @@ test("lifecycle and assignment changes revalidate another tab", async ({
     .getByRole("button", { name: "Complete event", exact: true })
     .click();
   await expect(page.getByText("Completed", { exact: true })).toBeVisible();
-  const desk = await context.newPage();
+  const desk = await (live
+    ? browser.newPage({
+        baseURL: process.env.ECMS_WEB_ORIGIN ?? "http://127.0.0.1:5173",
+      })
+    : context.newPage());
   await login(desk, "Event staff");
   await openEvent(desk, "Design Practice Day");
   await expect(
@@ -368,7 +445,15 @@ test("lifecycle and assignment changes revalidate another tab", async ({
   await page.getByRole("link", { name: "Staff", exact: true }).click();
   await page.getByRole("checkbox", { name: /Huy Pham/ }).uncheck();
   await page.getByRole("button", { name: "Save assignments" }).click();
-  await expect(desk.getByRole("alert")).toContainText("not currently assigned");
+  if (live) {
+    await expect(
+      page.getByRole("status").filter({ hasText: "Staff assignments updated" }),
+    ).toBeVisible();
+    await desk.reload();
+  }
+  await expect(desk.getByRole("alert")).toContainText(
+    live ? /unavailable/i : "not currently assigned",
+  );
   await expect(
     desk.getByLabel("Registration code", { exact: true }),
   ).toHaveCount(0);
@@ -391,14 +476,12 @@ test("history, bookmarks, read notifications and access denial remain distinct",
   await expect(page.locator(".code-panel code")).toHaveCount(0);
   await page.goto("/events");
   await openEvent(page, "Design Practice Day");
-  const opening = page
-    .getByRole("article")
-    .filter({
-      has: page.getByRole("heading", {
-        name: "Opening perspectives",
-        exact: true,
-      }),
-    });
+  const opening = page.getByRole("article").filter({
+    has: page.getByRole("heading", {
+      name: "Opening perspectives",
+      exact: true,
+    }),
+  });
   await opening
     .getByRole("button", { name: "Save to agenda", exact: true })
     .click();
@@ -413,7 +496,16 @@ test("history, bookmarks, read notifications and access denial remain distinct",
   ).toBeVisible();
   await page.getByRole("link", { name: "Notifications", exact: true }).click();
   await page.getByLabel("Unread only").check();
-  await page.getByRole("button", { name: "Mark as read", exact: true }).click();
+  const unread = page.getByRole("button", {
+    name: "Mark as read",
+    exact: true,
+  });
+  await expect(unread.first()).toBeVisible();
+  const unreadCount = await unread.count();
+  for (let remaining = unreadCount; remaining > 0; remaining--) {
+    await unread.first().click();
+    await expect(unread).toHaveCount(remaining - 1);
+  }
   await expect(
     page.getByRole("heading", { name: "You’re all caught up" }),
   ).toBeVisible();
@@ -421,4 +513,60 @@ test("history, bookmarks, read notifications and access denial remain distinct",
   await expect(
     page.getByRole("heading", { name: "This page belongs to another role" }),
   ).toBeVisible();
+});
+
+test("organizer creates and edits rooms and speakers, then cancels an event", async ({
+  page,
+}) => {
+  await login(page, "Organizer");
+  await page.goto("/organizer/rooms");
+  await page.getByRole("link", { name: "Add room", exact: true }).click();
+  await page.getByLabel("Name", { exact: true }).fill("E2E rehearsal room");
+  const venue = page.getByLabel("Venue", { exact: true });
+  await expect(venue.locator("option").first()).toBeAttached();
+  await venue.selectOption({ index: 0 });
+  await page.getByLabel("Capacity", { exact: true }).fill("40");
+  await page.getByRole("button", { name: "Save changes", exact: true }).click();
+  await page
+    .getByRole("link", { name: "E2E rehearsal room", exact: true })
+    .click();
+  await page.getByLabel("Capacity", { exact: true }).fill("45");
+  await page.getByRole("button", { name: "Save changes", exact: true }).click();
+  await expect(
+    page.locator(".resource-row").filter({ hasText: "E2E rehearsal room" }),
+  ).toContainText("45 places");
+  await page.goto("/organizer/speakers");
+  await page.getByRole("link", { name: "Add speaker", exact: true }).click();
+  await page.getByLabel("Name", { exact: true }).fill("E2E speaker");
+  await page.getByRole("button", { name: "Save changes", exact: true }).click();
+  await page.getByRole("link", { name: "E2E speaker", exact: true }).click();
+  await page.getByLabel("Biography").fill("An updated speaker biography");
+  await page.getByRole("button", { name: "Save changes", exact: true }).click();
+  await expect(
+    page.locator(".resource-row").filter({ hasText: "E2E speaker" }),
+  ).toContainText("An updated speaker biography");
+  await page.goto("/organizer/events");
+  await page.getByRole("link", { name: "Create event", exact: true }).click();
+  await page.getByLabel("Event title").fill("E2E event to cancel");
+  await page.getByRole("button", { name: "Create draft" }).click();
+  await expect(
+    page.getByRole("heading", { name: "E2E event to cancel", exact: true }),
+  ).toBeVisible();
+  const cancel = page.getByRole("button", {
+    name: "Cancel event",
+    exact: true,
+  });
+  await cancel.click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Cancel event", exact: true })
+    .click();
+  await expect(
+    page.getByText("Cancelled", { exact: true }).first(),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Sign out", exact: true }).click();
+  await page.goto("/events");
+  await expect(
+    page.getByRole("heading", { name: "E2E event to cancel", exact: true }),
+  ).toHaveCount(0);
 });

@@ -26,4 +26,13 @@ Start the dev server before browser tests. Local test hosts with a custom Playwr
 
 Default API mode is HTTP. `npm run build:http` creates the integrated production build. The development proxy sends /api to 127.0.0.1:8080. A failed HTTP request surfaces its error. The integrated browser suite uses `npx playwright test --config playwright.integrated.config.ts`.
 
-Use `npm run dev:mock` for the earlier browser simulation and its six browser scenarios. That explicit mode provides role buttons, separate tab identities, local persistence and reset controls.
+Use `npm run dev:mock` for the browser simulation. That explicit mode provides role buttons, separate tab identities, local persistence and reset controls.
+
+To run the browser journeys against the real backend, start the demo profile with a fresh disposable database. From this directory run:
+
+```powershell
+$env:ECMS_E2E_MODE = "http"
+npm run test:e2e
+```
+
+Set `ECMS_WEB_ORIGIN` to use a different frontend URL. Run the integrated API contract suite against its own fresh demo database because both suites change fixture data.

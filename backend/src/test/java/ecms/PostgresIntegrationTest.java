@@ -173,6 +173,19 @@ class PostgresIntegrationTest {
   @Autowired PlanningFacts facts;
   @Autowired ecms.participation.application.ActorAccess actors;
   @Autowired TestClock clock;
+  @Autowired ecms.participation.application.ports.repositories.WaitlistRepository waitlists;
+
+  @Autowired
+  ecms.participation.application.commands.joineventwaitlist.JoinEventWaitlistHandler
+      joinEventWaitlist;
+
+  @Autowired
+  ecms.participation.application.commands.joinsessionwaitlist.JoinSessionWaitlistHandler
+      joinSessionWaitlist;
+
+  @Autowired
+  ecms.participation.application.commands.leaveeventwaitlist.LeaveEventWaitlistHandler
+      leaveEventWaitlist;
 
   @Autowired
   @org.springframework.beans.factory.annotation.Qualifier("clock")
@@ -333,7 +346,7 @@ class PostgresIntegrationTest {
   @BeforeEach
   void seed() throws Exception {
     jdbc.execute(
-        "truncate"
+        "truncate waitlist_entries,event_covers,"
             + " notifications,agenda_items,session_attendance,event_attendance,session_reservations,event_registrations,session_speakers,sessions,event_staff_assignments,events,speakers,rooms,venues,users");
     if (hash == null) hash = hasher.encode("EcmsDemo-26!");
     PasswordHasher cached =
@@ -990,7 +1003,11 @@ class PostgresIntegrationTest {
             mappings, projection, tx, clock);
     var participation =
         new ecms.participation.infrastructure.persistence.dao.JdbcParticipationRead(
-            mappings, projection, tx, clock);
+            mappings,
+            projection,
+            tx,
+            clock,
+            new ecms.participation.infrastructure.persistence.dao.JdbcWaitlistDao(projection));
     var options = new ReadOptions(0, 100, "startsAt", Map.of());
     assertTrue(events.browseEvents(options).items().size() > 1);
     assertEquals(2, calls.getAndSet(0));
@@ -999,6 +1016,74 @@ class PostgresIntegrationTest {
     assertTrue(participation.eventReport(p(2), id(101)).sessions().size() > 1);
     assertTrue(calls.getAndSet(0) <= 5);
     participation.myParticipation(p(6));
-    assertTrue(calls.get() <= 10);
+    assertTrue(calls.get() <= 11);
+  }
+
+  @Test
+  void fullWaitlistsNeverClaimCapacityAndDisappearWhenPlacesAreBooked() {
+    published();
+    var eventId = id(101);
+    var sessionId = id(203);
+    assertEquals(
+        "PLACE_AVAILABLE",
+        code(
+            () ->
+                joinEventWaitlist.execute(
+                    new ecms.participation.application.commands.joineventwaitlist
+                        .JoinEventWaitlistCommand(p(8), eventId))));
+    registerForEventHandler.execute(new RegisterForEventCommand(p(6), eventId));
+    registerForEventHandler.execute(new RegisterForEventCommand(p(7), eventId));
+    var eventInterest =
+        new ecms.participation.application.commands.joineventwaitlist.JoinEventWaitlistCommand(
+            p(8), eventId);
+    joinEventWaitlist.execute(eventInterest);
+    joinEventWaitlist.execute(eventInterest);
+    assertEquals(
+        1, myParticipationQueryHandler.execute(new MyParticipationQuery(p(8))).waitlist().size());
+    assertEquals(2, store.registrations(eventId));
+    reserveSessionHandler.execute(new ReserveSessionCommand(p(6), eventId, sessionId));
+    var sessionInterest =
+        new ecms.participation.application.commands.joinsessionwaitlist.JoinSessionWaitlistCommand(
+            p(7), eventId, sessionId);
+    joinSessionWaitlist.execute(sessionInterest);
+    assertEquals(1, store.reservations(sessionId));
+    var release = store.booking(store.parent(eventId, p(6).id()).id(), sessionId);
+    cancelReservationHandler.execute(new CancelReservationCommand(p(6), release.id()));
+    assertTrue(waitlists.contains(eventId, sessionId, p(7).id()));
+    assertEquals(0, store.reservations(sessionId));
+    reserveSessionHandler.execute(new ReserveSessionCommand(p(7), eventId, sessionId));
+    assertFalse(waitlists.contains(eventId, sessionId, p(7).id()));
+    leaveEventWaitlist.execute(
+        new ecms.participation.application.commands.leaveeventwaitlist.LeaveEventWaitlistCommand(
+            p(8), eventId));
+    assertFalse(waitlists.contains(eventId, null, p(8).id()));
+  }
+
+  @Test
+  void registrationRetriesARealUniqueConflictAndShortCodesCheckInAtBothDesks() {
+    published();
+    var eventId = id(101);
+    var sessionId = id(202);
+    // Force a collision with a seeded legacy code and then allocate a new short pass.
+    var values = new java.util.ArrayDeque<>(List.of("EC-301-K7M", "ABCDE-FGHJK"));
+    var handler =
+        new RegisterForEventHandler(
+            store, store, facts, actors, tx, clock, values::remove, waitlists);
+    var pass = handler.execute(new RegisterForEventCommand(p(6), eventId));
+    assertEquals("ABCDE-FGHJK", pass.code());
+    assertTrue(values.isEmpty());
+    reserveSessionHandler.execute(new ReserveSessionCommand(p(6), eventId, sessionId));
+    assignEventStaffHandler.execute(new AssignEventStaffCommand(p(2), eventId, List.of(id(4))));
+    clock.time.set(facts.session(eventId, sessionId).start());
+    assertEquals(
+        "RECORDED",
+        checkInEventHandler
+            .execute(new CheckInEventCommand(p(4), eventId, "abcdefghjk"))
+            .outcome());
+    assertEquals(
+        "RECORDED",
+        checkInSessionHandler
+            .execute(new CheckInSessionCommand(p(4), eventId, sessionId, "ABCDE FGHJK"))
+            .outcome());
   }
 }
