@@ -2837,6 +2837,7 @@
               "ACTIVE_REFERENCES",
               "LAST_ADMIN",
               "DUPLICATE_EMAIL",
+              "INVALID_CURRENT_PASSWORD",
               "DUPLICATE_ROOM",
               "INVALID_INPUT",
               "INTERNAL_ERROR",
@@ -9834,7 +9835,21 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/Error"
+                    },
+                    {
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "DUPLICATE_EMAIL",
+                            "INVALID_CURRENT_PASSWORD"
+                          ]
+                        }
+                      }
+                    }
+                  ]
                 }
               }
             }
