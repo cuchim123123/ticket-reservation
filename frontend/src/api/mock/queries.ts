@@ -60,7 +60,7 @@ export function query<K extends keyof Reads>(
   s: State,
   user: User | null,
   key: K,
-  p: ReadParams,
+  p: ReadParams = {},
 ): Reads[K] {
   let result: Reads[keyof Reads];
   switch (key) {
@@ -70,6 +70,58 @@ export function query<K extends keyof Reads>(
     case "me":
       result = user ? publicUser(user) : null;
       break;
+    case "user":
+      result = query(s, user, "users").find((u) => u.id === p.id) ?? null;
+      break;
+    case "resource":
+      result =
+        query(s, user, "resources")[p.kind!].find((x) => x.id === p.id) ?? null;
+      break;
+    case "venueOptions":
+      result = query(s, user, "resources").venues;
+      break;
+    case "usersPage":
+    case "eventsPage":
+    case "noticesPage":
+    case "resourcePage": {
+      const match = (v: string) =>
+        v.toLowerCase().includes((p.q ?? "").toLowerCase());
+      const rows =
+        key === "usersPage"
+          ? query(s, user, "users").filter(
+              (u) =>
+                match(u.displayName + u.email) &&
+                (!p.role || u.role === p.role) &&
+                (!p.active || String(u.active) === p.active),
+            )
+          : key === "resourcePage"
+            ? query(s, user, "resources")[p.kind!].filter(
+                (r) =>
+                  match(r.name) && (!p.active || String(r.active) === p.active),
+              )
+            : key === "noticesPage"
+              ? query(s, user, "notices").filter((n) => !p.unread || !n.readAt)
+              : query(
+                  s,
+                  user,
+                  p.audience === "owner"
+                    ? "owned"
+                    : p.audience === "staff"
+                      ? "assigned"
+                      : "events",
+                ).filter(
+                  (x) =>
+                    match(x.event.title) &&
+                    (!p.type || p.type === x.event.type) &&
+                    (!p.status || p.status === x.event.status),
+                );
+      const start = (p.page ?? 0) * (p.pageSize ?? 10);
+      result = {
+        items: rows.slice(start, start + (p.pageSize ?? 10)),
+        total: rows.length,
+      } as Reads[typeof key];
+      break;
+    }
     case "users":
       requireRole(user, "ADMIN");
       result = s.users.map(publicUser);
@@ -164,6 +216,37 @@ export function query<K extends keyof Reads>(
         speakers: s.speakers
           .filter((p) => sessions.some((x) => x.speakerIds.includes(p.id)))
           .map((x) => ({ ...x, contactEmail: "" })),
+      };
+      break;
+    }
+    case "participantPage": {
+      const data = query(s, user, "participants", p);
+      const rows = data.registrations
+        .flatMap((r) =>
+          (p.sessionId
+            ? data.reservations.filter(
+                (b) => b.sessionId === p.sessionId && b.registrationId === r.id,
+              )
+            : [null]
+          ).map((b) => ({
+            ...r,
+            recordStatus: b?.status ?? r.status,
+            checkedIn: b ? b.attendance : r.attendance,
+          })),
+        )
+        .filter(
+          (r) =>
+            (!p.status || r.recordStatus === p.status) &&
+            (!p.attended || Boolean(r.checkedIn) === (p.attended === "true")) &&
+            [r.displayName, r.email, r.code]
+              .join(" ")
+              .toLowerCase()
+              .includes((p.q ?? "").toLowerCase()),
+        );
+      const start = (p.page ?? 0) * (p.pageSize ?? 10);
+      result = {
+        items: rows.slice(start, start + (p.pageSize ?? 10)),
+        total: rows.length,
       };
       break;
     }

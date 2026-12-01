@@ -408,11 +408,17 @@ export function PersonalAgenda() {
   );
 }
 export function Notices() {
-  const q = useRead("notices"),
+  const [filter, setFilter] = useState(false),
+    [page, setPage] = useState(0);
+  const q = useRead("noticesPage", {
+      page,
+      pageSize: 10,
+      unread: filter ? "true" : "",
+      sort: "-createdAt",
+    }),
     my = useRead("my"),
-    read = useAction("readNotice", "Marked as read"),
-    [filter, setFilter] = useState(false);
-  const rows = q.data?.filter((n) => !filter || !n.readAt) ?? [];
+    read = useAction("readNotice", "Marked as read");
+  const rows = q.data?.items ?? [];
   return (
     <>
       <PageTitle
@@ -424,7 +430,10 @@ export function Notices() {
         <input
           type="checkbox"
           checked={filter}
-          onChange={(e) => setFilter(e.target.checked)}
+          onChange={(e) => {
+            setFilter(e.target.checked);
+            setPage(0);
+          }}
         />
         Unread only
       </label>
@@ -469,6 +478,7 @@ export function Notices() {
         {!rows.length && (
           <Empty title={filter ? "You’re all caught up" : "No notifications"} />
         )}
+        <Pagination page={page} total={q.data?.total ?? 0} onPage={setPage} />
       </QueryState>
     </>
   );

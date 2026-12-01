@@ -79,7 +79,7 @@ export function useRead<K extends keyof Reads>(
   const { user } = useApp();
   const client = useQueryClient();
   return useQuery({
-    queryKey: ["api", user?.id ?? "public", key, params.id],
+    queryKey: ["api", user?.id ?? "public", key, params],
     queryFn: async () => {
       try {
         return await api.read(key, params);

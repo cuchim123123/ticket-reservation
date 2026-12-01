@@ -170,8 +170,7 @@ export function Login() {
   );
 }
 export function UsersPage() {
-  const query = useRead("users"),
-    location = useLocation(),
+  const location = useLocation(),
     navigate = useNavigate();
   const [search, setSearch] = useState(""),
     [role, setRole] = useState(""),
@@ -182,16 +181,21 @@ export function UsersPage() {
       .split("/")
       .filter(Boolean),
     editing = suffix.length > 0;
-  const user = query.data?.find((u) => u.id === suffix[0]);
-  const rows =
-    query.data?.filter(
-      (u) =>
-        (u.displayName + u.email)
-          .toLowerCase()
-          .includes(search.toLowerCase()) &&
-        (!role || u.role === role) &&
-        (!active || String(u.active) === active),
-    ) ?? [];
+  const query = useRead("usersPage", {
+    page,
+    pageSize: 10,
+    q: search,
+    active,
+    role,
+    sort: "displayName",
+  });
+  const detail = useRead(
+    "user",
+    { id: suffix[0] },
+    editing && suffix[0] !== "new",
+  );
+  const user = detail.data ?? undefined;
+  const rows = query.data?.items ?? [];
   return (
     <>
       <PageTitle
@@ -259,7 +263,7 @@ export function UsersPage() {
                 </tr>
               </thead>
               <tbody>
-                {rows.slice(page * 10, page * 10 + 10).map((u) => (
+                {rows.map((u) => (
                   <tr key={u.id}>
                     <td>
                       <strong>{u.displayName}</strong>
@@ -291,9 +295,14 @@ export function UsersPage() {
               </button>
             </Empty>
           )}
-          <Pagination page={page} total={rows.length} onPage={setPage} />
+          <Pagination
+            page={page}
+            total={query.data?.total ?? 0}
+            onPage={setPage}
+          />
         </div>
         {editing &&
+          (suffix[0] === "new" || !detail.isPending) &&
           (suffix[0] === "new" || user ? (
             <UserEditor
               key={suffix[0]}

@@ -2,7 +2,14 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { CalendarDays, List, Plus } from "lucide-react";
 import type { Workspace } from "../../api/contracts/types";
-import { day, localInput, date, time } from "../../shared/time";
+import {
+  day,
+  timetableDays,
+  dayBounds,
+  clipSession,
+  date,
+  time,
+} from "../../shared/time";
 import { Empty, Status } from "../../shared/ui";
 import { Agenda } from "./Agenda";
 import { SessionEditor } from "./SessionEditor";
@@ -20,34 +27,30 @@ export function SchedulePage({ data }: { data: Workspace }) {
     ),
     [selectedDay, setDay] = useState(day(e.startsAt, e.timezone)),
     [roomId, setRoom] = useState("");
-  const days: string[] = [];
-  for (
-    let t = Date.parse(e.startsAt);
-    t <= Date.parse(e.endsAt) && days.length < 366;
-    t += 86400000
-  )
-    days.push(day(new Date(t).toISOString(), e.timezone));
-  const last = day(e.endsAt, e.timezone);
-  if (!days.includes(last)) days.push(last);
-  const sessions = data.sessions.filter(
-    (x) =>
-      x.status === "SCHEDULED" &&
-      x.startsAt &&
-      day(x.startsAt, e.timezone) === selectedDay,
-  );
+  const days = timetableDays(e.startsAt, e.endsAt, e.timezone);
+  const [midnight, nextMidnight] = dayBounds(selectedDay, e.timezone);
+  const sessions = data.sessions.flatMap((s) => {
+    if (s.status !== "SCHEDULED" || !s.startsAt || !s.endsAt) return [];
+    const clipped = clipSession(
+      s.startsAt,
+      s.endsAt,
+      Math.max(midnight, Date.parse(e.startsAt)),
+      Math.min(nextMidnight, Date.parse(e.endsAt)),
+    );
+    return clipped ? [{ ...s, ...clipped }] : [];
+  });
   const roomRows = data.rooms.filter((r) => !roomId || r.id === roomId);
   const draft = data.sessions.filter((x) => x.status === "DRAFT");
-  const hours = sessions.flatMap((x) => [
-    Number(localInput(x.startsAt, e.timezone).slice(11, 13)),
-    Number(localInput(x.endsAt, e.timezone).slice(11, 13)) + 1,
-  ]);
-  const firstHour = Math.min(8, ...hours),
-    endHour = Math.max(17, ...hours),
+  const hour = 3600000,
     scale = 112;
-  const minutes = (instant: string) => {
-    const local = localInput(instant, e.timezone);
-    return Number(local.slice(11, 13)) * 60 + Number(local.slice(14, 16));
-  };
+  const firstHour = Math.min(
+    8,
+    ...sessions.map((x) => Math.floor((x.from - midnight) / hour)),
+  );
+  const endHour = Math.min(
+    (nextMidnight - midnight) / hour,
+    Math.max(17, ...sessions.map((x) => Math.ceil((x.to - midnight) / hour))),
+  );
   return (
     <>
       <div className="section-heading">
@@ -71,7 +74,7 @@ export function SchedulePage({ data }: { data: Workspace }) {
           >
             {days.map((d) => (
               <option key={d} value={d}>
-                {date(d + "T12:00:00Z", e.timezone)}
+                {date(d + "T12:00:00Z", "UTC")}
               </option>
             ))}
           </select>
@@ -168,11 +171,19 @@ export function SchedulePage({ data }: { data: Workspace }) {
                     }}
                   >
                     <div className="time-axis">
-                      {Array.from({ length: endHour - firstHour }, (_, i) => (
-                        <span key={i} style={{ top: i * scale }}>
-                          {String(firstHour + i).padStart(2, "0")}:00
-                        </span>
-                      ))}
+                      {Array.from(
+                        { length: Math.ceil(endHour - firstHour) },
+                        (_, i) => (
+                          <span key={i} style={{ top: i * scale }}>
+                            {time(
+                              new Date(
+                                midnight + (firstHour + i) * hour,
+                              ).toISOString(),
+                              e.timezone,
+                            )}
+                          </span>
+                        ),
+                      )}
                     </div>
                     {roomRows.map((r) => (
                       <div
@@ -194,21 +205,21 @@ export function SchedulePage({ data }: { data: Workspace }) {
                               }
                               style={{
                                 top:
-                                  (minutes(x.startsAt!) / 60 - firstHour) *
+                                  ((x.from - midnight) / hour - firstHour) *
                                   scale,
-                                height: Math.max(
-                                  48,
-                                  ((Date.parse(x.endsAt!) -
-                                    Date.parse(x.startsAt!)) /
-                                    3600000) *
-                                    scale,
-                                ),
+                                height: ((x.to - x.from) / hour) * scale,
+                                minHeight: 0,
+                                overflow: "hidden",
                               }}
                               onClick={() => navigate(root + "/" + x.id)}
                             >
                               <span className="block-time">
-                                {time(x.startsAt, e.timezone)}–
-                                {time(x.endsAt, e.timezone)}
+                                {time(
+                                  new Date(x.from).toISOString(),
+                                  e.timezone,
+                                )}
+                                –
+                                {time(new Date(x.to).toISOString(), e.timezone)}
                               </span>
                               <strong>{x.title}</strong>
                               <span>

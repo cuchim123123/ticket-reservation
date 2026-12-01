@@ -6,6 +6,13 @@ const response = (data: unknown, status = 200) =>
     status,
     headers: { "Content-Type": "application/json" },
   });
+const user = {
+  id: "00000000-0000-4000-8000-000000000001",
+  displayName: "Test",
+  email: "test@example.test",
+  role: "STAFF",
+  active: true,
+};
 describe("HTTP adapter boundary", () => {
   it("bootstraps CSRF, uses cookies and sends no client actor", async () => {
     const fetch = vi
@@ -13,7 +20,12 @@ describe("HTTP adapter boundary", () => {
       .mockResolvedValueOnce(
         response({ token: "csrf-test", headerName: "X-CSRF-TOKEN" }),
       )
-      .mockResolvedValueOnce(response({ id: "registration-1" }));
+      .mockResolvedValueOnce(
+        response(
+          { id: "00000000-0000-4000-8000-000000000001", code: "ABC" },
+          201,
+        ),
+      );
     vi.stubGlobal("fetch", fetch);
     await createHttpApi().command("register", { eventId: "event-1" });
     expect(fetch.mock.calls[0]?.[0]).toBe("/api/v1/auth/csrf");
@@ -30,8 +42,12 @@ describe("HTTP adapter boundary", () => {
   it("fetches bounded pages and never substitutes mock data on failure", async () => {
     const fetch = vi
       .fn()
-      .mockResolvedValueOnce(response({ items: [{ id: "a" }], total: 2 }))
-      .mockResolvedValueOnce(response({ items: [{ id: "b" }], total: 2 }));
+      .mockResolvedValueOnce(
+        response({ items: [user], total: 2, page: 0, pageSize: 100 }),
+      )
+      .mockResolvedValueOnce(
+        response({ items: [user], total: 2, page: 1, pageSize: 100 }),
+      );
     vi.stubGlobal("fetch", fetch);
     expect(await createHttpApi().read("users")).toHaveLength(2);
     expect(fetch.mock.calls[1]?.[0]).toContain("page=1&pageSize=100");
@@ -62,5 +78,23 @@ describe("HTTP adapter boundary", () => {
       api.command("reserve", { eventId: "e", sessionId: "s" }),
     ).rejects.toMatchObject({ code: "OUTCOME_UNKNOWN" });
     expect(fetch).toHaveBeenCalledTimes(3);
+  });
+  it("rejects a successful response whose nested DTO is malformed", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi
+        .fn()
+        .mockResolvedValue(
+          response({
+            items: [{ ...user, active: "yes" }],
+            page: 0,
+            pageSize: 10,
+            total: 1,
+          }),
+        ),
+    );
+    await expect(
+      createHttpApi().read("usersPage", { page: 0, pageSize: 10 }),
+    ).rejects.toMatchObject({ code: "INVALID_RESPONSE", status: 502 });
   });
 });

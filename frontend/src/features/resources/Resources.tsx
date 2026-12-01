@@ -20,8 +20,7 @@ import {
   Status,
 } from "../../shared/ui";
 export function ResourcesPage({ kind }: { kind: keyof Resources }) {
-  const q = useRead("resources"),
-    location = useLocation(),
+  const location = useLocation(),
     navigate = useNavigate();
   const [search, setSearch] = useState(""),
     [page, setPage] = useState(0),
@@ -37,13 +36,22 @@ export function ResourcesPage({ kind }: { kind: keyof Resources }) {
       : kind === "rooms"
         ? "Rooms"
         : "Speakers";
-  const items =
-    q.data?.[kind].filter(
-      (x) =>
-        x.name.toLowerCase().includes(search.toLowerCase()) &&
-        (!active || String(x.active) === active),
-    ) ?? [];
-  const item = q.data?.[kind].find((x) => x.id === segment);
+  const q = useRead("resourcePage", {
+    kind,
+    page,
+    pageSize: 10,
+    q: search,
+    active,
+    sort: "name",
+  });
+  const detail = useRead(
+    "resource",
+    { kind, id: segment },
+    !!segment && segment !== "new",
+  );
+  const venues = useRead("venueOptions", {}, kind === "rooms");
+  const items = q.data?.items ?? [];
+  const item = detail.data ?? undefined;
   return (
     <>
       <PageTitle
@@ -101,7 +109,7 @@ export function ResourcesPage({ kind }: { kind: keyof Resources }) {
             </select>
           </div>
           <div className="resource-list">
-            {items.slice(page * 10, page * 10 + 10).map((x) => (
+            {items.map((x) => (
               <div className="resource-row" key={x.id}>
                 <span className="resource-icon">
                   {kind === "speakers" ? (
@@ -116,7 +124,7 @@ export function ResourcesPage({ kind }: { kind: keyof Resources }) {
                   </Link>
                   <p>
                     {"venueId" in x
-                      ? q.data?.venues.find((v) => v.id === x.venueId)?.name
+                      ? venues.data?.find((v) => v.id === x.venueId)?.name
                       : "address" in x
                         ? x.address
                         : x.bio}
@@ -141,16 +149,18 @@ export function ResourcesPage({ kind }: { kind: keyof Resources }) {
               </button>
             </Empty>
           )}
-          <Pagination total={items.length} page={page} onPage={setPage} />
+          <Pagination total={q.data?.total ?? 0} page={page} onPage={setPage} />
         </div>
         {segment &&
+          (segment === "new" || !detail.isPending) &&
+          (kind !== "rooms" || venues.isSuccess) &&
           q.data &&
           (segment === "new" || item ? (
             <ResourceEditor
               key={kind + segment}
               kind={kind}
               item={item}
-              venues={q.data.venues}
+              venues={venues.data ?? []}
               close={() => navigate(root)}
             />
           ) : (

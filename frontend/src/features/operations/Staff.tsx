@@ -80,35 +80,29 @@ export function StaffAssignment({ data }: { data: Workspace }) {
     </section>
   );
 }
-export function ParticipantsPage({ eventId }: { eventId: string }) {
-  const q = useRead("participants", { id: eventId }),
-    [search, setSearch] = useState(""),
+export function ParticipantsPage({
+  eventId,
+  sessions,
+}: {
+  eventId: string;
+  sessions: Workspace["sessions"];
+}) {
+  const [search, setSearch] = useState(""),
     [status, setStatus] = useState(""),
     [sessionId, setSession] = useState(""),
     [attendance, setAttendance] = useState(""),
     [page, setPage] = useState(0);
-  const rows =
-    q.data?.registrations
-      .flatMap((r) => {
-        const res = sessionId
-          ? q.data.reservations.filter(
-              (x) => x.registrationId === r.id && x.sessionId === sessionId,
-            )
-          : [null];
-        return res.map((x) => ({
-          ...r,
-          recordStatus: x?.status ?? r.status,
-          checkedIn: x ? x.attendance : r.attendance,
-        }));
-      })
-      .filter(
-        (r) =>
-          (r.displayName + r.email + r.code)
-            .toLowerCase()
-            .includes(search.toLowerCase()) &&
-          (!status || r.recordStatus === status) &&
-          (!attendance || (attendance === "yes") === !!r.checkedIn),
-      ) ?? [];
+  const q = useRead("participantPage", {
+    id: eventId,
+    page,
+    pageSize: 10,
+    q: search,
+    status,
+    attended: attendance ? String(attendance === "yes") : "",
+    sessionId,
+    sort: sessionId ? "-reservedAt" : "-registeredAt",
+  });
+  const rows = q.data?.items ?? [];
   return (
     <QueryState pending={q.isPending} error={q.error} retry={q.refetch}>
       <div className="section-heading">
@@ -140,7 +134,7 @@ export function ParticipantsPage({ eventId }: { eventId: string }) {
             }}
           >
             <option value="">Event registrations</option>
-            {q.data?.sessions
+            {sessions
               .filter((s) => s.mode === "RESERVATION_REQUIRED")
               .map((s) => (
                 <option key={s.id} value={s.id}>
@@ -185,7 +179,7 @@ export function ParticipantsPage({ eventId }: { eventId: string }) {
               </tr>
             </thead>
             <tbody>
-              {rows.slice(page * 10, page * 10 + 10).map((r, i) => (
+              {rows.map((r, i) => (
                 <tr key={r.id + "-" + i}>
                   <td>
                     <strong>{r.displayName}</strong>
@@ -231,7 +225,7 @@ export function ParticipantsPage({ eventId }: { eventId: string }) {
             </button>
           </Empty>
         )}
-        <Pagination page={page} total={rows.length} onPage={setPage} />
+        <Pagination page={page} total={q.data?.total ?? 0} onPage={setPage} />
       </section>
     </QueryState>
   );
@@ -275,7 +269,7 @@ export function StaffPage() {
             </NavLink>
           </nav>
           {participants ? (
-            <ParticipantsPage eventId={eid!} />
+            <ParticipantsPage eventId={eid!} sessions={q.data.sessions} />
           ) : sessionDesk ? (
             <>
               <div className="filters">

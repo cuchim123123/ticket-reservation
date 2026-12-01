@@ -22,6 +22,13 @@ export interface Reads {
   me: User | null;
   meta: Meta;
   users: User[];
+  usersPage: { items: User[]; total: number };
+  user: User | null;
+  eventsPage: { items: EventSummary[]; total: number };
+  noticesPage: { items: Notice[]; total: number };
+  resourcePage: { items: (Venue | Room | Speaker)[]; total: number };
+  resource: Venue | Room | Speaker | null;
+  venueOptions: Venue[];
   resources: Resources;
   events: EventSummary[];
   owned: EventSummary[];
@@ -31,11 +38,31 @@ export interface Reads {
   workspace: Workspace;
   my: MyData;
   participants: Participants;
+  participantPage: {
+    items: (Participants["registrations"][number] & {
+      recordStatus: string;
+      checkedIn: Participants["registrations"][number]["attendance"];
+    })[];
+    total: number;
+  };
   report: Report;
   notices: Notice[];
 }
 export interface ReadParams {
+  audience?: "public" | "owner" | "staff";
+  kind?: keyof Resources;
+  type?: string;
+  role?: string;
+  active?: string;
+  unread?: string;
   id?: string;
+  page?: number;
+  pageSize?: number;
+  q?: string;
+  status?: string;
+  attended?: string;
+  sessionId?: string;
+  sort?: string;
 }
 export interface Commands {
   login: { email: string; password: string };

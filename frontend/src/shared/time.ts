@@ -1,3 +1,4 @@
+import { Temporal } from "@js-temporal/polyfill";
 export const defaultZone = "Asia/Ho_Chi_Minh";
 export function localInput(instant: string | null, zone = defaultZone): string {
   if (!instant) return "";
@@ -14,26 +15,52 @@ export function localInput(instant: string | null, zone = defaultZone): string {
 }
 export function toInstant(value: string, zone: string): string {
   if (!value) throw new Error("Enter a date and time.");
-  const guess = new Date(value + ":00Z").getTime();
-  let timestamp = guess;
-  for (let i = 0; i < 3; i++) {
-    const rendered = new Date(
-      localInput(new Date(timestamp).toISOString(), zone) + ":00Z",
-    ).getTime();
-    timestamp += guess - rendered;
-  }
-  const result = new Date(timestamp).toISOString();
-  if (localInput(result, zone) !== value)
+  const wall = Temporal.PlainDateTime.from(value);
+  const early = wall.toZonedDateTime(zone, { disambiguation: "earlier" });
+  const late = wall.toZonedDateTime(zone, { disambiguation: "later" });
+  if (!early.toPlainDateTime().equals(wall))
     throw new Error("That local time does not exist in the event timezone.");
-  const alternatives = [-3600000, 3600000].some(
-    (offset) =>
-      localInput(new Date(timestamp + offset).toISOString(), zone) === value,
-  );
-  if (alternatives)
+  if (early.epochMilliseconds !== late.epochMilliseconds)
     throw new Error(
       "That local time is ambiguous. Choose a time outside the daylight-saving overlap.",
     );
-  return result;
+  return new Date(early.epochMilliseconds).toISOString();
+}
+export function timetableDays(start: string, end: string, zone: string) {
+  const first = Temporal.Instant.from(start)
+    .toZonedDateTimeISO(zone)
+    .toPlainDate();
+  const last = Temporal.Instant.from(end)
+    .subtract({ nanoseconds: 1 })
+    .toZonedDateTimeISO(zone)
+    .toPlainDate();
+  const days: string[] = [];
+  for (
+    let d = first;
+    Temporal.PlainDate.compare(d, last) <= 0;
+    d = d.add({ days: 1 })
+  ) {
+    if (d.toZonedDateTime(zone).toPlainDate().equals(d))
+      days.push(d.toString());
+  }
+  return days;
+}
+export function dayBounds(date: string, zone: string) {
+  const d = Temporal.PlainDate.from(date);
+  return [
+    d.toZonedDateTime(zone).epochMilliseconds,
+    d.add({ days: 1 }).toZonedDateTime(zone).epochMilliseconds,
+  ] as const;
+}
+export function clipSession(
+  start: string,
+  end: string,
+  lower: number,
+  upper: number,
+) {
+  const from = Math.max(Date.parse(start), lower),
+    to = Math.min(Date.parse(end), upper);
+  return from < to ? { from, to } : null;
 }
 export function date(instant: string, zone = defaultZone) {
   return new Intl.DateTimeFormat("en-GB", {

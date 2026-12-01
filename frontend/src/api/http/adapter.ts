@@ -1,3 +1,4 @@
+import { validateResponse } from "./validation";
 import type {
   Api,
   Reads,
@@ -75,6 +76,7 @@ export function createHttpApi(): Api {
         "The server returned an unreadable response.",
         502,
       );
+    validateResponse(method, path, response.status, body);
     return normalize(body) as T;
   }
   const instantFields = new Set([
@@ -154,6 +156,48 @@ export function createHttpApi(): Api {
       case "meta":
         result = { now: serverNow, generation: 0 };
         break;
+      case "user":
+        result = await request("/users/" + p.id);
+        break;
+      case "resource":
+        result = await request("/" + p.kind + "/" + p.id);
+        break;
+      case "venueOptions":
+        result = await all("/venues");
+        break;
+      case "usersPage":
+      case "eventsPage":
+      case "noticesPage":
+      case "resourcePage": {
+        const params = new URLSearchParams({
+          page: String(p.page ?? 0),
+          pageSize: String(p.pageSize ?? 10),
+        });
+        for (const key of [
+          "q",
+          "status",
+          "type",
+          "active",
+          "role",
+          "unread",
+          "sort",
+        ] as const)
+          if (p[key]) params.set(key, p[key]!);
+        const route =
+          key === "resourcePage"
+            ? "/" + p.kind
+            : key === "noticesPage"
+              ? "/me/notifications"
+              : key === "usersPage"
+                ? "/users"
+                : p.audience === "owner"
+                  ? "/organizer/events"
+                  : p.audience === "staff"
+                    ? "/operations/events"
+                    : "/events";
+        result = await request(route + "?" + params);
+        break;
+      }
       case "users":
         result = await all("/users");
         break;
@@ -187,6 +231,62 @@ export function createHttpApi(): Api {
       case "my":
         result = await request("/me/participation");
         break;
+      case "participantPage": {
+        const base = "/operations/events/" + p.id;
+        const params = new URLSearchParams({
+          page: String(p.page ?? 0),
+          pageSize: String(p.pageSize ?? 10),
+          sort: p.sort ?? "-registeredAt",
+        });
+        for (const key of ["q", "status", "attended"] as const)
+          if (p[key]) params.set(key, p[key]!);
+        type Row = Reads["participants"]["registrations"][number];
+        if (!p.sessionId) {
+          const page = await request<{ items: Row[]; total: number }>(
+            base + "/registrations?" + params,
+          );
+          result = {
+            total: page.total,
+            items: page.items.map((r) => ({
+              ...r,
+              recordStatus: r.status,
+              checkedIn: r.attendance,
+            })),
+          };
+        } else {
+          const bookings = await request<{
+            items: Reads["participants"]["reservations"];
+            total: number;
+          }>(base + "/sessions/" + p.sessionId + "/reservations?" + params);
+          const ids = [...new Set(bookings.items.map((x) => x.registrationId))];
+          const parents = ids.length
+            ? (
+                await request<{ items: Row[] }>(
+                  base +
+                    "/registrations?" +
+                    new URLSearchParams({
+                      registrationIds: ids.join(","),
+                      pageSize: String(ids.length),
+                    }),
+                )
+              ).items
+            : [];
+          result = {
+            total: bookings.total,
+            items: bookings.items.map((b) => {
+              const r = parents.find((x) => x.id === b.registrationId);
+              if (!r)
+                throw new ApiError(
+                  "STALE_PAGE",
+                  "Participants changed. Refresh the list.",
+                  409,
+                );
+              return { ...r, recordStatus: b.status, checkedIn: b.attendance };
+            }),
+          };
+        }
+        break;
+      }
       case "participants":
         result = await request("/operations/events/" + p.id + "/participants");
         break;

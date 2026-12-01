@@ -33,22 +33,19 @@ export function EventList({
 }: {
   audience: "public" | "owner" | "staff";
 }) {
-  const q = useRead(
-    audience === "owner"
-      ? "owned"
-      : audience === "staff"
-        ? "assigned"
-        : "events",
-  );
   const [search, setSearch] = useState(""),
     [filter, setFilter] = useState(""),
     [page, setPage] = useState(0);
-  const rows =
-    q.data?.filter(
-      ({ event }) =>
-        event.title.toLowerCase().includes(search.toLowerCase()) &&
-        (!filter || event.status === filter || event.type === filter),
-    ) ?? [];
+  const q = useRead("eventsPage", {
+    audience,
+    page,
+    pageSize: 9,
+    q: search,
+    type: audience === "public" ? filter : "",
+    status: audience === "public" ? "" : filter,
+    sort: "startsAt",
+  });
+  const rows = q.data?.items ?? [];
   return (
     <>
       <PageTitle
@@ -128,7 +125,7 @@ export function EventList({
             </option>
           ))}
         </select>
-        <span className="result-count">{rows.length} events</span>
+        <span className="result-count">{q.data?.total ?? 0} events</span>
       </div>
       <QueryState pending={q.isPending} error={q.error} retry={q.refetch}>
         <div
@@ -136,51 +133,49 @@ export function EventList({
             "event-grid " + (audience === "public" ? "" : "management-grid")
           }
         >
-          {rows
-            .slice(page * 9, page * 9 + 9)
-            .map(({ event: e, venues, confirmed }) => (
-              <Link
-                className="event-card"
-                key={e.id}
-                to={
-                  audience === "owner"
-                    ? "/organizer/events/" + e.id
-                    : audience === "staff"
-                      ? "/staff/events/" + e.id
-                      : "/events/" + e.id
-                }
-              >
-                <div className={"event-card-top theme-" + e.type.toLowerCase()}>
-                  <span className="event-type">{pretty(e.type)}</span>
-                  <Status value={e.status} />
-                  <div className="event-card-graphic" aria-hidden="true">
-                    <span />
-                    <span />
-                    <span />
-                  </div>
+          {rows.map(({ event: e, venues, confirmed }) => (
+            <Link
+              className="event-card"
+              key={e.id}
+              to={
+                audience === "owner"
+                  ? "/organizer/events/" + e.id
+                  : audience === "staff"
+                    ? "/staff/events/" + e.id
+                    : "/events/" + e.id
+              }
+            >
+              <div className={"event-card-top theme-" + e.type.toLowerCase()}>
+                <span className="event-type">{pretty(e.type)}</span>
+                <Status value={e.status} />
+                <div className="event-card-graphic" aria-hidden="true">
+                  <span />
+                  <span />
+                  <span />
                 </div>
-                <div className="event-card-body">
-                  <p className="event-date">
-                    {date(e.startsAt, e.timezone)} ·{" "}
-                    {time(e.startsAt, e.timezone)}
-                  </p>
-                  <h2>{e.title}</h2>
-                  <p className="location-line">
-                    <MapPin size={15} />
-                    {venues.length ? venues.join(" + ") : "No rooms scheduled"}
-                  </p>
-                  <div className="event-card-footer">
-                    <span>
-                      <Users size={15} />
-                      {audience === "owner"
-                        ? `${confirmed} / ${e.capacity} registered`
-                        : "Free registration"}
-                    </span>
-                    <span className="text-link">Open event</span>
-                  </div>
+              </div>
+              <div className="event-card-body">
+                <p className="event-date">
+                  {date(e.startsAt, e.timezone)} ·{" "}
+                  {time(e.startsAt, e.timezone)}
+                </p>
+                <h2>{e.title}</h2>
+                <p className="location-line">
+                  <MapPin size={15} />
+                  {venues.length ? venues.join(" + ") : "No rooms scheduled"}
+                </p>
+                <div className="event-card-footer">
+                  <span>
+                    <Users size={15} />
+                    {audience === "owner"
+                      ? `${confirmed} / ${e.capacity} registered`
+                      : "Free registration"}
+                  </span>
+                  <span className="text-link">Open event</span>
                 </div>
-              </Link>
-            ))}
+              </div>
+            </Link>
+          ))}
         </div>
         {!rows.length && (
           <Empty
@@ -209,7 +204,12 @@ export function EventList({
             )}
           </Empty>
         )}
-        <Pagination total={rows.length} page={page} onPage={setPage} size={9} />
+        <Pagination
+          total={q.data?.total ?? 0}
+          page={page}
+          onPage={setPage}
+          size={9}
+        />
       </QueryState>
     </>
   );

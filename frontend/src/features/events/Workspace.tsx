@@ -62,7 +62,7 @@ export function WorkspacePage() {
           ) : tab === "staff" ? (
             <StaffAssignment data={q.data} />
           ) : tab === "attendees" ? (
-            <ParticipantsPage eventId={eid!} />
+            <ParticipantsPage eventId={eid!} sessions={q.data.sessions} />
           ) : tab === "report" ? (
             <ReportPage eventId={eid!} />
           ) : (

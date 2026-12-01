@@ -14,7 +14,7 @@ const captures: Capture[] = [];
 const contexts: APIRequestContext[] = [];
 async function api(email?: string) {
   const context = await request.newContext({
-    baseURL: "http://127.0.0.1:5173",
+    baseURL: process.env.ECMS_WEB_ORIGIN ?? "http://127.0.0.1:5173",
   });
   contexts.push(context);
   if (email) {
