@@ -1,5 +1,13 @@
 # Backend verification record
 
+## Architecture audit
+
+Identity, Planning and Participation now expose individual command and query records and execute handlers. Module composition roots wire the handlers. Application records define query projections, including separate public and organizer speaker types. Event and session reports, programme speakers, and registration history use bounded SQL round trips. The query-count regression runs against PostgreSQL.
+
+The audit exercised PostgreSQL 17.12 with Compose and Testcontainers, 50 backend tests, four integrated browser scenarios and 149 responses across all 62 API operations. The earlier load measurements below describe the original implementation.
+
+## Original P0–P8 baseline
+
 1 December 2026. All 20 Must requirements, FR-16 and FR-22 are implemented. FR-21 is deferred.
 
 | Milestone | Result |

@@ -21,7 +21,7 @@ npm ci
 npm run dev
 ```
 
-For the currently running Windows environment, PostgreSQL uses an isolated cluster under .local/postgres on port 55432 because Docker Desktop cannot start. Portable Java/Maven tools and the running artifact are under .local. The installed PostgreSQL binaries are at D:/PostgreSQL/bin. Start the existing cluster with pg_ctl using that data directory and port when resuming locally.
+Compose accepts ECMS_DB_PORT (default 55432), ECMS_MIGRATION_PASSWORD and ECMS_DATABASE_PASSWORD. Supply matching settings to the backend. A separate native PostgreSQL cluster can also be used with ECMS_DATABASE_URL.
 
 ## Demo access
 

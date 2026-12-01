@@ -1,7 +1,7 @@
 const fs = require("node:fs");
 const { request } = require("../../frontend/node_modules/@playwright/test");
 (async () => {
-  const context = await request.newContext({ baseURL: "http://127.0.0.1:5173" });
+  const context = await request.newContext({ baseURL: process.env.ECMS_WEB_ORIGIN ?? "http://127.0.0.1:5173" });
   const csrf = await (await context.get("/api/v1/auth/csrf")).json();
   const login = await context.post("/api/v1/auth/login", { data: { email: "lan@example.test", password: "EcmsDemo-26!" }, headers: { [csrf.headerName]: csrf.token } });
   if (!login.ok()) throw Error("Snapshot login failed");
