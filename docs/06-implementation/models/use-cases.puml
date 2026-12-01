@@ -1,0 +1,66 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #35576A
+skinparam ParticipantBackgroundColor #EBF4F4
+skinparam ClassBackgroundColor #F2F7F8
+skinparam ClassBorderColor #547382
+hide footbox
+title Actor goals in ECMS
+left to right direction
+actor "Visitor" as A0
+actor "Account holder" as A1
+actor "Administrator" as A2
+actor "Organizer" as A3
+actor "Event staff" as A4
+actor "Attendee" as A5
+rectangle ECMS {
+ usecase "Browse events / agenda" as U0_0
+ usecase "Sign in / sign out" as U1_0
+ usecase "Manage accounts and access" as U2_0
+ usecase "Manage venues, rooms and speakers" as U3_0
+ usecase "Create and revise event" as U3_1
+ usecase "Plan sessions, assign rooms and speakers" as U3_2
+ usecase "Publish, start or complete event" as U3_3
+ usecase "Cancel event or session" as U3_4
+ usecase "Assign event staff" as U3_5
+ usecase "View event report" as U3_6
+ usecase "Open assigned event desk" as U4_0
+ usecase "Check in at event" as U4_1
+ usecase "Check in at reserved session" as U4_2
+ usecase "Register or cancel registration" as U5_0
+ usecase "Reserve or cancel session place" as U5_1
+ usecase "View registrations, reservations and code" as U5_2
+ usecase "Manage personal agenda (FR-16)" as U5_3
+ usecase "Read notifications (FR-22)" as U5_4
+ usecase "Search participant lists" as Lists
+}
+A0 -- U0_0
+A1 -- U1_0
+A2 -- U2_0
+A3 -- U3_0
+A3 -- U3_1
+A3 -- U3_2
+A3 -- U3_3
+A3 -- U3_4
+A3 -- U3_5
+A3 -- U3_6
+A4 -- U4_0
+A4 -- U4_1
+A4 -- U4_2
+A5 -- U5_0
+A5 -- U5_1
+A5 -- U5_2
+A5 -- U5_3
+A5 -- U5_4
+A3 -- Lists
+A4 -- Lists
+A5 -- U0_0
+A1 <|-- A2
+A1 <|-- A3
+A1 <|-- A4
+A1 <|-- A5
+
+@enduml

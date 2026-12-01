@@ -1,0 +1,58 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #35576A
+skinparam ParticipantBackgroundColor #EBF4F4
+skinparam ClassBackgroundColor #F2F7F8
+skinparam ClassBorderColor #547382
+hide footbox
+title SD-10   Cancel event
+skinparam maxMessageSize 145
+boundary "Event\nController" as C
+control "Cancel\nEvent\nHandler" as H
+participant "Transaction\nRunner" as T
+participant "Actor\nAccess" as p0
+participant "Event\nRepository" as p1
+participant "Event" as p2
+participant "Session\nRepository" as p3
+participant "Allocation\nAccess" as p4
+participant "Clock" as p5
+participant "Participation\nImpact" as p6
+C -> H : handle(command, actor)
+H -> T : required(work)
+T -> H : execute callback in REQUIRED transaction
+H -> p0 : lockActors(ids)
+p0 --> H : ActorFacts\nactive ORGANIZER
+H -> p1 : lockEvent(id)
+p1 --> H : Event\nscoped root
+H -> p2 : requireOwner(actor)\nincluding repeated request
+H -> p3 : programme(eid)
+p3 --> H : Programme\nall noncancelled sessions
+H -> p4 : lockResources(resources)\nall allocated rooms then speakers
+H -> p5 : instant()
+p5 --> H : Instant\none instant
+H -> p2 : cancel(now)
+break source state or event time rejects first cancellation
+ H --> T : throw INVALID_STATE
+ T --> H : rollback and propagate
+ H --> C : typed rejection
+end
+p2 --> H : Change\nlifecycle or unchanged
+opt first cancellation only
+H -> p1 : save(event)\nonly on first cancel
+H -> p3 : cancelProgramme(eid, now)\ncancel live sessions, preserve allocation history
+H -> p6 : cancelEventParticipation(eid, now)\ncapture recipients, cancel active children and parents, insert notices
+end
+alt callback finishes successfully
+ H --> T : Cancelled
+ T --> H : committed result
+ H --> C : Cancelled
+else first rejected call or persistence failure
+ note over H,T : Stop at the failing call. Later steps do not run.\nstarted published event or failed cascade or any write failure throws.
+ H --> T : unchecked failure
+ T --> H : rolled back, rethrow
+ H --> C : failure mapped outside transaction
+end
+@enduml

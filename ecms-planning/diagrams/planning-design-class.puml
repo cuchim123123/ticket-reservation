@@ -1,0 +1,76 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+class Event <<aggregate root>> {
+ -id: EventId
+ -ownerId: UserId
+ -status: EventStatus
+ -time: TimeRange
+ -capacity: Capacity
+ -registrationWindow: RegistrationWindow
+ +publish(facts)
+ +start(now)
+ +complete(now)
+ +cancel(now)
+ +changeCapacity(capacity, confirmedCount)
+}
+class Session <<aggregate root>> {
+ -id: SessionId
+ -eventId: EventId
+ -roomId: RoomId
+ -time: TimeRange
+ -capacity: Capacity
+ -mode: AdmissionMode
+ -speakerIds: Set<SpeakerId>
+ +schedule(room, time, facts)
+ +assignSpeakers(ids, facts)
+ +cancel(now)
+}
+class Room { 
+ -id: RoomId
+ -venueId: VenueId
+ -capacity: Capacity
+ +changeCapacity(value, facts)
+ +deactivate(facts)
+}
+class Speaker {
+ -id: SpeakerId
+ +deactivate(facts)
+}
+class Venue
+class StaffAssignment
+class TimeRange <<value object>> {
+ +overlaps(other): boolean
+ +contains(other): boolean
+}
+class Capacity <<value object>>
+class SchedulingPolicy <<domain service>> {
+ +validate(session, facts)
+}
+interface EventRepository {
+ +findForUpdate(id): Event
+ +save(event)
+}
+interface SessionRepository {
+ +find(id): Session
+ +save(session)
+}
+interface SchedulingReadPort
+class ScheduleSessionHandler {
+ +handle(command)
+}
+Event "1" -- "0..*" Session : reference by ID
+Venue "1" -- "0..*" Room
+Room "0..1" -- "0..*" Session
+Speaker "0..*" -- "0..*" Session
+Event "1" -- "0..*" StaffAssignment
+Event --> TimeRange
+Session --> TimeRange
+Session --> Capacity
+Room --> Capacity
+ScheduleSessionHandler ..> EventRepository
+ScheduleSessionHandler ..> SessionRepository
+ScheduleSessionHandler ..> SchedulingReadPort
+ScheduleSessionHandler ..> SchedulingPolicy
+SchedulingPolicy ..> TimeRange
+@enduml

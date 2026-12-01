@@ -1,0 +1,24 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+package "bootstrap / composition root" as boot
+package "workflows" as wf
+package "module (repeat for identity, planning, participation)" {
+ package presentation as pr
+ package application as app
+ package domain as dom
+ package infrastructure as infra
+}
+package "shared application ports" as shared
+boot ..> infra
+boot ..> pr
+boot ..> wf
+pr ..> app
+app ..> dom
+app ..> shared
+infra ..> app
+infra ..> dom
+infra ..> shared
+wf ..> app : public contracts
+note bottom of dom: No framework or database imports
+@enduml

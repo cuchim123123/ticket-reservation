@@ -1,0 +1,39 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #35576A
+skinparam ParticipantBackgroundColor #EBF4F4
+skinparam ClassBackgroundColor #F2F7F8
+skinparam ClassBorderColor #547382
+hide footbox
+title Reporting · scoped query contracts
+interface ReportReadPort {
+ +forOwner(actor, eid): ReportView
+}
+class ReportQueryHandler {
+ +handle(query, actor): ReportView
+}
+class ReportController {
+ +eventReport(eid): ReportDto
+}
+class JdbcReportDao {
+ +forOwner(actor, eid): ReportView
+}
+class ReportView {
+ +confirmed: int
+ +cancelled: int
+ +checkedIn: int
+ +rate: Decimal?
+}
+class SessionReport {
+ +mode: AdmissionMode
+ +counts: Counts?
+}
+ReportController ..> ReportQueryHandler
+ReportQueryHandler ..> ReportReadPort
+ReportReadPort <|.. JdbcReportDao
+ReportReadPort ..> ReportView
+ReportView "1" *-- "0..*" SessionReport
+@enduml

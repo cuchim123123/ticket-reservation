@@ -1,0 +1,58 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #35576A
+skinparam ParticipantBackgroundColor #EBF4F4
+skinparam ClassBackgroundColor #F2F7F8
+skinparam ClassBorderColor #547382
+hide footbox
+title CD-04   Publish event · operation contracts
+hide empty members
+skinparam linetype ortho
+top to bottom direction
+class EventController {
+  +publishEvent(request): Id
+}
+class PublishEventHandler {
+  +handle(command, actor): Id
+}
+interface TransactionRunner {
+  +required(work): T
+}
+EventController ..> PublishEventHandler
+PublishEventHandler ..> TransactionRunner
+interface ActorAccess {
+  +lockActors(ids): ActorFacts
+}
+PublishEventHandler ..> ActorAccess
+interface EventRepository {
+  +lockEvent(id): Event
+  +save(event): void
+}
+PublishEventHandler ..> EventRepository
+class Event {
+  +requireOwner(actor): void
+  +publish(readiness, now): void
+}
+PublishEventHandler ..> Event
+interface SessionRepository {
+  +programme(eid): Programme
+  +markFirstPublic(eid, now): void
+}
+PublishEventHandler ..> SessionRepository
+interface AllocationAccess {
+  +lockResources(resources): void
+  +readiness(programme): ReadinessFacts
+}
+PublishEventHandler ..> AllocationAccess
+class Clock {
+  +instant(): Instant
+}
+PublishEventHandler ..> Clock
+TransactionRunner -[hidden]down-> Event
+ActorAccess -[hidden]down-> SessionRepository
+EventRepository -[hidden]down-> AllocationAccess
+Event -[hidden]down-> Clock
+@enduml

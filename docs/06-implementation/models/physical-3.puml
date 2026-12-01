@@ -1,0 +1,59 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #35576A
+skinparam ParticipantBackgroundColor #EBF4F4
+skinparam ClassBackgroundColor #F2F7F8
+skinparam ClassBorderColor #547382
+hide footbox
+title Physical schema · personal agenda and inbox
+hide circle
+skinparam linetype ortho
+entity users {
+ *id : uuid PK
+}
+entity events {
+ *id : uuid PK
+}
+entity sessions {
+ *id : uuid PK
+ *event_id : uuid  FK
+}
+entity event_registrations {
+ *id : uuid PK
+ *event_id : uuid  FK
+}
+entity agenda_items {
+ *registration_id : uuid PK [scoped FK]
+ *session_id : uuid PK [scoped FK]
+ *event_id : uuid [scoped FK]
+ *created_at : timestamptz(3) 
+}
+entity notifications {
+ *id : uuid PK
+ *user_id : uuid  FK
+ *event_id : uuid  FK [scoped FK]
+  session_id : uuid [scoped FK]
+ *type : text 
+ *title : text 
+ *message : text 
+ *created_at : timestamptz(3) 
+  read_at : timestamptz(3) 
+}
+users ||--o{ events
+events ||--o{ sessions
+events ||--o{ event_registrations
+users ||--o{ event_registrations
+event_registrations ||--o{ agenda_items
+sessions ||--o{ agenda_items
+users ||--o{ notifications
+events ||--o{ notifications
+sessions |o--o{ notifications
+legend bottom
+* Required column. Unmarked columns are nullable.
+Repeated PK marks the columns of a composite primary key.
+See the data dictionary for scoped FKs, CHECKs and indexes.
+endlegend
+@enduml

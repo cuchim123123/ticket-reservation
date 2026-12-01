@@ -1,0 +1,98 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #35576A
+skinparam ParticipantBackgroundColor #EBF4F4
+skinparam ClassBackgroundColor #F2F7F8
+skinparam ClassBorderColor #547382
+hide footbox
+title Physical schema · accounts and programme
+hide circle
+skinparam linetype ortho
+entity roles {
+ *code : text PK
+}
+entity users {
+ *id : uuid PK
+ *email : text UQ
+ *display_name : text 
+ *password_hash : text 
+ *role_code : text  FK
+ *active : boolean =true
+}
+entity venues {
+ *id : uuid PK
+ *name : text 
+ *address : text =''
+ *active : boolean =true
+}
+entity rooms {
+ *id : uuid PK
+ *venue_id : uuid  FK
+ *name : text 
+ *capacity : integer 
+ *active : boolean =true
+}
+entity speakers {
+ *id : uuid PK
+ *name : text 
+ *bio : text =''
+  contact_email : text 
+ *active : boolean =true
+}
+entity events {
+ *id : uuid PK
+ *organizer_id : uuid  FK
+ *title : text 
+ *description : text =''
+ *type : text 
+ *timezone : text 
+ *starts_at : timestamptz(3) 
+ *ends_at : timestamptz(3) 
+ *capacity : integer 
+ *registration_opens_at : timestamptz(3) 
+ *registration_closes_at : timestamptz(3) 
+ *cancellation_deadline : timestamptz(3) 
+ *status : text =DRAFT
+  published_at : timestamptz(3) 
+}
+entity event_staff_assignments {
+ *event_id : uuid PK FK
+ *user_id : uuid PK FK
+}
+entity sessions {
+ *id : uuid PK
+ *event_id : uuid  FK
+ *title : text 
+ *description : text =''
+ *admission_mode : text 
+ *capacity : integer 
+ *status : text =DRAFT
+  public_at : timestamptz(3) 
+  room_id : uuid  FK
+  starts_at : timestamptz(3) 
+  ends_at : timestamptz(3) 
+  reservation_opens_at : timestamptz(3) 
+  reservation_closes_at : timestamptz(3) 
+}
+entity session_speakers {
+ *session_id : uuid PK FK
+ *speaker_id : uuid PK FK
+}
+roles ||--o{ users
+users ||--o{ events
+events ||--o{ event_staff_assignments
+users ||--o{ event_staff_assignments
+venues ||--o{ rooms
+events ||--o{ sessions
+rooms |o--o{ sessions
+sessions ||--o{ session_speakers
+speakers ||--o{ session_speakers
+legend bottom
+* Required column. Unmarked columns are nullable.
+Repeated PK marks the columns of a composite primary key.
+See the data dictionary for scoped FKs, CHECKs and indexes.
+endlegend
+@enduml

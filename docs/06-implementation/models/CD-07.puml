@@ -1,0 +1,67 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #35576A
+skinparam ParticipantBackgroundColor #EBF4F4
+skinparam ClassBackgroundColor #F2F7F8
+skinparam ClassBorderColor #547382
+hide footbox
+title CD-07   Cancel event registration · operation contracts
+hide empty members
+skinparam linetype ortho
+top to bottom direction
+class RegistrationController {
+  +cancelRegistration(request): Cancelled
+}
+class CancelEventRegistrationHandler {
+  +handle(command, actor): Cancelled
+}
+interface TransactionRunner {
+  +required(work): T
+}
+RegistrationController ..> CancelEventRegistrationHandler
+CancelEventRegistrationHandler ..> TransactionRunner
+interface ActorAccess {
+  +lockActors(ids): ActorFacts
+}
+CancelEventRegistrationHandler ..> ActorAccess
+interface RegistrationRepository {
+  +eventOf(rid): EventId
+  +ownedWithAttendance(rid, actor): RegistrationContext
+  +save(registration): void
+}
+CancelEventRegistrationHandler ..> RegistrationRepository
+interface PlanningFacts {
+  +lockEvent(eid): EventFacts
+}
+CancelEventRegistrationHandler ..> PlanningFacts
+class Clock {
+  +instant(): Instant
+}
+CancelEventRegistrationHandler ..> Clock
+class EventRegistration {
+  +cancel(context, now): Change
+}
+CancelEventRegistrationHandler ..> EventRegistration
+interface ReservationRepository {
+  +confirmedChildren(rid): Reservations
+  +save(reservation): void
+}
+CancelEventRegistrationHandler ..> ReservationRepository
+class SessionReservation {
+  +cancelByParent(now): void
+}
+CancelEventRegistrationHandler ..> SessionReservation
+interface NotificationWriter {
+  +cancelled(record, now): void
+}
+CancelEventRegistrationHandler ..> NotificationWriter
+TransactionRunner -[hidden]down-> PlanningFacts
+ActorAccess -[hidden]down-> Clock
+RegistrationRepository -[hidden]down-> EventRegistration
+PlanningFacts -[hidden]down-> ReservationRepository
+Clock -[hidden]down-> SessionReservation
+EventRegistration -[hidden]down-> NotificationWriter
+@enduml

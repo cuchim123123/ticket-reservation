@@ -1,0 +1,44 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #35576A
+skinparam ParticipantBackgroundColor #EBF4F4
+skinparam ClassBackgroundColor #F2F7F8
+skinparam ClassBorderColor #547382
+hide footbox
+title Identity · access change
+class EditAccountHandler {
+ +handle(command, actor): Id
+}
+class UserAccount {
+ -id: UserId
+ -email: NormalizedEmail
+ -role: Role
+ -active: boolean
+ +changeProfile(details): void
+ +changeAccess(request, facts): void
+ +restore(snapshot): UserAccount
+}
+interface AccountRepository {
+ +lockAdminGuard(): void
+ +lockActors(ids): Accounts
+ +activeAdminCount(): int
+ +save(account): void
+}
+interface ActiveReferences {
+ +forUser(id): BlockingFacts
+}
+class JdbcAccountRepository
+class ActiveReferencesBridge
+interface TransactionRunner {
+ +required(work): T
+}
+EditAccountHandler ..> AccountRepository
+EditAccountHandler ..> ActiveReferences
+EditAccountHandler ..> TransactionRunner
+EditAccountHandler ..> UserAccount
+AccountRepository <|.. JdbcAccountRepository
+ActiveReferences <|.. ActiveReferencesBridge
+@enduml

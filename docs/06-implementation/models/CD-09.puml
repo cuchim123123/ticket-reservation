@@ -1,0 +1,56 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #35576A
+skinparam ParticipantBackgroundColor #EBF4F4
+skinparam ClassBackgroundColor #F2F7F8
+skinparam ClassBorderColor #547382
+hide footbox
+title CD-09   Check in event · operation contracts
+hide empty members
+skinparam linetype ortho
+top to bottom direction
+class CheckInController {
+  +checkInEvent(request): CheckInResult
+}
+class CheckInEventHandler {
+  +handle(command, actor): CheckInResult
+}
+interface TransactionRunner {
+  +required(work): T
+}
+CheckInController ..> CheckInEventHandler
+CheckInEventHandler ..> TransactionRunner
+interface ActorAccess {
+  +lockActors(ids): ActorFacts
+}
+CheckInEventHandler ..> ActorAccess
+interface PlanningFacts {
+  +lockEvent(eid): EventFacts
+  +requireAssignment(eid, actor): void
+}
+CheckInEventHandler ..> PlanningFacts
+class Clock {
+  +instant(): Instant
+}
+CheckInEventHandler ..> Clock
+interface RegistrationRepository {
+  +confirmedByCode(eid, code): RegistrationRef
+}
+CheckInEventHandler ..> RegistrationRepository
+interface AttendanceRepository {
+  +eventAttendance(rid): OptionalAttendance
+  +insertEvent(record): void
+}
+CheckInEventHandler ..> AttendanceRepository
+class AttendancePolicy {
+  +eventDecision(context, now): AttendanceDecision
+}
+CheckInEventHandler ..> AttendancePolicy
+TransactionRunner -[hidden]down-> Clock
+ActorAccess -[hidden]down-> RegistrationRepository
+PlanningFacts -[hidden]down-> AttendanceRepository
+Clock -[hidden]down-> AttendancePolicy
+@enduml

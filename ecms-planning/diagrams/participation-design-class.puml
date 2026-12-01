@@ -1,0 +1,49 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+class EventRegistration <<aggregate root>> {
+ -id: RegistrationId
+ -eventId: EventId
+ -attendeeId: UserId
+ -code: String
+ -status: RegistrationStatus
+ +confirm(facts): EventRegistration
+ +cancel(now, facts)
+}
+class SessionReservation <<aggregate root>> {
+ -id: ReservationId
+ -registrationId: RegistrationId
+ -sessionId: SessionId
+ -status: ReservationStatus
+ +confirm(facts): SessionReservation
+ +cancel(now, facts)
+}
+class EventAttendance <<immutable record>>
+class SessionAttendance <<immutable record>>
+class AgendaItem
+interface SessionAdmissionPolicy {
+ +evaluate(context): Decision
+}
+class OpenAdmissionPolicy
+class ReservedAdmissionPolicy
+interface RegistrationRepository
+interface ReservationRepository
+interface ParticipationReadPort
+interface PlanningPublicPort
+interface TransactionRunner
+class ReserveSessionHandler { 
+ +handle(command)
+}
+EventRegistration "1" -- "0..*" SessionReservation : by ID
+EventRegistration "1" -- "0..1" EventAttendance
+SessionReservation "1" -- "0..1" SessionAttendance
+EventRegistration "1" -- "0..*" AgendaItem
+SessionAdmissionPolicy <|.. OpenAdmissionPolicy
+SessionAdmissionPolicy <|.. ReservedAdmissionPolicy
+ReserveSessionHandler ..> SessionAdmissionPolicy
+ReserveSessionHandler ..> RegistrationRepository
+ReserveSessionHandler ..> ReservationRepository
+ReserveSessionHandler ..> ParticipationReadPort
+ReserveSessionHandler ..> PlanningPublicPort
+ReserveSessionHandler ..> TransactionRunner
+@enduml

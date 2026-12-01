@@ -1,0 +1,63 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #35576A
+skinparam ParticipantBackgroundColor #EBF4F4
+skinparam ClassBackgroundColor #F2F7F8
+skinparam ClassBorderColor #547382
+hide footbox
+title CD-08   Check in reserved session · operation contracts
+hide empty members
+skinparam linetype ortho
+top to bottom direction
+class CheckInController {
+  +checkInSession(request): CheckInResult
+}
+class CheckInSessionHandler {
+  +handle(command, actor): CheckInResult
+}
+interface TransactionRunner {
+  +required(work): T
+}
+CheckInController ..> CheckInSessionHandler
+CheckInSessionHandler ..> TransactionRunner
+interface ActorAccess {
+  +lockActors(ids): ActorFacts
+}
+CheckInSessionHandler ..> ActorAccess
+interface PlanningFacts {
+  +lockEvent(eid): EventFacts
+  +requireAssignment(eid, actor): void
+  +sessionFacts(eid, sid): SessionFacts
+}
+CheckInSessionHandler ..> PlanningFacts
+class Clock {
+  +instant(): Instant
+}
+CheckInSessionHandler ..> Clock
+interface RegistrationRepository {
+  +confirmedByCode(eid, code): RegistrationRef
+}
+CheckInSessionHandler ..> RegistrationRepository
+interface ReservationRepository {
+  +confirmedFor(parent, sid): ReservationRef
+}
+CheckInSessionHandler ..> ReservationRepository
+interface AttendanceRepository {
+  +eventAttendance(rid): OptionalAttendance
+  +sessionAttendance(booking): OptionalAttendance
+  +insertSession(record): void
+}
+CheckInSessionHandler ..> AttendanceRepository
+class AttendancePolicy {
+  +sessionDecision(context, now): AttendanceDecision
+}
+CheckInSessionHandler ..> AttendancePolicy
+TransactionRunner -[hidden]down-> Clock
+ActorAccess -[hidden]down-> RegistrationRepository
+PlanningFacts -[hidden]down-> ReservationRepository
+Clock -[hidden]down-> AttendanceRepository
+RegistrationRepository -[hidden]down-> AttendancePolicy
+@enduml

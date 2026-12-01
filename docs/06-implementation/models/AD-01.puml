@@ -1,0 +1,35 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #35576A
+skinparam ParticipantBackgroundColor #EBF4F4
+skinparam ClassBackgroundColor #F2F7F8
+skinparam ClassBorderColor #547382
+hide footbox
+title Schedule a session
+|Organizer|
+start
+:Choose session, room and times;
+|ECMS|
+if (Session editable and inside event?) then (yes)
+else (no)
+ :Preserve current schedule;
+ stop
+endif
+if (Room active, large enough and free?) then (yes)
+else (no)
+ :Report room or capacity reason;
+ stop
+endif
+if (Speakers free and booking constraints met?) then (yes)
+ :Commit schedule and applicable notices;
+else (no)
+ :Explain speaker conflict or booking restriction;
+ stop
+endif
+|Organizer|
+:Review updated timetable;
+stop
+@enduml

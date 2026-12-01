@@ -1,0 +1,65 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #35576A
+skinparam ParticipantBackgroundColor #EBF4F4
+skinparam ClassBackgroundColor #F2F7F8
+skinparam ClassBorderColor #547382
+hide footbox
+title CD-11   Cancel session · operation contracts
+hide empty members
+skinparam linetype ortho
+top to bottom direction
+class ScheduleController {
+  +cancelSession(request): Cancelled
+}
+class CancelSessionHandler {
+  +handle(command, actor): Cancelled
+}
+interface TransactionRunner {
+  +required(work): T
+}
+ScheduleController ..> CancelSessionHandler
+CancelSessionHandler ..> TransactionRunner
+interface ActorAccess {
+  +lockActors(ids): ActorFacts
+}
+CancelSessionHandler ..> ActorAccess
+interface EventRepository {
+  +lockEvent(id): Event
+}
+CancelSessionHandler ..> EventRepository
+class Event {
+  +requireOwner(actor): void
+}
+CancelSessionHandler ..> Event
+interface SessionRepository {
+  +loadInEvent(eid, sid): Session
+  +save(session): void
+}
+CancelSessionHandler ..> SessionRepository
+interface AllocationAccess {
+  +lockResources(resources): void
+}
+CancelSessionHandler ..> AllocationAccess
+class Clock {
+  +instant(): Instant
+}
+CancelSessionHandler ..> Clock
+class Session {
+  +cancel(event, now): Change
+}
+CancelSessionHandler ..> Session
+interface ParticipationImpact {
+  +cancelSessionParticipation(eid, sid, now): void
+}
+CancelSessionHandler ..> ParticipationImpact
+TransactionRunner -[hidden]down-> Event
+ActorAccess -[hidden]down-> SessionRepository
+EventRepository -[hidden]down-> AllocationAccess
+Event -[hidden]down-> Clock
+SessionRepository -[hidden]down-> Session
+AllocationAccess -[hidden]down-> ParticipationImpact
+@enduml

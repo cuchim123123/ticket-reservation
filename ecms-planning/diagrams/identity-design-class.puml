@@ -1,0 +1,30 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+class UserAccount <<aggregate root>> {
+ -id: UserId
+ -email: Email
+ -role: Role
+ -active: boolean
+ +changeRole(role, facts)
+ +deactivate(facts)
+}
+enum Role { 
+ ADMIN
+ ORGANIZER
+ STAFF
+ ATTENDEE
+}
+class Email <<value object>>
+interface UserRepository
+interface PasswordHasher
+interface ActiveReferencePort
+class ManageUserHandler {
+ +handle(command)
+}
+UserAccount --> Role
+UserAccount --> Email
+ManageUserHandler ..> UserRepository
+ManageUserHandler ..> PasswordHasher
+ManageUserHandler ..> ActiveReferencePort
+@enduml

@@ -1,0 +1,15 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+title Schedule Session
+start
+:Select session, time and room;
+:Validate event time range, capacity and resources;
+:Check room and speaker conflicts;
+if (All conditions satisfied?) then (yes)
+:Save schedule;
+else (no)
+:Reject with reason;
+endif
+stop
+@enduml

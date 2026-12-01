@@ -1,0 +1,13 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+title Register for Event - System Sequence Diagram
+actor "Attendee" as A
+participant ":ECMS" as S
+A -> S: register(eventId)
+alt valid
+ S --> A: Registration confirmed and code
+else invalid
+ S --> A: Full / closed / duplicate
+end
+@enduml

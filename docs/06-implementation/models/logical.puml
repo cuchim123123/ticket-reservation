@@ -1,0 +1,89 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #35576A
+skinparam ParticipantBackgroundColor #EBF4F4
+skinparam ClassBackgroundColor #F2F7F8
+skinparam ClassBorderColor #547382
+hide footbox
+title Logical relations and identities
+hide circle
+skinparam linetype ortho
+entity roles {
+ *code PK
+}
+entity users {
+ *id PK
+}
+entity venues {
+ *id PK
+}
+entity rooms {
+ *id PK
+}
+entity speakers {
+ *id PK
+}
+entity events {
+ *id PK
+}
+entity event_staff_assignments {
+ *event_id PK FK
+ *user_id PK FK
+}
+entity sessions {
+ *id PK
+ *event_id  FK
+}
+entity session_speakers {
+ *session_id PK FK
+ *speaker_id PK FK
+}
+entity event_registrations {
+ *id PK
+ *event_id  FK
+}
+entity session_reservations {
+ *id PK
+}
+entity event_attendance {
+ *registration_id PK FK
+}
+entity session_attendance {
+ *reservation_id PK FK
+}
+entity agenda_items {
+ *registration_id PK
+ *session_id PK
+}
+entity notifications {
+ *id PK
+}
+roles ||--o{ users
+users ||--o{ events
+events ||--o{ event_staff_assignments
+users ||--o{ event_staff_assignments
+venues ||--o{ rooms
+events ||--o{ sessions
+rooms |o--o{ sessions
+sessions ||--o{ session_speakers
+speakers ||--o{ session_speakers
+events ||--o{ event_registrations
+users ||--o{ event_registrations
+event_registrations ||--o{ session_reservations
+sessions ||--o{ session_reservations
+event_registrations ||--o| event_attendance
+session_reservations ||--o| session_attendance
+users ||--o{ event_attendance
+users ||--o{ session_attendance
+event_registrations ||--o{ agenda_items
+sessions ||--o{ agenda_items
+users ||--o{ notifications
+events ||--o{ notifications
+sessions |o--o{ notifications
+legend bottom
+Identifying columns shown. Link tables resolve many-to-many relationships.
+endlegend
+@enduml

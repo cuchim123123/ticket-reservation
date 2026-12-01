@@ -1,0 +1,40 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #35576A
+skinparam ParticipantBackgroundColor #EBF4F4
+skinparam ClassBackgroundColor #F2F7F8
+skinparam ClassBorderColor #547382
+hide footbox
+title Cross-module cancellation · port contract
+interface ParticipationImpact {
+ +cancelEventParticipation(eid, now): void
+ +cancelSessionParticipation(eid, sid, now): void
+}
+class ParticipationImpactBridge
+interface ParticipationAccess {
+ +cancelEventParticipation(eid, now): void
+ +cancelSessionParticipation(eid, sid, now): void
+}
+class CancellationEffects
+interface RegistrationRepository {
+ +confirmedRecipients(eid): UserIds
+ +cancelForEvent(eid, now): void
+}
+interface ReservationRepository {
+ +cancelForEvent(eid, now): void
+ +cancelForSession(eid, sid, now): void
+}
+interface NotificationWriter {
+ +eventCancelled(recipients, eid, now): void
+ +sessionCancelled(recipients, sid, now): void
+}
+ParticipationImpact <|.. ParticipationImpactBridge
+ParticipationImpactBridge ..> ParticipationAccess
+ParticipationAccess <|.. CancellationEffects
+CancellationEffects ..> RegistrationRepository
+CancellationEffects ..> ReservationRepository
+CancellationEffects ..> NotificationWriter
+@enduml

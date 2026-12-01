@@ -1,0 +1,13 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+title Cancel Event Registration - System Sequence Diagram
+actor "Attendee" as A
+participant ":ECMS" as S
+A -> S: cancelRegistration(registrationId)
+alt valid
+ S --> A: Registration and reservations cancelled
+else invalid
+ S --> A: Deadline passed / already checked in
+end
+@enduml

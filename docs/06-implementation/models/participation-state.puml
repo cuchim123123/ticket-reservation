@@ -1,0 +1,26 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #35576A
+skinparam ParticipantBackgroundColor #EBF4F4
+skinparam ClassBackgroundColor #F2F7F8
+skinparam ClassBorderColor #547382
+hide footbox
+title Registration and reservation lifecycles
+state "Event registration" as Parent {
+ state "CONFIRMED" as PC
+ state "CANCELLED" as PX
+ [*] --> PC : register
+ PC --> PX : eligible owner cancel or event cascade
+}
+state "Session reservation" as Child {
+ state "CONFIRMED" as CC
+ state "CANCELLED" as CX
+ [*] --> CC : reserve [eligible confirmed parent]
+ CC --> CX : eligible owner cancel or parent/session cascade
+}
+note bottom of Parent : Parent cancellation cancels confirmed children atomically.\nAttendance stays immutable. A new registration gets a new code.
+note bottom of Child : A repeated owner cancellation returns existing status.\nRebooking creates a new record.
+@enduml

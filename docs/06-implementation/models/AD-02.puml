@@ -1,0 +1,35 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #35576A
+skinparam ParticipantBackgroundColor #EBF4F4
+skinparam ClassBackgroundColor #F2F7F8
+skinparam ClassBorderColor #547382
+hide footbox
+title Register for event
+|Attendee|
+start
+:Select a public event;
+|ECMS|
+if (Signed in as active attendee?) then (yes)
+else (no)
+ :Prompt for attendee sign-in;
+ stop
+endif
+if (Published and registration open?) then (yes)
+else (no)
+ :Show closed or unavailable;
+ stop
+endif
+if (No active duplicate and place available?) then (yes)
+ :Confirm place and issue code;
+else (no)
+ :Show duplicate or full;
+ stop
+endif
+|Attendee|
+:View registration code;
+stop
+@enduml

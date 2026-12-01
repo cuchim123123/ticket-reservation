@@ -1,0 +1,20 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #35576A
+skinparam ParticipantBackgroundColor #EBF4F4
+skinparam ClassBackgroundColor #F2F7F8
+skinparam ClassBorderColor #547382
+hide footbox
+title Event lifecycle
+[*] --> DRAFT : create
+DRAFT --> PUBLISHED : publish [valid and before start]
+DRAFT --> CANCELLED : cancel
+PUBLISHED --> CANCELLED : cancel [before start]
+PUBLISHED --> ONGOING : start [start <= now < end]
+PUBLISHED --> COMPLETED : complete [now >= end]
+ONGOING --> COMPLETED : complete [now >= end]
+note bottom of CANCELLED : Authorized repeated cancellation has no effect.
+@enduml

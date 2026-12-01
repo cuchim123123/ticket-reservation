@@ -1,0 +1,65 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #35576A
+skinparam ParticipantBackgroundColor #EBF4F4
+skinparam ClassBackgroundColor #F2F7F8
+skinparam ClassBorderColor #547382
+hide footbox
+title CD-05   Register for event · operation contracts
+hide empty members
+skinparam linetype ortho
+top to bottom direction
+class RegistrationController {
+  +registerForEvent(request): RegistrationCreated
+}
+class RegisterForEventHandler {
+  +handle(command, actor): RegistrationCreated
+}
+interface TransactionRunner {
+  +required(work): T
+}
+RegistrationController ..> RegisterForEventHandler
+RegisterForEventHandler ..> TransactionRunner
+interface ActorAccess {
+  +lockActors(ids): ActorFacts
+}
+RegisterForEventHandler ..> ActorAccess
+interface PlanningFacts {
+  +lockEvent(eid): EventFacts
+}
+RegisterForEventHandler ..> PlanningFacts
+class Clock {
+  +instant(): Instant
+}
+RegisterForEventHandler ..> Clock
+interface RegistrationRepository {
+  +eligibility(eid, actor): RegistrationFacts
+  +insert(registration): void
+}
+RegisterForEventHandler ..> RegistrationRepository
+class RegistrationEligibility {
+  +requireOpen(event, facts, now): void
+}
+RegisterForEventHandler ..> RegistrationEligibility
+interface CodeSource {
+  +issue(): RegistrationCode
+}
+RegisterForEventHandler ..> CodeSource
+class EventRegistration {
+  +confirm(event, actor, code, now): EventRegistration
+}
+RegisterForEventHandler ..> EventRegistration
+interface NotificationWriter {
+  +confirmed(record, now): void
+}
+RegisterForEventHandler ..> NotificationWriter
+TransactionRunner -[hidden]down-> Clock
+ActorAccess -[hidden]down-> RegistrationRepository
+PlanningFacts -[hidden]down-> RegistrationEligibility
+Clock -[hidden]down-> CodeSource
+RegistrationRepository -[hidden]down-> EventRegistration
+RegistrationEligibility -[hidden]down-> NotificationWriter
+@enduml

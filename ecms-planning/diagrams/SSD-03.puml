@@ -1,0 +1,13 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+title Assign Speakers - System Sequence Diagram
+actor "Organizer" as A
+participant ":ECMS" as S
+A -> S: assignSpeakers(session, speakerIds)
+alt valid
+ S --> A: Assignment confirmed
+else invalid
+ S --> A: Speaker conflict/inactive
+end
+@enduml

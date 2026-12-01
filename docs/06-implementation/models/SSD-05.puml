@@ -1,0 +1,20 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #35576A
+skinparam ParticipantBackgroundColor #EBF4F4
+skinparam ClassBackgroundColor #F2F7F8
+skinparam ClassBorderColor #547382
+hide footbox
+title SSD-05   Register for event
+actor "Attendee" as A
+participant ":ECMS" as E
+A -> E : Register for event (event)
+alt request accepted
+ E --> A : registration ID and private check-in code
+else closed, duplicate or event full
+ E --> A : reason and preserved prior state
+end
+@enduml

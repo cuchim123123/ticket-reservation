@@ -1,0 +1,71 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #35576A
+skinparam ParticipantBackgroundColor #EBF4F4
+skinparam ClassBackgroundColor #F2F7F8
+skinparam ClassBorderColor #547382
+hide footbox
+title CD-02   Schedule session · operation contracts
+hide empty members
+skinparam linetype ortho
+top to bottom direction
+class ScheduleController {
+  +scheduleSession(request): Id
+}
+class ScheduleSessionHandler {
+  +handle(command, actor): Id
+}
+interface TransactionRunner {
+  +required(work): T
+}
+ScheduleController ..> ScheduleSessionHandler
+ScheduleSessionHandler ..> TransactionRunner
+interface ActorAccess {
+  +lockActors(ids): ActorFacts
+}
+ScheduleSessionHandler ..> ActorAccess
+interface EventRepository {
+  +lockEvent(id): Event
+}
+ScheduleSessionHandler ..> EventRepository
+class Event {
+  +requireOwner(actor): void
+}
+ScheduleSessionHandler ..> Event
+interface SessionRepository {
+  +loadInEvent(eid, sid): Session
+  +save(session): void
+}
+ScheduleSessionHandler ..> SessionRepository
+interface AllocationAccess {
+  +lockResources(resources): void
+  +facts(proposal): AllocationFacts
+}
+ScheduleSessionHandler ..> AllocationAccess
+class Clock {
+  +instant(): Instant
+}
+ScheduleSessionHandler ..> Clock
+interface ParticipationImpact {
+  +bookingFacts(sid): BookingFacts
+  +scheduleChanged(change, now): void
+}
+ScheduleSessionHandler ..> ParticipationImpact
+class SchedulingPolicy {
+  +validate(proposal, facts): void
+}
+ScheduleSessionHandler ..> SchedulingPolicy
+class Session {
+  +schedule(proposal, bookings, now): Change
+}
+ScheduleSessionHandler ..> Session
+TransactionRunner -[hidden]down-> SessionRepository
+ActorAccess -[hidden]down-> AllocationAccess
+EventRepository -[hidden]down-> Clock
+Event -[hidden]down-> ParticipationImpact
+SessionRepository -[hidden]down-> SchedulingPolicy
+AllocationAccess -[hidden]down-> Session
+@enduml

@@ -1,0 +1,13 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+title Reserve Session - System Sequence Diagram
+actor "Attendee" as A
+participant ":ECMS" as S
+A -> S: reserve(sessionId)
+alt valid
+ S --> A: Reservation confirmed
+else invalid
+ S --> A: Open / full / overlap / not registered
+end
+@enduml

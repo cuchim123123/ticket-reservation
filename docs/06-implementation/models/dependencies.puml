@@ -1,0 +1,25 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #35576A
+skinparam ParticipantBackgroundColor #EBF4F4
+skinparam ClassBackgroundColor #F2F7F8
+skinparam ClassBorderColor #547382
+hide footbox
+title Compile-time module dependencies
+skinparam linetype ortho
+package "bootstrap and integration adapters" as W
+package "identity" as I
+package "planning" as P
+package "participation" as B
+package "shared contracts and IDs" as K
+W ..> I
+W ..> P
+W ..> B
+I ..> K
+P ..> K
+B ..> K
+note bottom of K : JDK-only core. No business-module imports between siblings.
+@enduml

@@ -1,0 +1,63 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #35576A
+skinparam ParticipantBackgroundColor #EBF4F4
+skinparam ClassBackgroundColor #F2F7F8
+skinparam ClassBorderColor #547382
+hide footbox
+title Business concepts and cardinalities
+hide empty methods
+class Account {
+ email
+ role
+ active
+}
+class Event {
+ title
+ time range
+ capacity
+ status
+}
+class Session {
+ admission mode
+ time range
+ capacity
+ status
+}
+class Venue
+class Room
+class Speaker
+class Registration {
+ code
+ status
+}
+class Reservation {
+ status
+}
+class EventAttendance
+class SessionAttendance
+class Bookmark
+class Notification
+Account "1" -- "0..*" Event : organizes
+Account "0..*" -- "0..*" Event : assigned staff
+Event "1" -- "0..*" Session
+Venue "1" -- "0..*" Room
+Room "0..1" -- "0..*" Session
+Speaker "0..*" -- "0..*" Session
+Account "1" -- "0..*" Registration : attendee
+Event "1" -- "0..*" Registration
+Registration "1" -- "0..*" Reservation
+Session "1" -- "0..*" Reservation
+Registration "1" -- "0..1" EventAttendance
+Reservation "1" -- "0..1" SessionAttendance
+Account "1" -- "0..*" EventAttendance : records
+Account "1" -- "0..*" SessionAttendance : records
+Registration "1" -- "0..*" Bookmark
+Session "1" -- "0..*" Bookmark
+Account "1" -- "0..*" Notification
+Event "1" -- "0..*" Notification
+Session "0..1" -- "0..*" Notification
+@enduml

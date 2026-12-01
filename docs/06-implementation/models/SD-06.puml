@@ -1,0 +1,60 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #35576A
+skinparam ParticipantBackgroundColor #EBF4F4
+skinparam ClassBackgroundColor #F2F7F8
+skinparam ClassBorderColor #547382
+hide footbox
+title SD-06   Reserve session
+skinparam maxMessageSize 145
+boundary "Reservation\nController" as C
+control "Reserve\nSession\nHandler" as H
+participant "Transaction\nRunner" as T
+participant "Actor\nAccess" as p0
+participant "Planning\nFacts" as p1
+participant "Clock" as p2
+participant "Registration\nRepository" as p3
+participant "Reservation\nRepository" as p4
+participant "Session\nAdmission\nPolicy" as p5
+participant "Session\nReservation" as p6
+participant "Notification\nWriter" as p7
+C -> H : handle(command, actor)
+H -> T : required(work)
+T -> H : execute callback in REQUIRED transaction
+H -> p0 : lockActors(ids)
+p0 --> H : ActorFacts\nactive ATTENDEE
+H -> p1 : lockEvent(eid)
+p1 --> H : EventFacts\npublished or ongoing
+H -> p2 : instant()
+p2 --> H : Instant\ncapture after event lock
+H -> p1 : sessionFacts(eid, sid)
+p1 --> H : SessionFacts\nscoped session and window
+H -> p3 : confirmedParent(eid, actor)
+p3 --> H : RegistrationRef\nconfirmed same-event parent
+H -> p4 : bookingContext(parent, session)
+p4 --> H : BookingFacts\nduplicate, capacity and overlapping confirmed slots
+H -> p5 : evaluate(context)
+p5 --> H : Decision\nOPEN denies; reserved evaluates booking rules
+break admission decision denies reservation
+ H --> T : throw decision.reason
+ T --> H : rollback and propagate
+ H --> C : typed rejection
+end
+H -> p6 : confirm(parent, session, decision, now)
+p6 --> H : SessionReservation\nnew confirmed record
+H -> p4 : insert(reservation)\nsave active booking
+H -> p7 : confirmed(record, now)\nowner confirmation
+alt callback finishes successfully
+ H --> T : Id
+ T --> H : committed result
+ H --> C : Id
+else first rejected call or persistence failure
+ note over H,T : Stop at the failing call. Later steps do not run.\ndenied policy, closed window, full or overlap or any write failure throws.
+ H --> T : unchecked failure
+ T --> H : rolled back, rethrow
+ H --> C : failure mapped outside transaction
+end
+@enduml

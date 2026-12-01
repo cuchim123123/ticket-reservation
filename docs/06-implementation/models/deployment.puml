@@ -1,0 +1,26 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #35576A
+skinparam ParticipantBackgroundColor #EBF4F4
+skinparam ClassBackgroundColor #F2F7F8
+skinparam ClassBorderColor #547382
+hide footbox
+title Release and local integration deployment
+node "Browser context" as Browser {
+ artifact "React / TypeScript bundle" as UI
+}
+node "Single application instance" as App {
+ artifact "Java 21 / Spring Boot" as J
+ artifact "Servlet session store" as ST
+ J --> ST
+}
+node "PostgreSQL instance" as Data {
+ database "ECMS business database" as DB
+}
+UI --> J : same-origin HTTPS /api/v1\nlocal Vite proxy to :8080
+J --> DB : JDBC / local ACID
+note bottom of App : Release serves static assets at the same origin.\nRestart may expire sessions, committed business data survives.
+@enduml

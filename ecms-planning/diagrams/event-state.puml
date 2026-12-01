@@ -1,0 +1,13 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+[*] --> DRAFT
+DRAFT --> PUBLISHED : publish [valid schedule]
+DRAFT --> CANCELLED : cancel
+PUBLISHED --> CANCELLED : cancel [before start]
+PUBLISHED --> ONGOING : start [within interval]
+ONGOING --> COMPLETED : complete [after end]
+PUBLISHED --> COMPLETED : complete [after end, missed start]
+COMPLETED --> [*]
+CANCELLED --> [*]
+@enduml

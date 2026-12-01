@@ -1,0 +1,15 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+title Register for Event
+start
+:Select published event;
+:Check registration window and eligibility;
+:Check duplicate and event capacity;
+if (All conditions satisfied?) then (yes)
+:Confirm registration and return code;
+else (no)
+:Reject with reason;
+endif
+stop
+@enduml

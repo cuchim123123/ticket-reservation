@@ -1,0 +1,36 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #35576A
+skinparam ParticipantBackgroundColor #EBF4F4
+skinparam ClassBackgroundColor #F2F7F8
+skinparam ClassBorderColor #547382
+hide footbox
+title Participation · session admission strategy
+interface SessionAdmissionPolicy {
+ +evaluate(context: AdmissionContext): Decision
+}
+class OpenAdmission {
+ +evaluate(context: AdmissionContext): Decision
+}
+class ReservedAdmission {
+ +evaluate(context: AdmissionContext): Decision
+}
+class ReserveSessionHandler {
+ +handle(command, actor): Id
+}
+class AdmissionContext {
+ +mode: AdmissionMode
+ +hasConfirmedParent: boolean
+ +candidateRange: TimeRange
+ +confirmedCount: int
+ +hasPersonalConflict: boolean
+}
+SessionAdmissionPolicy <|.. OpenAdmission
+SessionAdmissionPolicy <|.. ReservedAdmission
+ReserveSessionHandler ..> SessionAdmissionPolicy : select by mode
+SessionAdmissionPolicy ..> AdmissionContext
+note bottom of ReservedAdmission : Verify eligibility, open window, duplicate,\ncapacity and overlap before confirmation.
+@enduml

@@ -1,0 +1,13 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+title Publish Event - System Sequence Diagram
+actor "Organizer" as A
+participant ":ECMS" as S
+A -> S: publishEvent(eventId)
+alt valid
+ S --> A: Event published
+else invalid
+ S --> A: Missing/invalid schedule
+end
+@enduml

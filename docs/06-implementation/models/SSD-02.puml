@@ -1,0 +1,20 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #35576A
+skinparam ParticipantBackgroundColor #EBF4F4
+skinparam ClassBackgroundColor #F2F7F8
+skinparam ClassBorderColor #547382
+hide footbox
+title SSD-02   Schedule session
+actor "Organizer" as A
+participant ":ECMS" as E
+A -> E : Schedule session (session, room, times, booking window)
+alt request accepted
+ E --> A : updated timetable entry
+else booked time change or resource conflict
+ E --> A : reason and preserved prior state
+end
+@enduml

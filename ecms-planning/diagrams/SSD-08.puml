@@ -1,0 +1,13 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+title Reserved Session Check-in - System Sequence Diagram
+actor "Staff" as A
+participant ":ECMS" as S
+A -> S: checkInSession(sessionId, code)
+alt valid
+ S --> A: Attendance recorded or existing
+else invalid
+ S --> A: Invalid / no parent attendance / wrong window
+end
+@enduml

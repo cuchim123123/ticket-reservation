@@ -1,0 +1,13 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+title Create Event - System Sequence Diagram
+actor "Organizer" as A
+participant ":ECMS" as S
+A -> S: createEvent(details)
+alt valid
+ S --> A: Event draft created
+else invalid
+ S --> A: Invalid fields/window
+end
+@enduml

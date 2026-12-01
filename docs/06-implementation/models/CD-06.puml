@@ -1,0 +1,66 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #35576A
+skinparam ParticipantBackgroundColor #EBF4F4
+skinparam ClassBackgroundColor #F2F7F8
+skinparam ClassBorderColor #547382
+hide footbox
+title CD-06   Reserve session · operation contracts
+hide empty members
+skinparam linetype ortho
+top to bottom direction
+class ReservationController {
+  +reserveSession(request): Id
+}
+class ReserveSessionHandler {
+  +handle(command, actor): Id
+}
+interface TransactionRunner {
+  +required(work): T
+}
+ReservationController ..> ReserveSessionHandler
+ReserveSessionHandler ..> TransactionRunner
+interface ActorAccess {
+  +lockActors(ids): ActorFacts
+}
+ReserveSessionHandler ..> ActorAccess
+interface PlanningFacts {
+  +lockEvent(eid): EventFacts
+  +sessionFacts(eid, sid): SessionFacts
+}
+ReserveSessionHandler ..> PlanningFacts
+class Clock {
+  +instant(): Instant
+}
+ReserveSessionHandler ..> Clock
+interface RegistrationRepository {
+  +confirmedParent(eid, actor): RegistrationRef
+}
+ReserveSessionHandler ..> RegistrationRepository
+interface ReservationRepository {
+  +bookingContext(parent, session): BookingFacts
+  +insert(reservation): void
+}
+ReserveSessionHandler ..> ReservationRepository
+interface SessionAdmissionPolicy {
+  +evaluate(context): Decision
+}
+ReserveSessionHandler ..> SessionAdmissionPolicy
+class SessionReservation {
+  +confirm(parent, session, decision, now): SessionReservation
+}
+ReserveSessionHandler ..> SessionReservation
+interface NotificationWriter {
+  +confirmed(record, now): void
+}
+ReserveSessionHandler ..> NotificationWriter
+TransactionRunner -[hidden]down-> Clock
+ActorAccess -[hidden]down-> RegistrationRepository
+PlanningFacts -[hidden]down-> ReservationRepository
+Clock -[hidden]down-> SessionAdmissionPolicy
+RegistrationRepository -[hidden]down-> SessionReservation
+ReservationRepository -[hidden]down-> NotificationWriter
+@enduml

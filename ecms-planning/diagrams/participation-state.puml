@@ -1,0 +1,15 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+state "Event Registration" as ER {
+ [*] --> CONFIRMED
+ CONFIRMED --> CANCELLED : allowed cancel / event cancelled
+ CANCELLED --> [*]
+}
+state "Session Reservation" as SR {
+ [*] --> Confirmed
+ Confirmed --> Cancelled : allowed cancel / parent cancelled / session cancelled
+ Cancelled --> [*]
+}
+note bottom: Attendance is a separate immutable record.
+@enduml

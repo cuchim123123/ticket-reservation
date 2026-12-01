@@ -1,0 +1,46 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #35576A
+skinparam ParticipantBackgroundColor #EBF4F4
+skinparam ClassBackgroundColor #F2F7F8
+skinparam ClassBorderColor #547382
+hide footbox
+title SD-01   Create event
+skinparam maxMessageSize 145
+boundary "Event\nController" as C
+control "Create\nEvent\nHandler" as H
+participant "Transaction\nRunner" as T
+participant "Actor\nAccess" as p0
+participant "Clock" as p1
+participant "Event" as p2
+participant "Event\nRepository" as p3
+C -> H : handle(command, actor)
+H -> T : required(work)
+T -> H : execute callback in REQUIRED transaction
+H -> p0 : lockActors(ids)
+p0 --> H : ActorFacts\nactive ORGANIZER
+H -> p1 : instant()
+p1 --> H : Instant\none command time
+H -> p2 : draft(owner, details)
+break invalid range or registration window
+ H --> T : throw INVALID_INPUT
+ T --> H : rollback and propagate
+ H --> C : typed rejection
+end
+p2 --> H : Event\nvalidate range and windows
+H -> p3 : insert(event)
+p3 --> H : EventId\nsave new draft
+alt callback finishes successfully
+ H --> T : Id
+ T --> H : committed result
+ H --> C : Id
+else first rejected call or persistence failure
+ note over H,T : Stop at the failing call. Later steps do not run.\ninvalid details or actor or any write failure throws.
+ H --> T : unchecked failure
+ T --> H : rolled back, rethrow
+ H --> C : failure mapped outside transaction
+end
+@enduml

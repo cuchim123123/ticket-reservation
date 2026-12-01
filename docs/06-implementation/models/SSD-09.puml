@@ -1,0 +1,20 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #35576A
+skinparam ParticipantBackgroundColor #EBF4F4
+skinparam ClassBackgroundColor #F2F7F8
+skinparam ClassBorderColor #547382
+hide footbox
+title SSD-09   Check in event
+actor "Assigned staff" as A
+participant ":ECMS" as E
+A -> E : Check in event (event, code)
+alt request accepted
+ E --> A : recorded or existing event check-in, with original time
+else unknown code or outside admission window
+ E --> A : reason and preserved prior state
+end
+@enduml

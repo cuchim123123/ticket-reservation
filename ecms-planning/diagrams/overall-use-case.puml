@@ -1,0 +1,67 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+left to right direction
+actor Admin
+actor Organizer
+actor Staff
+actor Attendee
+rectangle ECMS {
+  usecase "Login / logout" as U0
+  usecase "Manage accounts and roles" as U1
+  usecase "Manage venues and rooms" as U2
+  usecase "Manage speakers" as U3
+  usecase "Create event" as U4
+  usecase "Update event" as U5
+  usecase "Manage sessions" as U6
+  usecase "Schedule session" as U7
+  usecase "Assign speakers" as U8
+  usecase "Publish event" as U9
+  usecase "Cancel event" as U10
+  usecase "Cancel session" as U11
+  usecase "Assign staff" as U12
+  usecase "View participant lists" as U13
+  usecase "Start event" as U14
+  usecase "Complete event" as U15
+  usecase "View reports" as U16
+  usecase "Event check-in" as U17
+  usecase "Reserved session check-in" as U18
+  usecase "Browse events and agenda" as U19
+  usecase "Register for event" as U20
+  usecase "Cancel event registration" as U21
+  usecase "Reserve session" as U22
+  usecase "Cancel session reservation" as U23
+  usecase "Manage personal agenda" as U24
+  usecase "View notifications" as U25
+}
+Admin -- U0
+Admin -- U1
+Organizer -- U0
+Organizer -- U2
+Organizer -- U3
+Organizer -- U4
+Organizer -- U5
+Organizer -- U6
+Organizer -- U7
+Organizer -- U8
+Organizer -- U9
+Organizer -- U10
+Organizer -- U11
+Organizer -- U12
+Organizer -- U13
+Organizer -- U14
+Organizer -- U15
+Organizer -- U16
+Staff -- U0
+Staff -- U13
+Staff -- U17
+Staff -- U18
+Attendee -- U0
+Attendee -- U19
+Attendee -- U20
+Attendee -- U21
+Attendee -- U22
+Attendee -- U23
+Attendee -- U24
+Attendee -- U25
+@enduml

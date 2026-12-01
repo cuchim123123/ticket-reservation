@@ -1,0 +1,35 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #35576A
+skinparam ParticipantBackgroundColor #EBF4F4
+skinparam ClassBackgroundColor #F2F7F8
+skinparam ClassBorderColor #547382
+hide footbox
+title Reserve a session
+|Attendee|
+start
+:Choose a session;
+|ECMS|
+if (Confirmed registration in this event?) then (yes)
+else (no)
+ :Request event registration;
+ stop
+endif
+if (Future reserved session in its window?) then (yes)
+else (no)
+ :Show mode or window reason;
+ stop
+endif
+if (No duplicate, full session or overlapping booking?) then (yes)
+ :Confirm booking and record notice;
+else (no)
+ :Keep prior bookings and explain reason;
+ stop
+endif
+|Attendee|
+:View reservation in agenda;
+stop
+@enduml

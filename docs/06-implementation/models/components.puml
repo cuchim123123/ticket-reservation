@@ -1,0 +1,38 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #35576A
+skinparam ParticipantBackgroundColor #EBF4F4
+skinparam ClassBackgroundColor #F2F7F8
+skinparam ClassBorderColor #547382
+hide footbox
+title Runtime components in one application
+top to bottom direction
+[REST and security] as W
+[Identity application] as I
+[Event planning application] as P
+[Participation application] as B
+[Bootstrap bridges] as X
+[JDBC repositories and read DAOs] as J
+[SpringTransactionRunner] as T
+database "PostgreSQL" as DB
+W --> I
+W --> P
+W --> B
+P --> X
+B --> X
+I --> X
+X --> I : access
+X --> P : event facts
+X --> B : business effects
+I --> J
+P --> J
+B --> J
+T --> DB : shared transaction
+P ..> T
+B ..> T
+I ..> T
+J --> DB : bound connection
+@enduml

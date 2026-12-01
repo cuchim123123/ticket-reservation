@@ -1,0 +1,15 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+title Reserve Session
+start
+:Select reserved session;
+:Check confirmed event registration and admission mode;
+:Check window, capacity, duplicate and overlap;
+if (All conditions satisfied?) then (yes)
+:Confirm reservation and show in agenda;
+else (no)
+:Reject with reason;
+endif
+stop
+@enduml

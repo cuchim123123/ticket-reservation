@@ -1,0 +1,31 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #35576A
+skinparam ParticipantBackgroundColor #EBF4F4
+skinparam ClassBackgroundColor #F2F7F8
+skinparam ClassBorderColor #547382
+hide footbox
+title Dependencies within each business module
+package "adapter.web" as Web
+package "adapter.jdbc" as Jdbc
+package "application.command / query" as App
+package "application.port / publicapi" as Ports
+package "domain" as Dom
+package "shared" as Shared
+package "bootstrap" as Boot
+Boot ..> Web
+Boot ..> Jdbc
+Boot ..> App
+Web ..> App
+Jdbc ..> Ports
+Jdbc ..> Dom : reconstitute roots
+App ..> Ports
+Ports ..> Dom : write-side root contracts
+App ..> Dom
+App ..> Shared
+Dom ..> Shared : typed IDs / failures
+note bottom of Ports : Read ports return scoped DTOs.\nWrite ports accept roots and immutable facts.
+@enduml

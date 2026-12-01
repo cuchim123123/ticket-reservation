@@ -1,0 +1,70 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #35576A
+skinparam ParticipantBackgroundColor #EBF4F4
+skinparam ClassBackgroundColor #F2F7F8
+skinparam ClassBorderColor #547382
+hide footbox
+title CD-03   Replace session speakers · operation contracts
+hide empty members
+skinparam linetype ortho
+top to bottom direction
+class ScheduleController {
+  +replaceSpeakers(request): Id
+}
+class AssignSpeakersHandler {
+  +handle(command, actor): Id
+}
+interface TransactionRunner {
+  +required(work): T
+}
+ScheduleController ..> AssignSpeakersHandler
+AssignSpeakersHandler ..> TransactionRunner
+interface ActorAccess {
+  +lockActors(ids): ActorFacts
+}
+AssignSpeakersHandler ..> ActorAccess
+interface EventRepository {
+  +lockEvent(id): Event
+}
+AssignSpeakersHandler ..> EventRepository
+class Event {
+  +requireOwner(actor): void
+}
+AssignSpeakersHandler ..> Event
+interface SessionRepository {
+  +loadInEvent(eid, sid): Session
+  +save(session): void
+}
+AssignSpeakersHandler ..> SessionRepository
+interface AllocationAccess {
+  +lockResources(resources): void
+  +facts(proposal): AllocationFacts
+}
+AssignSpeakersHandler ..> AllocationAccess
+class Clock {
+  +instant(): Instant
+}
+AssignSpeakersHandler ..> Clock
+class SchedulingPolicy {
+  +validateSpeakers(proposal, facts): void
+}
+AssignSpeakersHandler ..> SchedulingPolicy
+class Session {
+  +replaceSpeakers(ids, context, now): Change
+}
+AssignSpeakersHandler ..> Session
+interface ParticipationImpact {
+  +scheduleChanged(change, now): void
+}
+AssignSpeakersHandler ..> ParticipationImpact
+TransactionRunner -[hidden]down-> SessionRepository
+ActorAccess -[hidden]down-> AllocationAccess
+EventRepository -[hidden]down-> Clock
+Event -[hidden]down-> SchedulingPolicy
+SessionRepository -[hidden]down-> Session
+AllocationAccess -[hidden]down-> ParticipationImpact
+@enduml

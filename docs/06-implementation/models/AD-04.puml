@@ -1,0 +1,35 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #35576A
+skinparam ParticipantBackgroundColor #EBF4F4
+skinparam ClassBackgroundColor #F2F7F8
+skinparam ClassBorderColor #547382
+hide footbox
+title Cancel event registration
+|Attendee|
+start
+:Confirm selected registration;
+|ECMS|
+if (Current attendee owns this record?) then (yes)
+else (no)
+ :Report unavailable record;
+ stop
+endif
+if (Registration still confirmed?) then (yes)
+else (no)
+ :Return already-cancelled state;
+ stop
+endif
+if (Before deadline and no event attendance?) then (yes)
+ :Cancel parent and confirmed children atomically;
+else (no)
+ :Retain admission and explain closure;
+ stop
+endif
+|Attendee|
+:Review cancelled history;
+stop
+@enduml

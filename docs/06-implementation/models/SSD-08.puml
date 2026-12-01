@@ -1,0 +1,20 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #35576A
+skinparam ParticipantBackgroundColor #EBF4F4
+skinparam ClassBackgroundColor #F2F7F8
+skinparam ClassBorderColor #547382
+hide footbox
+title SSD-08   Check in reserved session
+actor "Assigned staff" as A
+participant ":ECMS" as E
+A -> E : Check in reserved session (event, session, code)
+alt request accepted
+ E --> A : recorded or existing session check-in, with original time
+else wrong code or linkage, absent event attendance or closed window
+ E --> A : reason and preserved prior state
+end
+@enduml

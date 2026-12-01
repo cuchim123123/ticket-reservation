@@ -1,0 +1,57 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #35576A
+skinparam ParticipantBackgroundColor #EBF4F4
+skinparam ClassBackgroundColor #F2F7F8
+skinparam ClassBorderColor #547382
+hide footbox
+title SD-05   Register for event
+skinparam maxMessageSize 145
+boundary "Registration\nController" as C
+control "Register\nFor\nEvent\nHandler" as H
+participant "Transaction\nRunner" as T
+participant "Actor\nAccess" as p0
+participant "Planning\nFacts" as p1
+participant "Clock" as p2
+participant "Registration\nRepository" as p3
+participant "Registration\nEligibility" as p4
+participant "Code\nSource" as p5
+participant "Event\nRegistration" as p6
+participant "Notification\nWriter" as p7
+C -> H : handle(command, actor)
+H -> T : required(work)
+T -> H : execute callback in REQUIRED transaction
+H -> p0 : lockActors(ids)
+p0 --> H : ActorFacts\nactive ATTENDEE
+H -> p1 : lockEvent(eid)
+p1 --> H : EventFacts\npublic scope, capacity and window
+H -> p2 : instant()
+p2 --> H : Instant\nafter event lock
+H -> p3 : eligibility(eid, actor)
+p3 --> H : RegistrationFacts\nduplicate and confirmed count
+H -> p4 : requireOpen(event, facts, now)\neligible before issuing code
+break duplicate, closed window or full event
+ H --> T : throw ALREADY_REGISTERED / REGISTRATION_CLOSED / EVENT_FULL
+ T --> H : rollback and propagate
+ H --> C : typed rejection
+end
+H -> p5 : issue()
+p5 --> H : RegistrationCode\nopaque random value
+H -> p6 : confirm(event, actor, code, now)
+p6 --> H : EventRegistration\nnew identity
+H -> p3 : insert(registration)\nunique active row and code
+H -> p7 : confirmed(record, now)\nsame transaction
+alt callback finishes successfully
+ H --> T : RegistrationCreated
+ T --> H : committed result
+ H --> C : RegistrationCreated
+else first rejected call or persistence failure
+ note over H,T : Stop at the failing call. Later steps do not run.\nclosed, duplicate or event full or any write failure throws.
+ H --> T : unchecked failure
+ T --> H : rolled back, rethrow
+ H --> C : failure mapped outside transaction
+end
+@enduml

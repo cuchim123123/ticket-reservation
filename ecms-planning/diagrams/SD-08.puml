@@ -1,0 +1,43 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+title CheckInSessionHandler
+actor "Staff" as A
+boundary "REST Controller" as C
+control "CheckInSessionHandler" as H
+participant "TransactionRunner" as T
+participant "Planning public port + participation read port" as P
+participant "AttendanceRepository" as R
+entity "SessionAttendance" as D
+database PostgreSQL as DB
+A -> C: request
+C -> H: handle(command)
+H -> T: run(work)
+T -> DB: begin transaction
+T -> H: execute work callback
+H -> P: lock user and event; check staff assignment, code, reservation, window, event attendance
+P -> DB: lock and query
+DB --> P: facts
+P --> H: facts
+H -> R: load existing roots / lookup if needed
+R -> DB: read relevant records
+DB --> R: state
+R --> H: reconstituted root or absence
+alt valid operation
+ H -> D: create immutable attendance if absent
+ D --> H: changed root / record
+ H -> R: insert once / return existing
+ R -> DB: persist
+ H --> T: result
+ T -> DB: commit
+ T --> H: committed result
+ H --> C: result
+ C --> A: success
+else rejected or persistence failure
+ H --> T: error
+ T -> DB: rollback
+ T --> H: failure
+ H --> C: typed error
+ C --> A: error response
+end
+@enduml

@@ -1,0 +1,42 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #35576A
+skinparam ParticipantBackgroundColor #EBF4F4
+skinparam ClassBackgroundColor #F2F7F8
+skinparam ClassBorderColor #547382
+hide footbox
+title JDBC · repository and transaction adapters
+interface TransactionRunner {
+ +required(work): T
+}
+class SpringTransactionRunner {
+ +required(work): T
+}
+class TransactionTemplate <<Spring>>
+interface EventRepository {
+ +lockEvent(id): Event
+ +insert(event): EventId
+ +save(event): void
+}
+class JdbcEventRepository {
+ +lockEvent(id): Event
+ +insert(event): EventId
+ +save(event): void
+}
+class EventRowMapper {
+ +map(row): Event
+}
+class Event {
+ +draft(owner, details): Event
+ +restore(snapshot): Event
+}
+TransactionRunner <|.. SpringTransactionRunner
+SpringTransactionRunner --> TransactionTemplate : REQUIRED
+EventRepository <|.. JdbcEventRepository
+JdbcEventRepository --> EventRowMapper
+EventRowMapper ..> Event : restore
+note bottom of JdbcEventRepository : Single transaction-bound DataSource.\nLock immutable id, map row, then return root.
+@enduml

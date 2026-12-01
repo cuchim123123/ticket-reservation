@@ -1,0 +1,20 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #35576A
+skinparam ParticipantBackgroundColor #EBF4F4
+skinparam ClassBackgroundColor #F2F7F8
+skinparam ClassBorderColor #547382
+hide footbox
+title SSD-10   Cancel event
+actor "Organizer" as A
+participant ":ECMS" as E
+A -> E : Cancel event (event)
+alt request accepted
+ E --> A : cancelled event and historical participation status
+else started published event or failed cascade
+ E --> A : reason and preserved prior state
+end
+@enduml

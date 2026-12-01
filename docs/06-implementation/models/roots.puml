@@ -1,0 +1,58 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam ArrowColor #35576A
+skinparam ParticipantBackgroundColor #EBF4F4
+skinparam ClassBackgroundColor #F2F7F8
+skinparam ClassBorderColor #547382
+hide footbox
+title Write model · ownership of lifecycle and participation
+class Event {
+ -id: EventId
+ -organizerId: UserId
+ -range: TimeRange
+ -status: EventStatus
+ -publishedAt: Instant?
+ +publish(readiness, now): void
+ +start(now): void
+ +complete(now): void
+ +cancel(now): Change
+}
+class Session {
+ -id: SessionId
+ -eventId: EventId
+ -allocation: Allocation?
+ -publicAt: Instant?
+ +schedule(proposal, bookings, now): Change
+ +replaceSpeakers(ids, context, now): Change
+ +cancel(event, now): Change
+}
+class EventRegistration {
+ -id: RegistrationId
+ -status: ParticipationStatus
+ -cancelledAt: Instant?
+ +cancel(context, now): Change
+ +cancelByParent(now): void
+}
+class SessionReservation {
+ -id: ReservationId
+ -registrationId: RegistrationId
+ +cancel(context, now): Change
+ +cancelByParent(now): void
+}
+class EventAttendance <<immutable>>
+class SessionAttendance <<immutable>>
+class Allocation <<value>> {
+ -room: RoomId
+ -time: TimeRange
+}
+Event "1" -- "0..*" Session : by ID
+Event "1" -- "0..*" EventRegistration : by ID
+Session "1" *-- "0..1" Allocation
+EventRegistration "1" -- "0..*" SessionReservation : by ID
+Session "1" -- "0..*" SessionReservation : by ID
+EventRegistration "1" -- "0..1" EventAttendance
+SessionReservation "1" -- "0..1" SessionAttendance
+@enduml

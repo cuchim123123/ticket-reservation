@@ -1,0 +1,117 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+hide circle
+entity roles {
+ *code : PK
+}
+entity users {
+ *id : PK
+ --
+ role_code : FK
+ email : UQ
+}
+entity venues {
+ *id : PK
+}
+entity rooms {
+ *id : PK
+ --
+ venue_id : FK
+ capacity
+}
+entity speakers {
+ *id : PK
+}
+entity events {
+ *id : PK
+ --
+ organizer_id : FK
+ status
+ capacity
+ starts_at
+ ends_at
+}
+entity event_staff_assignments {
+ *event_id : PK,FK
+ *user_id : PK,FK
+}
+entity sessions {
+ *id : PK
+ --
+ event_id : FK
+ room_id : FK nullable
+ starts_at
+ ends_at
+ admission_mode
+ capacity
+ status
+}
+entity session_speakers {
+ *session_id : PK,FK
+ *speaker_id : PK,FK
+}
+entity event_registrations {
+ *id : PK
+ --
+ event_id : FK
+ attendee_id : FK
+ code : UQ
+ status
+}
+entity session_reservations {
+ *id : PK
+ --
+ event_id : composite FK part
+ registration_id : composite FK part
+ session_id : composite FK part
+ status
+}
+entity event_attendance {
+ *registration_id : PK,FK
+ --
+ staff_id : FK
+ checked_in_at
+}
+entity session_attendance {
+ *reservation_id : PK,FK
+ --
+ staff_id : FK
+ checked_in_at
+}
+entity agenda_items {
+ *registration_id : PK, composite FK part
+ *session_id : PK, composite FK part
+ --
+ event_id : composite FK part
+}
+entity notifications {
+ *id : PK
+ --
+ user_id : FK
+ event_id : FK
+ session_id : FK nullable
+}
+roles ||--o{ users
+users ||--o{ events
+users ||--o{ event_staff_assignments
+events ||--o{ event_staff_assignments
+venues ||--o{ rooms
+events ||--o{ sessions
+rooms |o--o{ sessions
+sessions ||--o{ session_speakers
+speakers ||--o{ session_speakers
+users ||--o{ event_registrations
+events ||--o{ event_registrations
+event_registrations ||--o{ session_reservations
+sessions ||--o{ session_reservations
+event_registrations ||--o| event_attendance
+session_reservations ||--o| session_attendance
+users ||--o{ event_attendance
+users ||--o{ session_attendance
+event_registrations ||--o{ agenda_items
+sessions ||--o{ agenda_items
+users ||--o{ notifications
+events ||--o{ notifications
+sessions |o--o{ notifications
+@enduml

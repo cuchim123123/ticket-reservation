@@ -1,0 +1,27 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+node "Client browser" { component "React + TypeScript" as UI }
+node "Application container" {
+ component "Spring Boot REST / Security" as REST
+ component "Identity" as ID
+ component "Planning" as PLAN
+ component "Participation" as PART
+ component "Application workflows" as WF
+ component "TransactionRunner adapter" as TX
+ REST --> WF
+ REST --> ID
+ REST --> PLAN
+ REST --> PART
+ WF --> ID : public contract
+ WF --> PLAN : public contract
+ WF --> PART : public contract
+ WF --> TX
+}
+node "Database container" { database PostgreSQL as PG }
+UI --> REST : HTTP / JSON
+ID --> PG : JDBC adapter
+PLAN --> PG : JDBC adapter
+PART --> PG : JDBC adapter
+TX --> PG : local transaction
+@enduml
