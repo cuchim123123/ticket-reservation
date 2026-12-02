@@ -35,7 +35,18 @@ export function SchedulePage({ data }: { data: Workspace }) {
       matchMedia("(max-width: 700px)").matches ? "agenda" : "timetable",
     ),
     [selectedDay, setDay] = useState(day(e.startsAt, e.timezone)),
-    [roomId, setRoom] = useState("");
+    [selectedRoom, setRoom] = useState("");
+  const scheduledSessions = data.sessions.filter(
+    (s) => s.status === "SCHEDULED",
+  );
+  const scheduledRoomIds = new Set(scheduledSessions.map((s) => s.roomId));
+  const eventRooms = data.rooms.filter((r) => scheduledRoomIds.has(r.id));
+  const roomId = eventRooms.some((r) => r.id === selectedRoom)
+    ? selectedRoom
+    : "";
+  useEffect(() => {
+    if (selectedRoom !== roomId) setRoom(roomId);
+  }, [selectedRoom, roomId]);
   const selectedStart = data.sessions.find(
     (session) => session.id === selection,
   )?.startsAt;
@@ -49,9 +60,8 @@ export function SchedulePage({ data }: { data: Workspace }) {
   const today = day(now, e.timezone);
   const clock = meta.data ? Date.parse(now) : Number.NaN;
   const [midnight, nextMidnight] = dayBounds(activeDay, e.timezone);
-  const sessions = data.sessions.flatMap((s) => {
+  const sessions = scheduledSessions.flatMap((s) => {
     if (
-      s.status !== "SCHEDULED" ||
       !s.startsAt ||
       !s.endsAt ||
       (roomId && s.roomId !== roomId)
@@ -65,7 +75,7 @@ export function SchedulePage({ data }: { data: Workspace }) {
     );
     return clipped ? [{ ...s, ...clipped }] : [];
   });
-  const roomRows = data.rooms.filter((r) => !roomId || r.id === roomId);
+  const roomRows = eventRooms.filter((r) => !roomId || r.id === roomId);
   const draft = data.sessions.filter((x) => x.status === "DRAFT");
   const hour = 3600000,
     scale = 90;
@@ -129,10 +139,11 @@ export function SchedulePage({ data }: { data: Workspace }) {
           <select
             aria-label="Schedule room"
             value={roomId}
+            disabled={!eventRooms.length}
             onChange={(x) => setRoom(x.target.value)}
           >
             <option value="">All rooms</option>
-            {data.rooms.map((r) => (
+            {eventRooms.map((r) => (
               <option key={r.id} value={r.id}>
                 {r.name}
               </option>
@@ -183,6 +194,12 @@ export function SchedulePage({ data }: { data: Workspace }) {
               dayFilter={activeDay}
               roomFilter={roomId}
             />
+          ) : !roomRows.length ? (
+            <Empty title="No scheduled sessions">
+              <Link className="button secondary" to={root + "/new"}>
+                Add a session
+              </Link>
+            </Empty>
           ) : (
             <>
               <p className="schedule-zone">

@@ -294,12 +294,39 @@ test("new event, resource and session forms run through normal entry points", as
     page.getByRole("heading", { name: "Applied Learning Summit" }),
   ).toBeVisible();
   await page.getByRole("link", { name: "Sessions & schedule" }).click();
+  const timetable = page.getByRole("region", { name: "Room timetable" });
+  const roomFilter = page.getByLabel("Schedule room", { exact: true });
+  await expect(
+    page.getByText("No scheduled sessions", { exact: true }),
+  ).toBeVisible();
+  await expect(timetable).toHaveCount(0);
+  await expect(roomFilter).toBeDisabled();
   await page.getByRole("link", { name: "Add session" }).click();
   await page.getByLabel("Session title").fill("Opening conversation");
   await page.getByRole("button", { name: "Create session" }).click();
+  const editorRoom = page.getByLabel("Room", { exact: true });
+  await editorRoom.selectOption({ label: "Main Hall · 80 places" });
   await page.getByRole("button", { name: "Save schedule" }).click();
   await expect(
     page.getByRole("status").filter({ hasText: "Schedule saved" }),
+  ).toBeVisible();
+  await expect(roomFilter.locator("option")).toHaveText([
+    "All rooms",
+    "Main Hall",
+  ]);
+  await expect(timetable.getByText("Main Hall", { exact: true })).toBeVisible();
+  await expect(timetable.getByText("Annex", { exact: false })).toHaveCount(0);
+  await roomFilter.selectOption({ label: "Main Hall" });
+  await editorRoom.selectOption({ label: "Lab B · 24 places" });
+  await page.getByRole("button", { name: "Save schedule" }).click();
+  await expect(roomFilter).toHaveValue("");
+  await expect(roomFilter.locator("option")).toHaveText(["All rooms", "Lab B"]);
+  await expect(timetable.getByText("Main Hall", { exact: true })).toHaveCount(
+    0,
+  );
+  await expect(timetable.getByText("Lab B", { exact: true })).toBeVisible();
+  await expect(
+    timetable.getByRole("button", { name: /Opening conversation/ }),
   ).toBeVisible();
   await page.getByRole("link", { name: "Overview", exact: true }).click();
   await page.getByRole("button", { name: "Publish event" }).click();
