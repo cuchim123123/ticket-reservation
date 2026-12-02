@@ -1,35 +1,41 @@
 @startuml
-skinparam backgroundColor #FFFFFF
 skinparam shadowing false
 skinparam defaultFontName Arial
-skinparam defaultFontSize 13
 skinparam ArrowColor #35576A
 skinparam ParticipantBackgroundColor #EBF4F4
-skinparam ClassBackgroundColor #F2F7F8
-skinparam ClassBorderColor #547382
+skinparam ParticipantBorderColor #547382
 hide footbox
-title Reserve a session
+title AD-03 · Reserve session
 |Attendee|
 start
-:Choose a session;
+:Choose a session and request a place;
 |ECMS|
-if (Confirmed registration in this event?) then (yes)
-else (no)
- :Request event registration;
- stop
+if (Active attendee and publicly released session\nin a published or ongoing event?) then (no)
+  :Report unavailable;
+  stop
+else (yes)
 endif
-if (Future reserved session in its window?) then (yes)
-else (no)
- :Show mode or window reason;
- stop
+if (Reservation-required admission?) then (no)
+  :Explain open admission;
+  stop
+else (yes)
 endif
-if (No duplicate, full session or overlapping booking?) then (yes)
- :Confirm booking and record notice;
-else (no)
- :Keep prior bookings and explain reason;
- stop
+if (Confirmed event registration, scheduled future\nsession and booking window open?) then (no)
+  :Explain eligibility or window restriction;
+  stop
+else (yes)
 endif
-|Attendee|
-:View reservation in agenda;
+if (No confirmed duplicate and space remains?) then (no)
+  :Report duplicate reservation or full session;
+  stop
+else (yes)
+endif
+if (No overlapping booking\non the same registration?) then (no)
+  :Report timetable conflict;
+  stop
+else (yes)
+endif
+:Confirm reservation and remove matching session wait;
+:Return reservation ID;
 stop
 @enduml

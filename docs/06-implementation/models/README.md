@@ -1,6 +1,6 @@
 # Model catalogue and rendering review
 
-The editable PlantUML and Graphviz files in this directory are the implementation-design successors to the archived v1.0 [diagram sources](../../../ecms-planning/diagrams/README.md). Each source has a matching standalone SVG in rendered/. Use the vector version for the report. A sequence and its same-numbered class plate form one design specification.
+Each source has a matching standalone SVG in `rendered/`. The ERDs, system sequences, design sequences and activities describe the implemented application. The class plates and other design figures retain their planning baseline. Earlier paths for the reviewed diagrams are listed in the [planning diagram inventory](../../../ecms-planning/diagrams/README.md).
 
 ## Analysis and design figures
 
@@ -8,10 +8,10 @@ The editable PlantUML and Graphviz files in this directory are the implementatio
 |---|---|
 | [Actor goals](rendered/use-cases.svg) · [source](use-cases.puml) | Visitor is an anonymous browsing role. Four account roles specialize Account holder. Speaker is a business concept. |
 | [Domain model](rendered/domain.svg) · [source](domain.puml) | Business identities and relationship multiplicities. Attendance and cancellation are independent facts. |
-| [Conceptual ERD](rendered/chen.svg) · [source](chen.dot) | Complete Chen overview. Read min–max next to an entity as its participation in the relationship. Underlines identify independent business identities. Attendance and saved items depend on their parent relationship. |
+| [Conceptual ERD](rendered/chen.svg) · [source](chen.dot) | Each row is a Chen relationship. Repeated entity names refer to the same concept. Read min–max next to an entity as its participation in that relationship. Double outlines mark dependent entities and their identifying relationships. |
 | [Programme and facilities](rendered/chen-programme.svg) · [source](chen-programme.dot) | Roles, ownership, staff, rooms and zero-to-many speakers. A draft session may have no room. |
-| [Admissions and attendance](rendered/chen-admission.svg) · [source](chen-admission.dot) | User/event participation, optional entry records and the staff member recording them. |
-| [Personal agenda and notices](rendered/chen-personal.svg) · [source](chen-personal.dot) | A notice concerns one event and can concern zero or one session. Bookmarks refer to a particular registration. |
+| [Admissions and attendance](rendered/chen-admission.svg) · [source](chen-admission.dot) | Event and session admission, the staff member recording each entry, and event or session waitlists. |
+| [Personal agenda and notices](rendered/chen-personal.svg) · [source](chen-personal.dot) | Saved items belong to a registration and a session. Attendees can subscribe independently of registration. Current reminder and lifecycle notices concern an event. |
 | [Event state machine](rendered/event-state.svg) · [source](event-state.puml) | Guarded publish/start/complete/cancel and missed-start completion. |
 | [Session state machine](rendered/session-state.svg) · [source](session-state.puml) | Allocation, publicAt, frozen windows and cancellation. |
 | [Participation state machines](rendered/participation-state.svg) · [source](participation-state.puml) | Separate parent and child lifecycles, immutable attendance and atomic cascading cancellation. |
@@ -26,15 +26,15 @@ The editable PlantUML and Graphviz files in this directory are the implementatio
 | [CQRS report classes](rendered/read-design.svg) · [source](read-design.puml) | Read port, direct SQL projection and typed result. |
 | [Authorized report read](rendered/read-sequence.svg) · [source](read-sequence.puml) | Same-snapshot scope and count calculations. See database.md for grouping. |
 | [Cancellation facade and bridge](rendered/cascade-classes.svg) · [source](cascade-classes.puml) | Provider public operations and owned writes. These are the extension lifelines for SD-10/11. |
-| [Cancellation interaction](rendered/cascade-detail.svg) · [source](cascade-detail.puml) | Recipient snapshot, dependent writes, optional session association, rollback propagation. |
-| [Logical ERD](rendered/logical.svg) · [source](logical.puml) | Entity keys, normalized associations and cardinality across all 15 relations. |
+| [Cancellation interaction](rendered/cascade-detail.svg) · [source](cascade-detail.puml) | Published-event notices precede registration cancellation. Each cascade clears waits and cancels confirmed participation within the planning transaction. |
+| [Logical ERD](rendered/logical.svg) · [source](logical.puml) | Keys and cardinalities for the 20 application and archive tables created through Flyway V11. The migration archive has no declared key or foreign keys. |
 | [Physical ERD · accounts and programme](rendered/physical-1.svg) · [source](physical-1.puml) | Column names, SQL types, optionality, defaults, identifiers and references. |
-| [Physical ERD · admissions and attendance](rendered/physical-2.svg) · [source](physical-2.puml) | Registration/reservation row shape and one attendance per parent. |
-| [Physical ERD · personal features](rendered/physical-3.svg) · [source](physical-3.puml) | Same-event links and optional notification subject. Full checks, indexes, defaults and privileges in dictionary. |
+| [Physical ERD · admissions and attendance](rendered/physical-2.svg) · [source](physical-2.puml) | Confirmed-only uniqueness, one attendance per parent and waitlist uniqueness including event-only entries. |
+| [Physical ERD · personal features](rendered/physical-3.svg) · [source](physical-3.puml) | Agenda items, subscriptions, reminder jobs, deduplicated inbox records and the V11 archive. The schema retains an optional same-event session reference on notifications. |
 
 ## Use-case figure sets
 
-SSDs show only the actor and ECMS. ADs show business choices and outcomes. SDs introduce application participants, current authority, mutex acquisition, method calls, returned facts, persisted effects and the REQUIRED transaction outcome. CD plates show the invoked operations on their owning classes or interfaces. Lifeline returns and callback execution annotations describe control flow. They do not introduce public application operations. Composite scope and FKs are detailed in the [dictionary](../database.md).
+SSDs show requests and outcomes at the ECMS boundary. ADs show business decisions. SDs trace the corresponding controller and handler calls. The transaction frame marks work within a single commit or rollback. In the planning handlers, `lockOwned` checks the current organizer, locks the event and verifies ownership. Allocation locks cover venues, rooms and speakers in that order. The report uses a repeatable-read snapshot.
 
 | Use case | Black-box system sequence | Activity | Design interactions | Design classes |
 |---|---|---|---|---|
@@ -50,16 +50,14 @@ SSDs show only the actor and ECMS. ADs show business choices and outcomes. SDs i
 | UC-10 · Cancel event | [SSD-10](rendered/SSD-10.svg) · [source](SSD-10.puml) | — | [SD-10](rendered/SD-10.svg) · [source](SD-10.puml) | [CD-10](rendered/CD-10.svg) · [source](CD-10.puml) |
 | UC-11 · Cancel session | [SSD-11](rendered/SSD-11.svg) · [source](SSD-11.puml) | — | [SD-11](rendered/SD-11.svg) · [source](SD-11.puml) | [CD-11](rendered/CD-11.svg) · [source](CD-11.puml) |
 
-The callback shown on a handler lifeline is its local work passed to TransactionRunner.required. The first failing validation or JDBC call aborts all subsequent steps. The runner commits only a successful callback and propagates any failure after rollback. For the two organizer cancellations follow the expansion in cascade-detail. A generic infrastructure failure inside any depicted call takes the same rollback path. See the [lock matrix](../transactions-security.md) for precise row sets and the [use cases](../business-cases.md) for externally observable guarantees.
+The source contracts for these figures are the [schema migrations](../../../backend/src/main/resources/db/migration), the [planning commands](../../../backend/src/main/java/ecms/planning/application/commands) and the [participation commands](../../../backend/src/main/java/ecms/participation/application/commands).
 
 ## Render and review record
 
-Render the canonical figures on Windows with Java, PlantUML 1.2024.8 and Graphviz 12.2.1 available. The script forces UTF-8, sets GRAPHVIZ_DOT, renders each source and parses the resulting SVG. From the repository root run:
+The reviewed figures were rendered with Java 21, PlantUML 1.2026.10 and Graphviz 12.2.1. To regenerate the whole catalogue on Windows, run the following from the repository root.
 
 ```powershell
-./docs/06-implementation/models/render.ps1 -PlantUmlJar 'C:/tools/plantuml-1.2024.8.jar'
+./docs/06-implementation/models/render.ps1 -PlantUmlJar 'C:/tools/plantuml.jar'
 ```
 
-The archived 30 PlantUML inputs were also submitted to the renderer. The original combined component/deployment source failed at line 4 and the original participation-state source failed at line 14. The other 28 rendered. The original Chen DOT rendered with a font fallback. These historical files remain intact. Use components, deployment and participation-state from this directory for the corrected models.
-
-Review used raster contact sheets of the rendered SVGs to inspect boundaries, titles, branches, participant columns, cardinalities and page proportions. The initial operation class figures formed a very wide single row. They were rearranged into multiple rows. Repeated edge labels in the module dependency diagram and a crossing note in the session lifecycle were removed. The overall Chen model retains all relationships; the three focused plates give larger text for print. For a report page use the relevant focused diagram beside its use case, with full-size SVGs available for dense sequences. These diagrams describe the planned Java implementation. P8 requires a signature and behavior comparison with the built backend.
+Use the focused ERDs for individual subject areas. Open a standalone SVG at full size to read its attributes and cardinalities.

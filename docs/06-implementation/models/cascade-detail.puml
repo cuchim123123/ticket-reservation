@@ -1,42 +1,34 @@
 @startuml
-skinparam backgroundColor #FFFFFF
 skinparam shadowing false
 skinparam defaultFontName Arial
-skinparam defaultFontSize 13
 skinparam ArrowColor #35576A
 skinparam ParticipantBackgroundColor #EBF4F4
-skinparam ClassBackgroundColor #F2F7F8
-skinparam ClassBorderColor #547382
+skinparam ParticipantBorderColor #547382
 hide footbox
-title Cross-module cancellation · expansion of SD-10/11
-control "Planning handler" as H
-participant "ParticipationImpactBridge" as B
-participant "ParticipationAccess" as A
-participant "RegistrationRepository" as R
-participant "ReservationRepository" as V
-participant "NotificationWriter" as N
-note over H,N : Actor, event and affected allocation locks already held. Same transaction and clock.
-alt entire event
- H -> B : cancelEventParticipation(eid, now)
- B -> A : cancelEventParticipation(eid, now)
- A -> R : confirmedRecipients(eid)
- R --> A : distinct user IDs before invalidation
- A -> V : cancelForEvent(eid, now)
- A -> R : cancelForEvent(eid, now)
- A -> N : eventCancelled(recipients, eid, now)
-else public or private session
- H -> B : cancelSessionParticipation(eid, sid, now)
- B -> A : cancelSessionParticipation(eid, sid, now)
- A -> R : confirmedRecipients(eid)
- A -> V : cancelForSession(eid, sid, now)
- opt formerly public
-  A -> N : sessionCancelled(recipients, sid, now)
- end
-end
-alt success
- A --> H : return via bridge to outer callback
-else any update or notice fails
- A --> H : propagate exception via bridge
- note over H,N : Enclosing TransactionRunner rolls back planning and participation.
+title Cancellation effects · inside the planning command transaction
+control "Planning\nhandler" as H
+participant "EventLifecycleObserver\nbridge" as O
+participant "EventNotice\nObserver" as N
+participant "JdbcEvent\nNotices" as J
+participant "ParticipationImpact\nbridge" as B
+participant "Participation\nEffects" as E
+participant "JdbcParticipation\nStore" as S
+alt first event cancellation
+  opt previously published
+    H -> O : accept(CANCELLED change)
+    O -> N : transitioned(event, EVENT_CANCELLED, now)
+    N -> J : clearPending(event)
+    N -> J : recordTransition(event, type, now)
+    note over J : Insert once per active subscriber or confirmed attendee.\nNew rows trigger an inbox wake-up after commit.
+  end
+  H -> B : cancelEvent(event, now)
+  B -> E : cancelEvent(event, now)
+  E -> S : cancelEvent(event, now)
+  note over S : Delete event and session waits.\nCancel confirmed reservations, then registrations.
+else first session cancellation
+  H -> B : cancelSession(event, session, wasPublic, now)
+  B -> E : cancelSession(event, session, wasPublic, now)
+  E -> S : cancelSession(session, now)
+  note over S : Delete this session's waits.\nCancel its confirmed reservations.
 end
 @enduml

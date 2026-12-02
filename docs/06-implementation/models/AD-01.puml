@@ -1,35 +1,41 @@
 @startuml
-skinparam backgroundColor #FFFFFF
 skinparam shadowing false
 skinparam defaultFontName Arial
-skinparam defaultFontSize 13
 skinparam ArrowColor #35576A
 skinparam ParticipantBackgroundColor #EBF4F4
-skinparam ClassBackgroundColor #F2F7F8
-skinparam ClassBorderColor #547382
+skinparam ParticipantBorderColor #547382
 hide footbox
-title Schedule a session
+title AD-01 · Schedule session
 |Organizer|
 start
-:Choose session, room and times;
+:Choose event, session, room and interval;
 |ECMS|
-if (Session editable and inside event?) then (yes)
-else (no)
- :Preserve current schedule;
- stop
+if (Own event and session in scope?) then (no)
+  :Deny access;
+  stop
+else (yes)
 endif
-if (Room active, large enough and free?) then (yes)
-else (no)
- :Report room or capacity reason;
- stop
+if (Valid session interval inside event\nand booking window fits admission mode?) then (no)
+  :Explain invalid allocation;
+  stop
+else (yes)
 endif
-if (Speakers free and booking constraints met?) then (yes)
- :Commit schedule and applicable notices;
-else (no)
- :Explain speaker conflict or booking restriction;
- stop
+if (Active venue, active room with enough space,\nactive speakers and no resource overlaps?) then (no)
+  :Explain resource conflict or ineligibility;
+  stop
+else (yes)
 endif
-|Organizer|
-:Review updated timetable;
+if (Event editable, session unstarted and active,\nfuture proposed start if event was published?) then (no)
+  :Explain why scheduling is closed;
+  stop
+else (yes)
+endif
+if (Confirmed bookings keep their times\nand booking history keeps its window?) then (no)
+  :Explain frozen times or booking window;
+  stop
+else (yes)
+endif
+:Save schedule and mark session public\nif event has already been published;
+:Confirm session ID;
 stop
 @enduml

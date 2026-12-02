@@ -1,43 +1,63 @@
 graph Chen {
- graph [label="Bookmarks and notifications   |   min..max at each participating entity", labelloc=t, fontsize=17, fontname=Arial, rankdir=LR, bgcolor=white, nodesep=0.31, ranksep=0.55, splines=polyline, pad=0.22];
- node [fontname=Arial, fontsize=12, color="#547382", style=filled, fillcolor="#edf5f5"];
- edge [fontname=Arial, fontsize=10, color="#59747e", labeldistance=1.65];
-Registration [shape=box,label="Registration"];
-Bookmark [shape=box,label="Bookmark"];
-Session [shape=box,label="Session"];
-Account [shape=box,label="Account"];
-Notification [shape=box,label="Notification"];
-Event [shape=box,label="Event"];
-a0_0 [shape=ellipse,fillcolor=white,label=<<U>registration ID</U>>];
-Registration -- a0_0 [color="#a3afb3"];
-a0_1 [shape=ellipse,fillcolor=white,label=<code>];
-Registration -- a0_1 [color="#a3afb3"];
-a1_0 [shape=ellipse,fillcolor=white,label=<saved time>];
-Bookmark -- a1_0 [color="#a3afb3"];
-a2_0 [shape=ellipse,fillcolor=white,label=<<U>session ID</U>>];
-Session -- a2_0 [color="#a3afb3"];
-a2_1 [shape=ellipse,fillcolor=white,label=<admission mode>];
-Session -- a2_1 [color="#a3afb3"];
-a3_0 [shape=ellipse,fillcolor=white,label=<<U>account ID</U>>];
-Account -- a3_0 [color="#a3afb3"];
-a3_1 [shape=ellipse,fillcolor=white,label=<display name>];
-Account -- a3_1 [color="#a3afb3"];
-a4_0 [shape=ellipse,fillcolor=white,label=<<U>notice ID</U>>];
-Notification -- a4_0 [color="#a3afb3"];
-a4_1 [shape=ellipse,fillcolor=white,label=<message>];
-Notification -- a4_1 [color="#a3afb3"];
-a5_0 [shape=ellipse,fillcolor=white,label=<<U>event ID</U>>];
-Event -- a5_0 [color="#a3afb3"];
-a5_1 [shape=ellipse,fillcolor=white,label=<title>];
-Event -- a5_1 [color="#a3afb3"];
-r0 [shape=diamond,fillcolor="#fbf5e9",label="saves"];
-Registration -- r0 [taillabel="0..N"]; r0 -- Bookmark [headlabel="1"];
-r1 [shape=diamond,fillcolor="#fbf5e9",label="appears in"];
-Session -- r1 [taillabel="0..N"]; r1 -- Bookmark [headlabel="1"];
-r2 [shape=diamond,fillcolor="#fbf5e9",label="receives"];
-Account -- r2 [taillabel="0..N"]; r2 -- Notification [headlabel="1"];
-r3 [shape=diamond,fillcolor="#fbf5e9",label="concerns"];
-Event -- r3 [taillabel="0..N"]; r3 -- Notification [headlabel="1"];
-r4 [shape=diamond,fillcolor="#fbf5e9",label="is subject of"];
-Session -- r4 [taillabel="0..N"]; r4 -- Notification [headlabel="0..1"];
+  graph [label="Personal agenda, subscriptions and event notices\nMin..max at each entity gives its participation in that relationship", labelloc=t, fontname=Arial, fontsize=16, bgcolor=white, pad=0.22, nodesep=0.60, ranksep=0.15, splines=line, pack=true, packmode="array_u2"];
+  node [shape=box, fontname=Arial, fontsize=12, color="#547382", style=filled, fillcolor="#edf5f5", margin="0.10,0.06"];
+  edge [fontname=Arial, fontsize=10, color="#547382", labeldistance=1.65, labelangle=32];
+  subgraph cluster_0 {
+    graph [label="Personal records", sortv=1, fontsize=13, color="#c6d5da", margin=14];
+    { rank=same;
+      n0_0_a [label="Registration"];
+      n0_0_b [shape=diamond, label="saves", fillcolor="#fbf5e9"];
+      n0_0_c [label="Agenda item"];
+      n0_0_a -- n0_0_b [taillabel="0..N"];
+      n0_0_b -- n0_0_c [headlabel="1"];
+      n0_0_c [peripheries=2];
+      n0_0_b [peripheries=2];
+      n0_0_a_attr [shape=ellipse, label=<<U>registration ID</U>>, fillcolor=white];
+      n0_0_a_attr -- n0_0_a;
+      n0_0_c_attr [shape=ellipse, label=<saved at>, fillcolor=white];
+      n0_0_c -- n0_0_c_attr;
+    }
+    { rank=same;
+      n0_1_a [label="Session"];
+      n0_1_b [shape=diamond, label="appears in", fillcolor="#fbf5e9"];
+      n0_1_c [label="Agenda item"];
+      n0_1_a -- n0_1_b [taillabel="0..N"];
+      n0_1_b -- n0_1_c [headlabel="1"];
+      n0_1_c [peripheries=2];
+      n0_1_b [peripheries=2];
+      n0_1_a_attr [shape=ellipse, label=<<U>session ID</U>>, fillcolor=white];
+      n0_1_a_attr -- n0_1_a;
+    }
+    n0_0_b -- n0_1_b [style=invis, weight=30];
+    { rank=same;
+      n0_2_a [label="Account"];
+      n0_2_b [shape=diamond, label="subscribes to", fillcolor="#fbf5e9"];
+      n0_2_c [label="Event"];
+      n0_2_a -- n0_2_b [taillabel="0..N"];
+      n0_2_b -- n0_2_c [headlabel="0..N"];
+      n0_2_a_attr [shape=ellipse, label=<<U>account ID</U>>, fillcolor=white];
+      n0_2_a_attr -- n0_2_a;
+      n0_2_c_attr [shape=ellipse, label=<<U>event ID</U>>, fillcolor=white];
+      n0_2_c -- n0_2_c_attr;
+    }
+    n0_1_b -- n0_2_b [style=invis, weight=30];
+    { rank=same;
+      n0_3_a [label="Account"];
+      n0_3_b [shape=diamond, label="receives", fillcolor="#fbf5e9"];
+      n0_3_c [label="Notification"];
+      n0_3_a -- n0_3_b [taillabel="0..N"];
+      n0_3_b -- n0_3_c [headlabel="1"];
+      n0_3_c_attr [shape=ellipse, label=<<U>notice ID</U>>, fillcolor=white];
+      n0_3_c -- n0_3_c_attr;
+    }
+    n0_2_b -- n0_3_b [style=invis, weight=30];
+    { rank=same;
+      n0_4_a [label="Event"];
+      n0_4_b [shape=diamond, label="is subject of", fillcolor="#fbf5e9"];
+      n0_4_c [label="Notification"];
+      n0_4_a -- n0_4_b [taillabel="0..N"];
+      n0_4_b -- n0_4_c [headlabel="1"];
+    }
+    n0_3_b -- n0_4_b [style=invis, weight=30];
+  }
 }

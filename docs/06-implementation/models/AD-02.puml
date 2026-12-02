@@ -1,35 +1,36 @@
 @startuml
-skinparam backgroundColor #FFFFFF
 skinparam shadowing false
 skinparam defaultFontName Arial
-skinparam defaultFontSize 13
 skinparam ArrowColor #35576A
 skinparam ParticipantBackgroundColor #EBF4F4
-skinparam ClassBackgroundColor #F2F7F8
-skinparam ClassBorderColor #547382
+skinparam ParticipantBorderColor #547382
 hide footbox
-title Register for event
+title AD-02 · Register for event
 |Attendee|
 start
-:Select a public event;
+:Request a place in the event;
 |ECMS|
-if (Signed in as active attendee?) then (yes)
-else (no)
- :Prompt for attendee sign-in;
- stop
+if (Active attendee and published event\nwithin registration window?) then (no)
+  :Report access or registration unavailable;
+  stop
+else (yes)
 endif
-if (Published and registration open?) then (yes)
-else (no)
- :Show closed or unavailable;
- stop
+if (No confirmed registration for this attendee?) then (no)
+  :Report existing registration;
+  stop
+else (yes)
 endif
-if (No active duplicate and place available?) then (yes)
- :Confirm place and issue code;
-else (no)
- :Show duplicate or full;
- stop
+if (Event has a free place?) then (no)
+  :Report event full;
+  stop
+else (yes)
 endif
-|Attendee|
-:View registration code;
+if (Unique code allocated within retry limit?) then (no)
+  :Report temporary unavailability;
+  stop
+else (yes)
+endif
+:Confirm registration and clear this attendee’s\nwaitlist entries for the event;
+:Return registration ID and private code;
 stop
 @enduml

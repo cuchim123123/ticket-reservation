@@ -1,13 +1,3 @@
 @startuml
-skinparam monochrome true
-skinparam shadowing false
-title Schedule Session - System Sequence Diagram
-actor "Organizer" as A
-participant ":ECMS" as S
-A -> S: scheduleSession(session, room, time)
-alt valid
- S --> A: Schedule confirmed
-else invalid
- S --> A: Room/speaker conflict or invalid time/capacity
-end
+!include ../../docs/06-implementation/models/SSD-02.puml
 @enduml

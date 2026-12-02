@@ -1,98 +1,108 @@
 @startuml
-skinparam backgroundColor #FFFFFF
 skinparam shadowing false
 skinparam defaultFontName Arial
-skinparam defaultFontSize 13
 skinparam ArrowColor #35576A
 skinparam ParticipantBackgroundColor #EBF4F4
-skinparam ClassBackgroundColor #F2F7F8
-skinparam ClassBorderColor #547382
+skinparam ParticipantBorderColor #547382
 hide footbox
-title Physical schema · accounts and programme
+title Accounts, facilities and event programme
 hide circle
-skinparam linetype ortho
-entity roles {
- *code : text PK
+skinparam linetype polyline
+skinparam nodesep 45
+skinparam ranksep 48
+entity "roles" as roles {
+  *code : text  PK
 }
-entity users {
- *id : uuid PK
- *email : text UQ
- *display_name : text 
- *password_hash : text 
- *role_code : text  FK
- *active : boolean =true
+entity "users" as users {
+  *id : uuid  PK
+  *email : text  UQ
+  *display_name : text
+  *password_hash : text
+  *role_code : text  FK
+  *active : boolean = true
+  *session_version : bigint = 0
 }
-entity venues {
- *id : uuid PK
- *name : text 
- *address : text =''
- *active : boolean =true
+entity "venues" as venues {
+  *id : uuid  PK
+  *name : text
+  *address : text = ''
+  *active : boolean = true
 }
-entity rooms {
- *id : uuid PK
- *venue_id : uuid  FK
- *name : text 
- *capacity : integer 
- *active : boolean =true
+entity "rooms" as rooms {
+  *id : uuid  PK
+  *venue_id : uuid  FK
+  *name : text
+  *capacity : integer
+  *active : boolean = true
+  --
+  {field} UQ (venue_id, lower(btrim(name)))
 }
-entity speakers {
- *id : uuid PK
- *name : text 
- *bio : text =''
-  contact_email : text 
- *active : boolean =true
+entity "speakers" as speakers {
+  *id : uuid  PK
+  *name : text
+  *bio : text = ''
+   contact_email : text
+  *active : boolean = true
 }
-entity events {
- *id : uuid PK
- *organizer_id : uuid  FK
- *title : text 
- *description : text =''
- *type : text 
- *timezone : text 
- *starts_at : timestamptz(3) 
- *ends_at : timestamptz(3) 
- *capacity : integer 
- *registration_opens_at : timestamptz(3) 
- *registration_closes_at : timestamptz(3) 
- *cancellation_deadline : timestamptz(3) 
- *status : text =DRAFT
-  published_at : timestamptz(3) 
+entity "events" as events {
+  *id : uuid  PK
+  *organizer_id : uuid  FK
+  *title : text
+  *description : text = ''
+  *type : text
+  *timezone : text
+  {field} *starts_at : timestamptz(3)
+  {field} *ends_at : timestamptz(3)
+  *capacity : integer
+  {field} *registration_opens_at : timestamptz(3)
+  {field} *registration_closes_at : timestamptz(3)
+  {field} *cancellation_deadline : timestamptz(3)
+  *status : text = 'DRAFT'
+  {field}  published_at : timestamptz(3)
 }
-entity event_staff_assignments {
- *event_id : uuid PK FK
- *user_id : uuid PK FK
+entity "event_staff_assignments" as event_staff_assignments {
+  *event_id : uuid  FK, PK
+  *user_id : uuid  FK, PK
 }
-entity sessions {
- *id : uuid PK
- *event_id : uuid  FK
- *title : text 
- *description : text =''
- *admission_mode : text 
- *capacity : integer 
- *status : text =DRAFT
-  public_at : timestamptz(3) 
-  room_id : uuid  FK
-  starts_at : timestamptz(3) 
-  ends_at : timestamptz(3) 
-  reservation_opens_at : timestamptz(3) 
-  reservation_closes_at : timestamptz(3) 
+entity "sessions" as sessions {
+  *id : uuid  PK
+  *event_id : uuid  FK
+  *title : text
+  *description : text = ''
+  *admission_mode : text
+  *capacity : integer
+  *status : text = 'DRAFT'
+  {field}  public_at : timestamptz(3)
+   room_id : uuid  FK
+  {field}  starts_at : timestamptz(3)
+  {field}  ends_at : timestamptz(3)
+  {field}  reservation_opens_at : timestamptz(3)
+  {field}  reservation_closes_at : timestamptz(3)
+  --
+  {field} UQ (id, event_id)
 }
-entity session_speakers {
- *session_id : uuid PK FK
- *speaker_id : uuid PK FK
+entity "session_speakers" as session_speakers {
+  *session_id : uuid  FK, PK
+  *speaker_id : uuid  FK, PK
+}
+entity "event_covers" as event_covers {
+  *event_id : uuid  PK, FK
+  *revision : uuid
+  *media_type : text
+  *image : bytea
 }
 roles ||--o{ users
 users ||--o{ events
-events ||--o{ event_staff_assignments
-users ||--o{ event_staff_assignments
 venues ||--o{ rooms
+users ||--o{ event_staff_assignments
+events ||--o{ event_staff_assignments
 events ||--o{ sessions
-rooms |o--o{ sessions
+rooms  |o--o{ sessions
 sessions ||--o{ session_speakers
 speakers ||--o{ session_speakers
+events ||--o| event_covers
 legend bottom
-* Required column. Unmarked columns are nullable.
-Repeated PK marks the columns of a composite primary key.
-See the data dictionary for scoped FKs, CHECKs and indexes.
+* Required column     PK Primary key     FK Foreign key     UQ Unique
+A reference to a room is optional until the session is allocated.
 endlegend
 @enduml

@@ -1,60 +1,35 @@
 @startuml
-skinparam backgroundColor #FFFFFF
 skinparam shadowing false
 skinparam defaultFontName Arial
-skinparam defaultFontSize 13
 skinparam ArrowColor #35576A
 skinparam ParticipantBackgroundColor #EBF4F4
-skinparam ClassBackgroundColor #F2F7F8
-skinparam ClassBorderColor #547382
+skinparam ParticipantBorderColor #547382
 hide footbox
-title SD-03   Replace session speakers
-skinparam maxMessageSize 145
-boundary "Schedule\nController" as C
-control "Assign\nSpeakers\nHandler" as H
-participant "Transaction\nRunner" as T
-participant "Actor\nAccess" as p0
-participant "Event\nRepository" as p1
-participant "Event" as p2
-participant "Session\nRepository" as p3
-participant "Allocation\nAccess" as p4
-participant "Clock" as p5
-participant "Scheduling\nPolicy" as p6
-participant "Session" as p7
-participant "Participation\nImpact" as p8
-C -> H : handle(command, actor)
-H -> T : required(work)
-T -> H : execute callback in REQUIRED transaction
-H -> p0 : lockActors(ids)
-p0 --> H : ActorFacts\nactive ORGANIZER
-H -> p1 : lockEvent(id)
-p1 --> H : Event\nrestore owner and state
-H -> p2 : requireOwner(actor)\nscope
-H -> p3 : loadInEvent(eid, sid)
-p3 --> H : Session\nexisting speaker set
-H -> p4 : lockResources(resources)\nallocated venue/room and old/new speakers
-H -> p5 : instant()
-p5 --> H : Instant\nafter locks
-H -> p4 : facts(proposal)
-p4 --> H : AllocationFacts\nproposed speaker availability
-H -> p6 : validateSpeakers(proposal, facts)\nactive and free when scheduled
-break requested speaker unavailable
- H --> T : throw NOT_ELIGIBLE / SPEAKER_CONFLICT
- T --> H : rollback and propagate
- H --> C : typed rejection
+title SD-03 · Replace session speakers
+boundary "Assign\nSession\nSpeakers\nController" as C
+control "Assign\nSession\nSpeakers\nHandler" as H
+participant "Actor\nAccess" as A
+participant "Planning\nStore" as S
+participant "Scheduling\nPolicy" as P
+participant "Session" as D
+C -> H : execute(command)
+group TransactionRunner.required · commit on success, roll back on exception
+H -> H : validate distinct speaker IDs
+H -> A : lockOwned(actor, eventId, store)
+A --> H : owned, locked event
+H -> S : session(eventId, sessionId)
+H -> S : lockAllocations(allocated room, old and new speakers)
+note right of H : Read clock after allocation locks.
+H -> S : facts(session, allocation, requested speakers)
+alt session allocated
+  H -> P : validate(session, allocation, event, facts)
+else unallocated
+  H -> H : require all requested speakers active
 end
-H -> p7 : replaceSpeakers(ids, context, now)
-p7 --> H : Change\ndraft or future only
-H -> p3 : save(session)\nreplace set
-H -> p8 : scheduleChanged(change, now)\nchanged public set only
-alt callback finishes successfully
- H --> T : Id
- T --> H : committed result
- H --> C : Id
-else first rejected call or persistence failure
- note over H,T : Stop at the failing call. Later steps do not run.\nineligible speaker or overlap or any write failure throws.
- H --> T : unchecked failure
- T --> H : rolled back, rethrow
- H --> C : failure mapped outside transaction
+H -> D : replaceSpeakers(ids, event, now)
+opt membership changed
+  H -> S : updateSpeakers(sessionId, previous, current)
 end
+end
+H --> C : ID
 @enduml

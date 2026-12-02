@@ -1,89 +1,147 @@
 @startuml
-skinparam backgroundColor #FFFFFF
 skinparam shadowing false
 skinparam defaultFontName Arial
-skinparam defaultFontSize 13
 skinparam ArrowColor #35576A
 skinparam ParticipantBackgroundColor #EBF4F4
-skinparam ClassBackgroundColor #F2F7F8
-skinparam ClassBorderColor #547382
+skinparam ParticipantBorderColor #547382
 hide footbox
-title Logical relations and identities
+title ECMS · relational keys and associations
 hide circle
-skinparam linetype ortho
-entity roles {
- *code PK
+skinparam linetype polyline
+skinparam nodesep 45
+skinparam ranksep 48
+entity "roles" as roles {
+  *code  PK
 }
-entity users {
- *id PK
+entity "users" as users {
+  *id  PK
+  *email  UQ
+  *role_code  FK
 }
-entity venues {
- *id PK
+entity "venues" as venues {
+  *id  PK
 }
-entity rooms {
- *id PK
+entity "rooms" as rooms {
+  *id  PK
+  *venue_id  FK
+  --
+  {field} UQ (venue_id, lower(btrim(name)))
 }
-entity speakers {
- *id PK
+entity "speakers" as speakers {
+  *id  PK
 }
-entity events {
- *id PK
+entity "events" as events {
+  *id  PK
+  *organizer_id  FK
 }
-entity event_staff_assignments {
- *event_id PK FK
- *user_id PK FK
+entity "event_staff_assignments" as event_staff_assignments {
+  *event_id  FK, PK
+  *user_id  FK, PK
 }
-entity sessions {
- *id PK
- *event_id  FK
+entity "sessions" as sessions {
+  *id  PK
+  *event_id  FK
+   room_id  FK
+  --
+  {field} UQ (id, event_id)
 }
-entity session_speakers {
- *session_id PK FK
- *speaker_id PK FK
+entity "session_speakers" as session_speakers {
+  *session_id  FK, PK
+  *speaker_id  FK, PK
 }
-entity event_registrations {
- *id PK
- *event_id  FK
+entity "event_registrations" as event_registrations {
+  *id  PK
+  *event_id  FK
+  *attendee_id  FK
+  *code  UQ
+  --
+  {field} UQ (id, event_id)
+  {field} UQ (event_id, attendee_id) if confirmed
 }
-entity session_reservations {
- *id PK
+entity "session_reservations" as session_reservations {
+  *id  PK
+  *event_id  scoped FK
+  *registration_id  scoped FK
+  *session_id  scoped FK
+  --
+  {field} UQ (registration_id, session_id) if confirmed
 }
-entity event_attendance {
- *registration_id PK FK
+entity "event_attendance" as event_attendance {
+  *registration_id  PK, FK
+  *staff_id  FK
 }
-entity session_attendance {
- *reservation_id PK FK
+entity "session_attendance" as session_attendance {
+  *reservation_id  PK, FK
+  *staff_id  FK
 }
-entity agenda_items {
- *registration_id PK
- *session_id PK
+entity "agenda_items" as agenda_items {
+  *registration_id  PK, scoped FK
+  *session_id  PK, scoped FK
+  *event_id  scoped FK
 }
-entity notifications {
- *id PK
+entity "notifications" as notifications {
+  *id  PK
+  *user_id  FK
+  *event_id  FK, scoped FK
+   session_id  scoped FK
+  *dedupe_key
+  --
+  {field} UQ (user_id, dedupe_key)
+}
+entity "event_covers" as event_covers {
+  *event_id  PK, FK
+}
+entity "waitlist_entries" as waitlist_entries {
+  *event_id  FK, scoped FK
+   session_id  scoped FK
+  *attendee_id  FK
+  --
+  {field} UQ (event_id, session_id, attendee_id)
+  {field} NULLS NOT DISTINCT
+}
+entity "event_subscriptions" as event_subscriptions {
+  *user_id  FK, PK
+  *event_id  FK, PK
+}
+entity "event_reminder_jobs" as event_reminder_jobs {
+  *event_id  FK, PK
+  *scheduled_start  PK
+  *type  PK
+}
+entity "archived_action_notifications" as archived_action_notifications {
+  V11 snapshot / no declared key
 }
 roles ||--o{ users
 users ||--o{ events
-events ||--o{ event_staff_assignments
-users ||--o{ event_staff_assignments
 venues ||--o{ rooms
+users ||--o{ event_staff_assignments
+events ||--o{ event_staff_assignments
 events ||--o{ sessions
-rooms |o--o{ sessions
+rooms  |o--o{ sessions
 sessions ||--o{ session_speakers
 speakers ||--o{ session_speakers
-events ||--o{ event_registrations
 users ||--o{ event_registrations
+events ||--o{ event_registrations
 event_registrations ||--o{ session_reservations
 sessions ||--o{ session_reservations
 event_registrations ||--o| event_attendance
-session_reservations ||--o| session_attendance
 users ||--o{ event_attendance
+session_reservations ||--o| session_attendance
 users ||--o{ session_attendance
 event_registrations ||--o{ agenda_items
 sessions ||--o{ agenda_items
 users ||--o{ notifications
 events ||--o{ notifications
-sessions |o--o{ notifications
+sessions  |o--o{ notifications
+events ||--o| event_covers
+events ||--o{ waitlist_entries
+sessions  |o--o{ waitlist_entries
+users ||--o{ waitlist_entries
+users ||--o{ event_subscriptions
+events ||--o{ event_subscriptions
+events ||--o{ event_reminder_jobs
 legend bottom
-Identifying columns shown. Link tables resolve many-to-many relationships.
+* Required column     PK Primary key     FK Foreign key     UQ Unique
+Scoped FK pairs the subject ID with event_id to enforce same-event membership.
 endlegend
 @enduml

@@ -1,50 +1,119 @@
 graph Chen {
- graph [label="Registration and attendance   |   min..max at each participating entity", labelloc=t, fontsize=17, fontname=Arial, rankdir=LR, bgcolor=white, nodesep=0.31, ranksep=0.55, splines=polyline, pad=0.22];
- node [fontname=Arial, fontsize=12, color="#547382", style=filled, fillcolor="#edf5f5"];
- edge [fontname=Arial, fontsize=10, color="#59747e", labeldistance=1.65];
-Account [shape=box,label="Account"];
-Registration [shape=box,label="Registration"];
-Event [shape=box,label="Event"];
-Reservation [shape=box,label="Reservation"];
-Session [shape=box,label="Session"];
-EventAttendance [shape=box,label="Event Attendance"];
-SessionAttendance [shape=box,label="Session Attendance"];
-a0_0 [shape=ellipse,fillcolor=white,label=<<U>account ID</U>>];
-Account -- a0_0 [color="#a3afb3"];
-a0_1 [shape=ellipse,fillcolor=white,label=<display name>];
-Account -- a0_1 [color="#a3afb3"];
-a1_0 [shape=ellipse,fillcolor=white,label=<<U>registration ID</U>>];
-Registration -- a1_0 [color="#a3afb3"];
-a1_1 [shape=ellipse,fillcolor=white,label=<code>];
-Registration -- a1_1 [color="#a3afb3"];
-a2_0 [shape=ellipse,fillcolor=white,label=<<U>event ID</U>>];
-Event -- a2_0 [color="#a3afb3"];
-a2_1 [shape=ellipse,fillcolor=white,label=<title>];
-Event -- a2_1 [color="#a3afb3"];
-a3_0 [shape=ellipse,fillcolor=white,label=<<U>reservation ID</U>>];
-Reservation -- a3_0 [color="#a3afb3"];
-a4_0 [shape=ellipse,fillcolor=white,label=<<U>session ID</U>>];
-Session -- a4_0 [color="#a3afb3"];
-a4_1 [shape=ellipse,fillcolor=white,label=<admission mode>];
-Session -- a4_1 [color="#a3afb3"];
-a5_0 [shape=ellipse,fillcolor=white,label=<check-in time>];
-EventAttendance -- a5_0 [color="#a3afb3"];
-a6_0 [shape=ellipse,fillcolor=white,label=<check-in time>];
-SessionAttendance -- a6_0 [color="#a3afb3"];
-r0 [shape=diamond,fillcolor="#fbf5e9",label="makes"];
-Account -- r0 [taillabel="0..N"]; r0 -- Registration [headlabel="1"];
-r1 [shape=diamond,fillcolor="#fbf5e9",label="receives"];
-Event -- r1 [taillabel="0..N"]; r1 -- Registration [headlabel="1"];
-r2 [shape=diamond,fillcolor="#fbf5e9",label="admits"];
-Registration -- r2 [taillabel="0..N"]; r2 -- Reservation [headlabel="1"];
-r3 [shape=diamond,fillcolor="#fbf5e9",label="is booked by"];
-Session -- r3 [taillabel="0..N"]; r3 -- Reservation [headlabel="1"];
-r4 [shape=diamond,fillcolor="#fbf5e9",label="records entry"];
-Registration -- r4 [taillabel="0..1"]; r4 -- EventAttendance [headlabel="1"];
-r5 [shape=diamond,fillcolor="#fbf5e9",label="records entry"];
-Reservation -- r5 [taillabel="0..1"]; r5 -- SessionAttendance [headlabel="1"];
-r6 [shape=diamond,fillcolor="#fbf5e9",label="checks in at event"];
-Account -- r6 [taillabel="0..N"]; r6 -- EventAttendance [headlabel="1"];
-r7 [shape=diamond,fillcolor="#fbf5e9",label="checks in at session"];
-Account -- r7 [taillabel="0..N"]; r7 -- SessionAttendance [headlabel="1"];
+  graph [label="Admissions and attendance\nMin..max at each entity gives its participation in that relationship", labelloc=t, fontname=Arial, fontsize=16, bgcolor=white, pad=0.22, nodesep=0.60, ranksep=0.15, splines=line, pack=true, packmode="array_u2"];
+  node [shape=box, fontname=Arial, fontsize=12, color="#547382", style=filled, fillcolor="#edf5f5", margin="0.10,0.06"];
+  edge [fontname=Arial, fontsize=10, color="#547382", labeldistance=1.65, labelangle=32];
+  subgraph cluster_0 {
+    graph [label="Admission", sortv=1, fontsize=13, color="#c6d5da", margin=14];
+    { rank=same;
+      n0_0_a [label="Account"];
+      n0_0_b [shape=diamond, label="makes", fillcolor="#fbf5e9"];
+      n0_0_c [label="Registration"];
+      n0_0_a -- n0_0_b [taillabel="0..N"];
+      n0_0_b -- n0_0_c [headlabel="1"];
+      n0_0_a_attr [shape=ellipse, label=<<U>account ID</U>>, fillcolor=white];
+      n0_0_a_attr -- n0_0_a;
+      n0_0_c_attr [shape=ellipse, label=<<U>registration ID</U>>, fillcolor=white];
+      n0_0_c -- n0_0_c_attr;
+    }
+    { rank=same;
+      n0_1_a [label="Event"];
+      n0_1_b [shape=diamond, label="receives", fillcolor="#fbf5e9"];
+      n0_1_c [label="Registration"];
+      n0_1_a -- n0_1_b [taillabel="0..N"];
+      n0_1_b -- n0_1_c [headlabel="1"];
+      n0_1_a_attr [shape=ellipse, label=<<U>event ID</U>>, fillcolor=white];
+      n0_1_a_attr -- n0_1_a;
+    }
+    n0_0_b -- n0_1_b [style=invis, weight=30];
+    { rank=same;
+      n0_2_a [label="Registration"];
+      n0_2_b [shape=diamond, label="holds", fillcolor="#fbf5e9"];
+      n0_2_c [label="Reservation"];
+      n0_2_a -- n0_2_b [taillabel="0..N"];
+      n0_2_b -- n0_2_c [headlabel="1"];
+      n0_2_c_attr [shape=ellipse, label=<<U>reservation ID</U>>, fillcolor=white];
+      n0_2_c -- n0_2_c_attr;
+    }
+    n0_1_b -- n0_2_b [style=invis, weight=30];
+    { rank=same;
+      n0_3_a [label="Session"];
+      n0_3_b [shape=diamond, label="is booked by", fillcolor="#fbf5e9"];
+      n0_3_c [label="Reservation"];
+      n0_3_a -- n0_3_b [taillabel="0..N"];
+      n0_3_b -- n0_3_c [headlabel="1"];
+      n0_3_a_attr [shape=ellipse, label=<<U>session ID</U>>, fillcolor=white];
+      n0_3_a_attr -- n0_3_a;
+    }
+    n0_2_b -- n0_3_b [style=invis, weight=30];
+    { rank=same;
+      n0_4_a [label="Registration"];
+      n0_4_b [shape=diamond, label="admits", fillcolor="#fbf5e9"];
+      n0_4_c [label="Event entry"];
+      n0_4_a -- n0_4_b [taillabel="0..1"];
+      n0_4_b -- n0_4_c [headlabel="1"];
+      n0_4_c [peripheries=2];
+      n0_4_b [peripheries=2];
+      n0_4_c_attr [shape=ellipse, label=<check-in time>, fillcolor=white];
+      n0_4_c -- n0_4_c_attr;
+    }
+    n0_3_b -- n0_4_b [style=invis, weight=30];
+    { rank=same;
+      n0_5_a [label="Account"];
+      n0_5_b [shape=diamond, label="records", fillcolor="#fbf5e9"];
+      n0_5_c [label="Event entry"];
+      n0_5_a -- n0_5_b [taillabel="0..N"];
+      n0_5_b -- n0_5_c [headlabel="1"];
+      n0_5_c [peripheries=2];
+    }
+    n0_4_b -- n0_5_b [style=invis, weight=30];
+    { rank=same;
+      n0_6_a [label="Reservation"];
+      n0_6_b [shape=diamond, label="admits", fillcolor="#fbf5e9"];
+      n0_6_c [label="Session entry"];
+      n0_6_a -- n0_6_b [taillabel="0..1"];
+      n0_6_b -- n0_6_c [headlabel="1"];
+      n0_6_c [peripheries=2];
+      n0_6_b [peripheries=2];
+      n0_6_c_attr [shape=ellipse, label=<check-in time>, fillcolor=white];
+      n0_6_c -- n0_6_c_attr;
+    }
+    n0_5_b -- n0_6_b [style=invis, weight=30];
+    { rank=same;
+      n0_7_a [label="Account"];
+      n0_7_b [shape=diamond, label="records", fillcolor="#fbf5e9"];
+      n0_7_c [label="Session entry"];
+      n0_7_a -- n0_7_b [taillabel="0..N"];
+      n0_7_b -- n0_7_c [headlabel="1"];
+      n0_7_c [peripheries=2];
+    }
+    n0_6_b -- n0_7_b [style=invis, weight=30];
+  }
+  subgraph cluster_1 {
+    graph [label="Waitlists", sortv=2, fontsize=13, color="#c6d5da", margin=14];
+    { rank=same;
+      n1_0_a [label="Account"];
+      n1_0_b [shape=diamond, label="joins", fillcolor="#fbf5e9"];
+      n1_0_c [label="Waitlist entry"];
+      n1_0_a -- n1_0_b [taillabel="0..N"];
+      n1_0_b -- n1_0_c [headlabel="1"];
+      n1_0_c_attr [shape=ellipse, label=<joined at>, fillcolor=white];
+      n1_0_c -- n1_0_c_attr;
+    }
+    { rank=same;
+      n1_1_a [label="Event"];
+      n1_1_b [shape=diamond, label="has wait", fillcolor="#fbf5e9"];
+      n1_1_c [label="Waitlist entry"];
+      n1_1_a -- n1_1_b [taillabel="0..N"];
+      n1_1_b -- n1_1_c [headlabel="1"];
+    }
+    n1_0_b -- n1_1_b [style=invis, weight=30];
+    { rank=same;
+      n1_2_a [label="Session"];
+      n1_2_b [shape=diamond, label="has wait", fillcolor="#fbf5e9"];
+      n1_2_c [label="Waitlist entry"];
+      n1_2_a -- n1_2_b [taillabel="0..N"];
+      n1_2_b -- n1_2_c [headlabel="0..1"];
+    }
+    n1_1_b -- n1_2_b [style=invis, weight=30];
+  }
 }

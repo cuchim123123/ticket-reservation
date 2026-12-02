@@ -1,59 +1,83 @@
 @startuml
-skinparam backgroundColor #FFFFFF
 skinparam shadowing false
 skinparam defaultFontName Arial
-skinparam defaultFontSize 13
 skinparam ArrowColor #35576A
 skinparam ParticipantBackgroundColor #EBF4F4
-skinparam ClassBackgroundColor #F2F7F8
-skinparam ClassBorderColor #547382
+skinparam ParticipantBorderColor #547382
 hide footbox
-title Physical schema · personal agenda and inbox
+title Personal records and event notifications
 hide circle
-skinparam linetype ortho
-entity users {
- *id : uuid PK
+skinparam linetype polyline
+skinparam nodesep 45
+skinparam ranksep 48
+entity "users\n(reference)" as users {
+  *id : uuid  PK
 }
-entity events {
- *id : uuid PK
+entity "events\n(reference)" as events {
+  *id : uuid  PK
 }
-entity sessions {
- *id : uuid PK
- *event_id : uuid  FK
+entity "sessions\n(reference)" as sessions {
+  *id : uuid  PK
+  *event_id : uuid  FK
 }
-entity event_registrations {
- *id : uuid PK
- *event_id : uuid  FK
+entity "event_registrations\n(reference)" as event_registrations {
+  *id : uuid  PK
+  *event_id : uuid  FK
 }
-entity agenda_items {
- *registration_id : uuid PK [scoped FK]
- *session_id : uuid PK [scoped FK]
- *event_id : uuid [scoped FK]
- *created_at : timestamptz(3) 
+entity "agenda_items" as agenda_items {
+  *registration_id : uuid  PK, scoped FK
+  *session_id : uuid  PK, scoped FK
+  *event_id : uuid  scoped FK
+  {field} *created_at : timestamptz(3)
 }
-entity notifications {
- *id : uuid PK
- *user_id : uuid  FK
- *event_id : uuid  FK [scoped FK]
-  session_id : uuid [scoped FK]
- *type : text 
- *title : text 
- *message : text 
- *created_at : timestamptz(3) 
-  read_at : timestamptz(3) 
+entity "notifications" as notifications {
+  *id : uuid  PK
+  *user_id : uuid  FK
+  *event_id : uuid  FK, scoped FK
+   session_id : uuid  scoped FK
+  *type : text
+  *title : text
+  *message : text
+  {field} *created_at : timestamptz(3)
+  {field}  read_at : timestamptz(3)
+  *dedupe_key : text
+  --
+  {field} UQ (user_id, dedupe_key)
 }
-users ||--o{ events
-events ||--o{ sessions
-events ||--o{ event_registrations
-users ||--o{ event_registrations
+entity "event_subscriptions" as event_subscriptions {
+  *user_id : uuid  FK, PK
+  *event_id : uuid  FK, PK
+  {field} *subscribed_at : timestamptz(3)
+}
+entity "event_reminder_jobs" as event_reminder_jobs {
+  *event_id : uuid  FK, PK
+  {field} *scheduled_start : timestamptz(3)  PK
+  *type : text  PK
+  {field} *due_at : timestamptz(3)
+  {field} *useful_until : timestamptz(3)
+  {field}  completed_at : timestamptz(3)
+}
+entity "archived_action_notifications" as archived_action_notifications {
+   id : uuid
+   user_id : uuid
+   event_id : uuid
+   session_id : uuid
+   type : text
+   title : text
+   message : text
+  {field}  created_at : timestamptz(3)
+  {field}  read_at : timestamptz(3)
+}
 event_registrations ||--o{ agenda_items
 sessions ||--o{ agenda_items
 users ||--o{ notifications
 events ||--o{ notifications
-sessions |o--o{ notifications
+sessions  |o--o{ notifications
+users ||--o{ event_subscriptions
+events ||--o{ event_subscriptions
+events ||--o{ event_reminder_jobs
 legend bottom
-* Required column. Unmarked columns are nullable.
-Repeated PK marks the columns of a composite primary key.
-See the data dictionary for scoped FKs, CHECKs and indexes.
+* Required column     PK Primary key     FK Foreign key     UQ Unique
+Scoped FK pairs the subject ID with event_id to enforce same-event membership.
 endlegend
 @enduml

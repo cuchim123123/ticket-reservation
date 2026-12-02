@@ -1,2 +1,5 @@
 # Diagram source inventory
-PlantUML `.puml` files are editable planning sources; render with PlantUML in the development environment and review line placement, UML notation and consistency against code. PlantUML is not installed here; no claim of rendered validation. Chen `.dot` uses rectangles, diamonds and attribute ellipses; render with Graphviz `dot -Tsvg conceptual-erd.dot -o conceptual-erd.svg`. Conceptual model includes optional features marked in labels. Logical ERD shows relational associations, not migration SQL. UI wireframes are text, not a working prototype.
+
+The numbered SSD, SD and AD files and `logical-erd.puml` include their reviewed sources from the [implementation catalogue](../../docs/06-implementation/models/README.md). Render them within the repository so PlantUML can resolve those relative paths. The catalogue links each figure to its standalone SVG.
+
+The local [conceptual ERD](conceptual-erd.svg) matches the catalogue overview. Render its DOT source with `dot -Tsvg conceptual-erd.dot -o conceptual-erd.svg`. Other files in this directory are historical planning material.

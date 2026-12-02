@@ -1,67 +1,80 @@
 @startuml
-skinparam backgroundColor #FFFFFF
 skinparam shadowing false
 skinparam defaultFontName Arial
-skinparam defaultFontSize 13
 skinparam ArrowColor #35576A
 skinparam ParticipantBackgroundColor #EBF4F4
-skinparam ClassBackgroundColor #F2F7F8
-skinparam ClassBorderColor #547382
+skinparam ParticipantBorderColor #547382
 hide footbox
-title Physical schema · admissions and attendance
+title Registration, reservations, attendance and waitlists
 hide circle
-skinparam linetype ortho
-entity users {
- *id : uuid PK
+skinparam linetype polyline
+skinparam nodesep 45
+skinparam ranksep 48
+entity "users\n(reference)" as users {
+  *id : uuid  PK
 }
-entity events {
- *id : uuid PK
+entity "events\n(reference)" as events {
+  *id : uuid  PK
 }
-entity sessions {
- *id : uuid PK
- *event_id : uuid  FK
+entity "sessions\n(reference)" as sessions {
+  *id : uuid  PK
+  *event_id : uuid  FK
 }
-entity event_registrations {
- *id : uuid PK
- *event_id : uuid  FK
- *attendee_id : uuid  FK
- *code : text UQ
- *status : text =CONFIRMED
- *registered_at : timestamptz(3) 
-  cancelled_at : timestamptz(3) 
+entity "event_registrations" as event_registrations {
+  *id : uuid  PK
+  *event_id : uuid  FK
+  *attendee_id : uuid  FK
+  *code : text  UQ
+  *status : text = 'CONFIRMED'
+  {field} *registered_at : timestamptz(3)
+  {field}  cancelled_at : timestamptz(3)
+  --
+  {field} UQ (id, event_id)
+  {field} UQ (event_id, attendee_id) if confirmed
 }
-entity session_reservations {
- *id : uuid PK
- *event_id : uuid [scoped FK]
- *registration_id : uuid [scoped FK]
- *session_id : uuid [scoped FK]
- *status : text =CONFIRMED
- *reserved_at : timestamptz(3) 
-  cancelled_at : timestamptz(3) 
+entity "session_reservations" as session_reservations {
+  *id : uuid  PK
+  *event_id : uuid  scoped FK
+  *registration_id : uuid  scoped FK
+  *session_id : uuid  scoped FK
+  *status : text = 'CONFIRMED'
+  {field} *reserved_at : timestamptz(3)
+  {field}  cancelled_at : timestamptz(3)
+  --
+  {field} UQ (registration_id, session_id) if confirmed
 }
-entity event_attendance {
- *registration_id : uuid PK FK
- *staff_id : uuid  FK
- *checked_in_at : timestamptz(3) 
+entity "event_attendance" as event_attendance {
+  *registration_id : uuid  PK, FK
+  *staff_id : uuid  FK
+  {field} *checked_in_at : timestamptz(3)
 }
-entity session_attendance {
- *reservation_id : uuid PK FK
- *staff_id : uuid  FK
- *checked_in_at : timestamptz(3) 
+entity "session_attendance" as session_attendance {
+  *reservation_id : uuid  PK, FK
+  *staff_id : uuid  FK
+  {field} *checked_in_at : timestamptz(3)
 }
-users ||--o{ events
-events ||--o{ sessions
-events ||--o{ event_registrations
+entity "waitlist_entries" as waitlist_entries {
+  *event_id : uuid  FK, scoped FK
+   session_id : uuid  scoped FK
+  *attendee_id : uuid  FK
+  {field} *joined_at : timestamptz(3)
+  --
+  {field} UQ (event_id, session_id, attendee_id)
+  {field} NULLS NOT DISTINCT
+}
 users ||--o{ event_registrations
+events ||--o{ event_registrations
 event_registrations ||--o{ session_reservations
 sessions ||--o{ session_reservations
 event_registrations ||--o| event_attendance
-session_reservations ||--o| session_attendance
 users ||--o{ event_attendance
+session_reservations ||--o| session_attendance
 users ||--o{ session_attendance
+events ||--o{ waitlist_entries
+sessions  |o--o{ waitlist_entries
+users ||--o{ waitlist_entries
 legend bottom
-* Required column. Unmarked columns are nullable.
-Repeated PK marks the columns of a composite primary key.
-See the data dictionary for scoped FKs, CHECKs and indexes.
+* Required column     PK Primary key     FK Foreign key     UQ Unique
+Scoped FK pairs the subject ID with event_id to enforce same-event membership.
 endlegend
 @enduml

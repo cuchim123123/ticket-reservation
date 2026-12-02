@@ -1,20 +1,19 @@
 @startuml
-skinparam backgroundColor #FFFFFF
 skinparam shadowing false
 skinparam defaultFontName Arial
-skinparam defaultFontSize 13
 skinparam ArrowColor #35576A
 skinparam ParticipantBackgroundColor #EBF4F4
-skinparam ClassBackgroundColor #F2F7F8
-skinparam ClassBorderColor #547382
+skinparam ParticipantBorderColor #547382
 hide footbox
-title SSD-06   Reserve session
+title SSD-06 · Reserve session
 actor "Attendee" as A
-participant ":ECMS" as E
-A -> E : Reserve session (event, session)
-alt request accepted
- E --> A : confirmed reservation ID
-else denied policy, closed window, full or overlap
- E --> A : reason and preserved prior state
+participant ":ECMS" as S
+A -> S : Reserve a place in a session of this event
+alt eligible and available
+  S --> A : Confirmed reservation ID
+else inaccessible, open admission or booking ineligible
+  S --> A : Explain rejection
+else full, duplicate or overlapping reservation
+  S --> A : Explain booking conflict
 end
 @enduml

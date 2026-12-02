@@ -1,20 +1,17 @@
 @startuml
-skinparam backgroundColor #FFFFFF
 skinparam shadowing false
 skinparam defaultFontName Arial
-skinparam defaultFontSize 13
 skinparam ArrowColor #35576A
 skinparam ParticipantBackgroundColor #EBF4F4
-skinparam ClassBackgroundColor #F2F7F8
-skinparam ClassBorderColor #547382
+skinparam ParticipantBorderColor #547382
 hide footbox
-title SSD-01   Create event
+title SSD-01 · Create event
 actor "Organizer" as A
-participant ":ECMS" as E
-A -> E : Create event (event details and windows)
-alt request accepted
- E --> A : draft event ID and private workspace
-else invalid details or actor
- E --> A : reason and preserved prior state
+participant ":ECMS" as S
+A -> S : Create draft with event details, capacity,\ntime zone and registration dates
+alt valid details and organizer access
+  S --> A : New draft event ID
+else invalid details or access denied
+  S --> A : Explain rejection
 end
 @enduml

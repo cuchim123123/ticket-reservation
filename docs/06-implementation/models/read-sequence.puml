@@ -1,29 +1,35 @@
 @startuml
-skinparam backgroundColor #FFFFFF
 skinparam shadowing false
 skinparam defaultFontName Arial
-skinparam defaultFontSize 13
 skinparam ArrowColor #35576A
 skinparam ParticipantBackgroundColor #EBF4F4
-skinparam ClassBackgroundColor #F2F7F8
-skinparam ClassBorderColor #547382
+skinparam ParticipantBorderColor #547382
 hide footbox
-title FR-20 · report with current owner authority
-boundary ReportController as C
-control ReportQueryHandler as H
-participant "ReportReadPort\n(JdbcReportDao)" as R
-database PostgreSQL as D
-C -> H : handle(query, actor)
-H -> R : forOwner(actor, eid)
-R -> D : scoped event and independent aggregate subqueries
-note over R,D : Check active account, current ORGANIZER and event ownership\nin the snapshot that supplies the counts.
-alt authorized matching event
- D --> R : scoped totals and session rows
- R --> H : ReportView
- H --> C : ReportView
-else hidden or missing
- D --> R : no scoped event
- R --> H : NOT_FOUND
- H --> C : failure mapped to 404
+title Event report · owner-scoped read
+boundary "EventReport\nController" as C
+control "EventReport\nQueryHandler" as H
+participant "JdbcParticipationRead\n(OperationsDao)" as R
+participant "ProjectionSql" as Q
+database PostgreSQL as DB
+C -> H : execute(query)
+H -> R : eventReport(actor, eventId)
+group TransactionRunner.read · repeatable-read snapshot
+  R -> Q : role(actor, ORGANIZER)
+  Q -> DB : read current account and session version
+  break expired session or wrong role
+    R --> H : UNAUTHENTICATED or FORBIDDEN
+    H --> C : propagate failure
+  end
+  R -> Q : one(owned event)
+  Q -> DB : select event by ID and organizer
+  break no owned event found
+    R --> H : NOT_FOUND
+    H --> C : propagate failure
+  end
+  R -> Q : one / rows for totals, session counts and programme
+  Q -> DB : read registrations, reservations,\nattendance and programme
+  R -> R : assemble results with null counts for OPEN sessions
 end
+R --> H : mapped ReportView
+H --> C : ReportView
 @enduml

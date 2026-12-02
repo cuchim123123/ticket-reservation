@@ -1,15 +1,3 @@
 @startuml
-skinparam monochrome true
-skinparam shadowing false
-title Reserved Session Check-in
-start
-:Select session and enter code;
-:Check staff assignment, window and confirmed reservation;
-:Check event attendance;
-if (All conditions satisfied?) then (yes)
-:Record attendance once or return existing;
-else (no)
-:Reject with reason;
-endif
-stop
+!include ../../docs/06-implementation/models/AD-05.puml
 @enduml

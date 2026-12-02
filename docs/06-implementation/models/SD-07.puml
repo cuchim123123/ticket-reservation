@@ -1,64 +1,35 @@
 @startuml
-skinparam backgroundColor #FFFFFF
 skinparam shadowing false
 skinparam defaultFontName Arial
-skinparam defaultFontSize 13
 skinparam ArrowColor #35576A
 skinparam ParticipantBackgroundColor #EBF4F4
-skinparam ClassBackgroundColor #F2F7F8
-skinparam ClassBorderColor #547382
+skinparam ParticipantBorderColor #547382
 hide footbox
-title SD-07   Cancel event registration
-skinparam maxMessageSize 145
-boundary "Registration\nController" as C
-control "Cancel\nEvent\nRegistration\nHandler" as H
-participant "Transaction\nRunner" as T
-participant "Actor\nAccess" as p0
-participant "Registration\nRepository" as p1
-participant "Planning\nFacts" as p2
-participant "Clock" as p3
-participant "Event\nRegistration" as p4
-participant "Reservation\nRepository" as p5
-participant "Session\nReservation" as p6
-participant "Notification\nWriter" as p7
-C -> H : handle(command, actor)
-H -> T : required(work)
-T -> H : execute callback in REQUIRED transaction
-H -> p0 : lockActors(ids)
-p0 --> H : ActorFacts\nactive ATTENDEE
-H -> p1 : eventOf(rid)
-p1 --> H : EventId\nimmutable scope discovery
-H -> p2 : lockEvent(eid)
-p2 --> H : EventFacts\nlifecycle and deadline
-H -> p3 : instant()
-p3 --> H : Instant\none time for parent and children
-H -> p1 : ownedWithAttendance(rid, actor)
-p1 --> H : RegistrationContext\nrestore authorized registration
-H -> p4 : cancel(context, now)
-break first cancellation denied by deadline or attendance
- H --> T : throw CANCELLATION_CLOSED
- T --> H : rollback and propagate
- H --> C : typed rejection
+title SD-07 · Cancel event registration
+boundary "Cancel\nRegistration\nController" as C
+control "Cancel\nRegistration\nHandler" as H
+participant "Actor\nAccess" as A
+participant "Registration\nRepository" as R
+participant "Planning\nFacts" as F
+participant "Attendance\nRepository" as T
+participant "Registration" as D
+participant "Reservation\nRepository" as V
+C -> H : execute(command)
+group TransactionRunner.required · commit on success, roll back on exception
+H -> A : requireRole(actor, ATTENDEE)
+H -> R : registration(id)
+H -> F : lockEvent(parent event ID)
+H -> R : registration(id)
+break attendee does not own registration
+  H --> C : NOT_FOUND
 end
-p4 --> H : Change\nalready cancelled returns unchanged
-opt first cancellation only
-H -> p1 : save(registration)\nonly when changed
-H -> p5 : confirmedChildren(rid)
-p5 --> H : Reservations\nload active children
-loop each confirmed child
-H -> p6 : cancelByParent(now)\neach confirmed child
-H -> p5 : save(reservation)\neach changed child
+opt registration confirmed
+  H -> T : eventAttendance(id)
+  H -> D : cancel(deadline, event status, attended, now)
+  H -> R : save(cancelled registration)
+  H -> V : cancelChildren(id, now)
+  note over V : Clear attendee's session waits for this event.\nCancel confirmed child reservations.
 end
-H -> p7 : cancelled(record, now)\none for parent only
 end
-alt callback finishes successfully
- H --> T : Cancelled
- T --> H : committed result
- H --> C : Cancelled
-else first rejected call or persistence failure
- note over H,T : Stop at the failing call. Later steps do not run.\ndeadline or attendance blocks first cancellation or any write failure throws.
- H --> T : unchecked failure
- T --> H : rolled back, rethrow
- H --> C : failure mapped outside transaction
-end
+H --> C : ID
 @enduml

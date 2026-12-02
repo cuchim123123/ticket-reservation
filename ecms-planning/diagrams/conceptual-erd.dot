@@ -1,80 +1,217 @@
 graph Chen {
-graph [splines=ortho, overlap=false, nodesep=0.5, ranksep=0.8, fontname="DejaVu Sans"];
-node [fontname="DejaVu Sans", fontsize=10]; edge [fontname="DejaVu Sans", fontsize=9];
-e0 [shape=box,label="ROLE"];
-e0a0 [shape=ellipse,label=<<U>code</U>>]; e0 -- e0a0;
-e1 [shape=box,label="USER"];
-e1a0 [shape=ellipse,label=<<U>id</U>>]; e1 -- e1a0;
-e1a1 [shape=ellipse,label="email"]; e1 -- e1a1;
-e1a2 [shape=ellipse,label="display name"]; e1 -- e1a2;
-e1a3 [shape=ellipse,label="active"]; e1 -- e1a3;
-e2 [shape=box,label="EVENT"];
-e2a0 [shape=ellipse,label=<<U>id</U>>]; e2 -- e2a0;
-e2a1 [shape=ellipse,label="title"]; e2 -- e2a1;
-e2a2 [shape=ellipse,label="type"]; e2 -- e2a2;
-e2a3 [shape=ellipse,label="start"]; e2 -- e2a3;
-e2a4 [shape=ellipse,label="end"]; e2 -- e2a4;
-e2a5 [shape=ellipse,label="capacity"]; e2 -- e2a5;
-e2a6 [shape=ellipse,label="status"]; e2 -- e2a6;
-e3 [shape=box,label="VENUE"];
-e3a0 [shape=ellipse,label=<<U>id</U>>]; e3 -- e3a0;
-e3a1 [shape=ellipse,label="name"]; e3 -- e3a1;
-e3a2 [shape=ellipse,label="address"]; e3 -- e3a2;
-e4 [shape=box,label="ROOM"];
-e4a0 [shape=ellipse,label=<<U>id</U>>]; e4 -- e4a0;
-e4a1 [shape=ellipse,label="name"]; e4 -- e4a1;
-e4a2 [shape=ellipse,label="capacity"]; e4 -- e4a2;
-e4a3 [shape=ellipse,label="active"]; e4 -- e4a3;
-e5 [shape=box,label="SPEAKER"];
-e5a0 [shape=ellipse,label=<<U>id</U>>]; e5 -- e5a0;
-e5a1 [shape=ellipse,label="name"]; e5 -- e5a1;
-e5a2 [shape=ellipse,label="bio"]; e5 -- e5a2;
-e5a3 [shape=ellipse,label="active"]; e5 -- e5a3;
-e6 [shape=box,label="SESSION"];
-e6a0 [shape=ellipse,label=<<U>id</U>>]; e6 -- e6a0;
-e6a1 [shape=ellipse,label="title"]; e6 -- e6a1;
-e6a2 [shape=ellipse,label="start"]; e6 -- e6a2;
-e6a3 [shape=ellipse,label="end"]; e6 -- e6a3;
-e6a4 [shape=ellipse,label="admission mode"]; e6 -- e6a4;
-e6a5 [shape=ellipse,label="capacity"]; e6 -- e6a5;
-e6a6 [shape=ellipse,label="status"]; e6 -- e6a6;
-e7 [shape=box,label="REGISTRATION"];
-e7a0 [shape=ellipse,label=<<U>id</U>>]; e7 -- e7a0;
-e7a1 [shape=ellipse,label="code"]; e7 -- e7a1;
-e7a2 [shape=ellipse,label="status"]; e7 -- e7a2;
-e7a3 [shape=ellipse,label="registered at"]; e7 -- e7a3;
-e8 [shape=box,label="RESERVATION"];
-e8a0 [shape=ellipse,label=<<U>id</U>>]; e8 -- e8a0;
-e8a1 [shape=ellipse,label="status"]; e8 -- e8a1;
-e8a2 [shape=ellipse,label="reserved at"]; e8 -- e8a2;
-e9 [shape=box,label="EVENT ATTENDANCE"];
-e9a0 [shape=ellipse,label="checked in at"]; e9 -- e9a0;
-e10 [shape=box,label="SESSION ATTENDANCE"];
-e10a0 [shape=ellipse,label="checked in at"]; e10 -- e10a0;
-e11 [shape=box,label="AGENDA ITEM (Should)"];
-e11a0 [shape=ellipse,label="created at"]; e11 -- e11a0;
-e12 [shape=box,label="NOTIFICATION (Should)"];
-e12a0 [shape=ellipse,label=<<U>id</U>>]; e12 -- e12a0;
-e12a1 [shape=ellipse,label="type"]; e12 -- e12a1;
-e12a2 [shape=ellipse,label="created at"]; e12 -- e12a2;
-e12a3 [shape=ellipse,label="read at"]; e12 -- e12a3;
-r0 [shape=diamond,label="Holds"]; e0 -- r0 [taillabel="1"]; r0 -- e1 [headlabel="N"];
-r1 [shape=diamond,label="Organizes"]; e1 -- r1 [taillabel="1"]; r1 -- e2 [headlabel="N"];
-r2 [shape=diamond,label="Staff assigned"]; e1 -- r2 [taillabel="M"]; r2 -- e2 [headlabel="N"];
-r3 [shape=diamond,label="Contains"]; e3 -- r3 [taillabel="1"]; r3 -- e4 [headlabel="N"];
-r4 [shape=diamond,label="Includes"]; e2 -- r4 [taillabel="1"]; r4 -- e6 [headlabel="N"];
-r5 [shape=diamond,label="Hosts"]; e4 -- r5 [taillabel="0..1"]; r5 -- e6 [headlabel="N"];
-r6 [shape=diamond,label="Presents"]; e5 -- r6 [taillabel="M"]; r6 -- e6 [headlabel="N"];
-r7 [shape=diamond,label="Makes"]; e1 -- r7 [taillabel="1"]; r7 -- e7 [headlabel="N"];
-r8 [shape=diamond,label="Receives"]; e2 -- r8 [taillabel="1"]; r8 -- e7 [headlabel="N"];
-r9 [shape=diamond,label="Has"]; e7 -- r9 [taillabel="1"]; r9 -- e8 [headlabel="N"];
-r10 [shape=diamond,label="For"]; e6 -- r10 [taillabel="1"]; r10 -- e8 [headlabel="N"];
-r11 [shape=diamond,label="Records"]; e7 -- r11 [taillabel="1"]; r11 -- e9 [headlabel="0..1"];
-r12 [shape=diamond,label="Records"]; e8 -- r12 [taillabel="1"]; r12 -- e10 [headlabel="0..1"];
-r13 [shape=diamond,label="Checks event"]; e1 -- r13 [taillabel="1"]; r13 -- e9 [headlabel="N"];
-r14 [shape=diamond,label="Checks session"]; e1 -- r14 [taillabel="1"]; r14 -- e10 [headlabel="N"];
-r15 [shape=diamond,label="Saves"]; e7 -- r15 [taillabel="1"]; r15 -- e11 [headlabel="N"];
-r16 [shape=diamond,label="References"]; e6 -- r16 [taillabel="1"]; r16 -- e11 [headlabel="N"];
-r17 [shape=diamond,label="Receives notice"]; e1 -- r17 [taillabel="1"]; r17 -- e12 [headlabel="N"];
-r18 [shape=diamond,label="Concerns"]; e2 -- r18 [taillabel="1"]; r18 -- e12 [headlabel="N"];
+  graph [label="ECMS business relationships\nMin..max at each entity gives its participation in that relationship", labelloc=t, fontname=Arial, fontsize=16, bgcolor=white, pad=0.22, nodesep=0.60, ranksep=0.15, splines=line, pack=true, packmode="array_u2"];
+  node [shape=box, fontname=Arial, fontsize=12, color="#547382", style=filled, fillcolor="#edf5f5", margin="0.10,0.06"];
+  edge [fontname=Arial, fontsize=10, color="#547382", labeldistance=1.65, labelangle=32];
+  subgraph cluster_0 {
+    graph [label="Programme", sortv=1, fontsize=13, color="#c6d5da", margin=14];
+    { rank=same;
+      n0_0_a [label="Role"];
+      n0_0_b [shape=diamond, label="classifies", fillcolor="#fbf5e9"];
+      n0_0_c [label="Account"];
+      n0_0_a -- n0_0_b [taillabel="0..N"];
+      n0_0_b -- n0_0_c [headlabel="1"];
+    }
+    { rank=same;
+      n0_1_a [label="Account"];
+      n0_1_b [shape=diamond, label="organizes", fillcolor="#fbf5e9"];
+      n0_1_c [label="Event"];
+      n0_1_a -- n0_1_b [taillabel="0..N"];
+      n0_1_b -- n0_1_c [headlabel="1"];
+    }
+    n0_0_b -- n0_1_b [style=invis, weight=30];
+    { rank=same;
+      n0_2_a [label="Account"];
+      n0_2_b [shape=diamond, label="staffs", fillcolor="#fbf5e9"];
+      n0_2_c [label="Event"];
+      n0_2_a -- n0_2_b [taillabel="0..N"];
+      n0_2_b -- n0_2_c [headlabel="0..N"];
+    }
+    n0_1_b -- n0_2_b [style=invis, weight=30];
+    { rank=same;
+      n0_3_a [label="Event"];
+      n0_3_b [shape=diamond, label="has cover", fillcolor="#fbf5e9"];
+      n0_3_c [label="Cover"];
+      n0_3_a -- n0_3_b [taillabel="0..1"];
+      n0_3_b -- n0_3_c [headlabel="1"];
+      n0_3_c [peripheries=2];
+      n0_3_b [peripheries=2];
+    }
+    n0_2_b -- n0_3_b [style=invis, weight=30];
+    { rank=same;
+      n0_4_a [label="Event"];
+      n0_4_b [shape=diamond, label="includes", fillcolor="#fbf5e9"];
+      n0_4_c [label="Session"];
+      n0_4_a -- n0_4_b [taillabel="0..N"];
+      n0_4_b -- n0_4_c [headlabel="1"];
+    }
+    n0_3_b -- n0_4_b [style=invis, weight=30];
+    { rank=same;
+      n0_5_a [label="Venue"];
+      n0_5_b [shape=diamond, label="contains", fillcolor="#fbf5e9"];
+      n0_5_c [label="Room"];
+      n0_5_a -- n0_5_b [taillabel="0..N"];
+      n0_5_b -- n0_5_c [headlabel="1"];
+    }
+    n0_4_b -- n0_5_b [style=invis, weight=30];
+    { rank=same;
+      n0_6_a [label="Room"];
+      n0_6_b [shape=diamond, label="hosts", fillcolor="#fbf5e9"];
+      n0_6_c [label="Session"];
+      n0_6_a -- n0_6_b [taillabel="0..N"];
+      n0_6_b -- n0_6_c [headlabel="0..1"];
+    }
+    n0_5_b -- n0_6_b [style=invis, weight=30];
+    { rank=same;
+      n0_7_a [label="Speaker"];
+      n0_7_b [shape=diamond, label="presents", fillcolor="#fbf5e9"];
+      n0_7_c [label="Session"];
+      n0_7_a -- n0_7_b [taillabel="0..N"];
+      n0_7_b -- n0_7_c [headlabel="0..N"];
+    }
+    n0_6_b -- n0_7_b [style=invis, weight=30];
+  }
+  subgraph cluster_1 {
+    graph [label="Admission", sortv=2, fontsize=13, color="#c6d5da", margin=14];
+    { rank=same;
+      n1_0_a [label="Account"];
+      n1_0_b [shape=diamond, label="makes", fillcolor="#fbf5e9"];
+      n1_0_c [label="Registration"];
+      n1_0_a -- n1_0_b [taillabel="0..N"];
+      n1_0_b -- n1_0_c [headlabel="1"];
+    }
+    { rank=same;
+      n1_1_a [label="Event"];
+      n1_1_b [shape=diamond, label="receives", fillcolor="#fbf5e9"];
+      n1_1_c [label="Registration"];
+      n1_1_a -- n1_1_b [taillabel="0..N"];
+      n1_1_b -- n1_1_c [headlabel="1"];
+    }
+    n1_0_b -- n1_1_b [style=invis, weight=30];
+    { rank=same;
+      n1_2_a [label="Registration"];
+      n1_2_b [shape=diamond, label="holds", fillcolor="#fbf5e9"];
+      n1_2_c [label="Reservation"];
+      n1_2_a -- n1_2_b [taillabel="0..N"];
+      n1_2_b -- n1_2_c [headlabel="1"];
+    }
+    n1_1_b -- n1_2_b [style=invis, weight=30];
+    { rank=same;
+      n1_3_a [label="Session"];
+      n1_3_b [shape=diamond, label="is booked by", fillcolor="#fbf5e9"];
+      n1_3_c [label="Reservation"];
+      n1_3_a -- n1_3_b [taillabel="0..N"];
+      n1_3_b -- n1_3_c [headlabel="1"];
+    }
+    n1_2_b -- n1_3_b [style=invis, weight=30];
+    { rank=same;
+      n1_4_a [label="Registration"];
+      n1_4_b [shape=diamond, label="admits", fillcolor="#fbf5e9"];
+      n1_4_c [label="Event entry"];
+      n1_4_a -- n1_4_b [taillabel="0..1"];
+      n1_4_b -- n1_4_c [headlabel="1"];
+      n1_4_c [peripheries=2];
+      n1_4_b [peripheries=2];
+    }
+    n1_3_b -- n1_4_b [style=invis, weight=30];
+    { rank=same;
+      n1_5_a [label="Account"];
+      n1_5_b [shape=diamond, label="records", fillcolor="#fbf5e9"];
+      n1_5_c [label="Event entry"];
+      n1_5_a -- n1_5_b [taillabel="0..N"];
+      n1_5_b -- n1_5_c [headlabel="1"];
+      n1_5_c [peripheries=2];
+    }
+    n1_4_b -- n1_5_b [style=invis, weight=30];
+    { rank=same;
+      n1_6_a [label="Reservation"];
+      n1_6_b [shape=diamond, label="admits", fillcolor="#fbf5e9"];
+      n1_6_c [label="Session entry"];
+      n1_6_a -- n1_6_b [taillabel="0..1"];
+      n1_6_b -- n1_6_c [headlabel="1"];
+      n1_6_c [peripheries=2];
+      n1_6_b [peripheries=2];
+    }
+    n1_5_b -- n1_6_b [style=invis, weight=30];
+    { rank=same;
+      n1_7_a [label="Account"];
+      n1_7_b [shape=diamond, label="records", fillcolor="#fbf5e9"];
+      n1_7_c [label="Session entry"];
+      n1_7_a -- n1_7_b [taillabel="0..N"];
+      n1_7_b -- n1_7_c [headlabel="1"];
+      n1_7_c [peripheries=2];
+    }
+    n1_6_b -- n1_7_b [style=invis, weight=30];
+  }
+  subgraph cluster_2 {
+    graph [label="Waitlists", sortv=3, fontsize=13, color="#c6d5da", margin=14];
+    { rank=same;
+      n2_0_a [label="Account"];
+      n2_0_b [shape=diamond, label="joins", fillcolor="#fbf5e9"];
+      n2_0_c [label="Waitlist entry"];
+      n2_0_a -- n2_0_b [taillabel="0..N"];
+      n2_0_b -- n2_0_c [headlabel="1"];
+    }
+    { rank=same;
+      n2_1_a [label="Event"];
+      n2_1_b [shape=diamond, label="has wait", fillcolor="#fbf5e9"];
+      n2_1_c [label="Waitlist entry"];
+      n2_1_a -- n2_1_b [taillabel="0..N"];
+      n2_1_b -- n2_1_c [headlabel="1"];
+    }
+    n2_0_b -- n2_1_b [style=invis, weight=30];
+    { rank=same;
+      n2_2_a [label="Session"];
+      n2_2_b [shape=diamond, label="has wait", fillcolor="#fbf5e9"];
+      n2_2_c [label="Waitlist entry"];
+      n2_2_a -- n2_2_b [taillabel="0..N"];
+      n2_2_b -- n2_2_c [headlabel="0..1"];
+    }
+    n2_1_b -- n2_2_b [style=invis, weight=30];
+  }
+  subgraph cluster_3 {
+    graph [label="Personal records", sortv=4, fontsize=13, color="#c6d5da", margin=14];
+    { rank=same;
+      n3_0_a [label="Registration"];
+      n3_0_b [shape=diamond, label="saves", fillcolor="#fbf5e9"];
+      n3_0_c [label="Agenda item"];
+      n3_0_a -- n3_0_b [taillabel="0..N"];
+      n3_0_b -- n3_0_c [headlabel="1"];
+      n3_0_c [peripheries=2];
+      n3_0_b [peripheries=2];
+    }
+    { rank=same;
+      n3_1_a [label="Session"];
+      n3_1_b [shape=diamond, label="appears in", fillcolor="#fbf5e9"];
+      n3_1_c [label="Agenda item"];
+      n3_1_a -- n3_1_b [taillabel="0..N"];
+      n3_1_b -- n3_1_c [headlabel="1"];
+      n3_1_c [peripheries=2];
+      n3_1_b [peripheries=2];
+    }
+    n3_0_b -- n3_1_b [style=invis, weight=30];
+    { rank=same;
+      n3_2_a [label="Account"];
+      n3_2_b [shape=diamond, label="subscribes to", fillcolor="#fbf5e9"];
+      n3_2_c [label="Event"];
+      n3_2_a -- n3_2_b [taillabel="0..N"];
+      n3_2_b -- n3_2_c [headlabel="0..N"];
+    }
+    n3_1_b -- n3_2_b [style=invis, weight=30];
+    { rank=same;
+      n3_3_a [label="Account"];
+      n3_3_b [shape=diamond, label="receives", fillcolor="#fbf5e9"];
+      n3_3_c [label="Notification"];
+      n3_3_a -- n3_3_b [taillabel="0..N"];
+      n3_3_b -- n3_3_c [headlabel="1"];
+    }
+    n3_2_b -- n3_3_b [style=invis, weight=30];
+    { rank=same;
+      n3_4_a [label="Event"];
+      n3_4_b [shape=diamond, label="is subject of", fillcolor="#fbf5e9"];
+      n3_4_c [label="Notification"];
+      n3_4_a -- n3_4_b [taillabel="0..N"];
+      n3_4_b -- n3_4_c [headlabel="1"];
+    }
+    n3_3_b -- n3_4_b [style=invis, weight=30];
+  }
 }

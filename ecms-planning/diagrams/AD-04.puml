@@ -1,14 +1,3 @@
 @startuml
-skinparam monochrome true
-skinparam shadowing false
-title Cancel Event Registration
-start
-:Request cancellation;
-:Check ownership, deadline and attendance;
-if (All conditions satisfied?) then (yes)
-:Cancel registration and dependent reservations;
-else (no)
-:Reject with reason;
-endif
-stop
+!include ../../docs/06-implementation/models/AD-04.puml
 @enduml

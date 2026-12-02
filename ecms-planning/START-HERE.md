@@ -1,6 +1,6 @@
 # ECMS agent handoff — audited v1.0 + mandatory review addendum (v1.1)
 
-This bundle preserves all 36 original v1.0 files unchanged. It adds this entry point, REVIEW-AND-BASELINE-ADDENDUM.md, AGENT-EXECUTION.md and the supplied examination rubric. The addendum proposes/clarifies delegated implementation decisions; it overrides conflicting details in the original documents and diagrams for implementation. It does not change approved GOV-001 B, BA-001 B, DEC-001 B or DEC-002 B. No software has been implemented or tested by this review.
+This handoff records the v1.0 planning baseline and its review addendum. For implementation-aligned ERDs, SSDs, SDs and ADs, see the [diagram inventory](diagrams/README.md). The original planning review added this entry point, REVIEW-AND-BASELINE-ADDENDUM.md, AGENT-EXECUTION.md and the supplied examination rubric. The addendum clarified delegated implementation decisions under GOV-001 B, BA-001 B, DEC-001 B and DEC-002 B.
 
 Read in this order:
 1. REVIEW-AND-BASELINE-ADDENDUM.md (normative corrections and pre-code gates).

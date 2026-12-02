@@ -1,63 +1,42 @@
 @startuml
-skinparam backgroundColor #FFFFFF
 skinparam shadowing false
 skinparam defaultFontName Arial
-skinparam defaultFontSize 13
 skinparam ArrowColor #35576A
 skinparam ParticipantBackgroundColor #EBF4F4
-skinparam ClassBackgroundColor #F2F7F8
-skinparam ClassBorderColor #547382
+skinparam ParticipantBorderColor #547382
 hide footbox
-title SD-08   Check in reserved session
-skinparam maxMessageSize 145
-boundary "Check\nIn\nController" as C
+title SD-08 · Check in at reserved session
+boundary "Check\nIn\nSession\nController" as C
 control "Check\nIn\nSession\nHandler" as H
-participant "Transaction\nRunner" as T
-participant "Actor\nAccess" as p0
-participant "Planning\nFacts" as p1
-participant "Clock" as p2
-participant "Registration\nRepository" as p3
-participant "Reservation\nRepository" as p4
-participant "Attendance\nRepository" as p5
-participant "Attendance\nPolicy" as p6
-C -> H : handle(command, actor)
-H -> T : required(work)
-T -> H : execute callback in REQUIRED transaction
-H -> p0 : lockActors(ids)
-p0 --> H : ActorFacts\nactive STAFF
-H -> p1 : lockEvent(eid)
-p1 --> H : EventFacts\nstaff scope mutex
-H -> p1 : requireAssignment(eid, actor)\ncurrent staff membership
-H -> p2 : instant()
-p2 --> H : Instant\none admission timestamp
-H -> p1 : sessionFacts(eid, sid)
-p1 --> H : SessionFacts\nscheduled reserved session
-H -> p3 : confirmedByCode(eid, code)
-p3 --> H : RegistrationRef\nsame event only
-H -> p4 : confirmedFor(parent, sid)
-p4 --> H : ReservationRef\nconfirmed in selected session
-H -> p5 : eventAttendance(rid)
-p5 --> H : OptionalAttendance\nrequired prior attendance
-H -> p5 : sessionAttendance(booking)
-p5 --> H : OptionalAttendance\nexisting row before window
-H -> p6 : sessionDecision(context, now)
-p6 --> H : AttendanceDecision\nexisting or eligible first entry
-break missing prerequisite or first check-in window closed
- H --> T : throw EVENT_CHECK_IN_REQUIRED / CHECK_IN_WINDOW_CLOSED
- T --> H : rollback and propagate
- H --> C : typed rejection
+participant "Actor\nAccess" as A
+participant "Planning\nFacts" as F
+participant "Registration\nRepository" as R
+participant "Attendance\nRepository" as T
+participant "Reservation\nRepository" as V
+participant "Attendance\nPolicy" as P
+C -> H : execute(command)
+group TransactionRunner.required · commit on success, roll back on exception
+H -> A : requireRole(actor, STAFF)
+H -> F : lockEvent(eventId)
+H -> F : assigned(eventId, actor.id)
+break staff assignment missing
+  H --> C : NOT_FOUND
 end
-opt first valid check-in only
-H -> p5 : insertSession(record)\nonly on RECORDED
+H -> R : byCode(eventId, normalized code)
+note right of H : Require confirmed registration.
+H -> T : eventAttendance(registrationId)
+H -> F : session(eventId, sessionId)
+note right of H : Require scheduled, reservation-required session.
+H -> V : booking(registrationId, sessionId)
+note right of H : Require confirmed booking and event attendance.
+H -> T : sessionAttendance(reservationId)
+alt first session entry
+  H -> P : firstEntry(event status, session start, end, now)
+  H -> T : sessionCheckIn(reservationId, staffId, now)
+else existing entry
+  note right of H : Reuse original time.
 end
-alt callback finishes successfully
- H --> T : CheckInResult
- T --> H : committed result
- H --> C : CheckInResult
-else first rejected call or persistence failure
- note over H,T : Stop at the failing call. Later steps do not run.\nwrong code or linkage, absent event attendance or closed window or any write failure throws.
- H --> T : unchecked failure
- T --> H : rolled back, rethrow
- H --> C : failure mapped outside transaction
+H -> R : attendeeName(registrationId)
 end
+H --> C : CheckInResult
 @enduml

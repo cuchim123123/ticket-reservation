@@ -1,58 +1,28 @@
 @startuml
-skinparam backgroundColor #FFFFFF
 skinparam shadowing false
 skinparam defaultFontName Arial
-skinparam defaultFontSize 13
 skinparam ArrowColor #35576A
 skinparam ParticipantBackgroundColor #EBF4F4
-skinparam ClassBackgroundColor #F2F7F8
-skinparam ClassBorderColor #547382
+skinparam ParticipantBorderColor #547382
 hide footbox
-title SD-11   Cancel session
-skinparam maxMessageSize 145
-boundary "Schedule\nController" as C
+title SD-11 · Cancel session
+boundary "Cancel\nSession\nController" as C
 control "Cancel\nSession\nHandler" as H
-participant "Transaction\nRunner" as T
-participant "Actor\nAccess" as p0
-participant "Event\nRepository" as p1
-participant "Event" as p2
-participant "Session\nRepository" as p3
-participant "Allocation\nAccess" as p4
-participant "Clock" as p5
-participant "Session" as p6
-participant "Participation\nImpact" as p7
-C -> H : handle(command, actor)
-H -> T : required(work)
-T -> H : execute callback in REQUIRED transaction
-H -> p0 : lockActors(ids)
-p0 --> H : ActorFacts\nactive ORGANIZER
-H -> p1 : lockEvent(id)
-p1 --> H : Event\nevent and scope
-H -> p2 : requireOwner(actor)\nincluding repeated request
-H -> p3 : loadInEvent(eid, sid)
-p3 --> H : Session\nrestore allocation
-H -> p4 : lockResources(resources)\ncurrent room and speakers
-H -> p5 : instant()
-p5 --> H : Instant\nsingle instant
-H -> p6 : cancel(event, now)
-break selected session has started
- H --> T : throw INVALID_STATE
- T --> H : rollback and propagate
- H --> C : typed rejection
+participant "Actor\nAccess" as A
+participant "Planning\nStore" as S
+participant "Session" as D
+participant "Participation\nImpact" as I
+C -> H : execute(command)
+group TransactionRunner.required · commit on success, roll back on exception
+H -> A : lockOwned(actor, eventId, store)
+A --> H : owned, locked event
+H -> S : session(eventId, sessionId)
+H -> S : lockAllocations(allocated room, speakers)
+H -> D : cancel(event, now)
+opt first cancellation
+  H -> S : save(session)
+  H -> I : cancelSession(eventId, sessionId, wasPublic, now)
 end
-p6 --> H : Change\ndraft/future or unchanged
-opt first cancellation only
-H -> p3 : save(session)\nonly on first cancellation
-H -> p7 : cancelSessionParticipation(eid, sid, now)\nactive reservations and public-session notices
 end
-alt callback finishes successfully
- H --> T : Cancelled
- T --> H : committed result
- H --> C : Cancelled
-else first rejected call or persistence failure
- note over H,T : Stop at the failing call. Later steps do not run.\nstarted session or failed cascade or any write failure throws.
- H --> T : unchecked failure
- T --> H : rolled back, rethrow
- H --> C : failure mapped outside transaction
-end
+H --> C : ID
 @enduml

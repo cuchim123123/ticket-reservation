@@ -1,40 +1,46 @@
 @startuml
-skinparam backgroundColor #FFFFFF
 skinparam shadowing false
 skinparam defaultFontName Arial
-skinparam defaultFontSize 13
 skinparam ArrowColor #35576A
 skinparam ParticipantBackgroundColor #EBF4F4
-skinparam ClassBackgroundColor #F2F7F8
-skinparam ClassBorderColor #547382
+skinparam ParticipantBorderColor #547382
 hide footbox
-title Check in at reserved session
-|Event staff|
+title AD-05 · Check in at reserved session
+|Staff|
 start
-:Enter code at selected session desk;
+:Select event and reserved session, then submit code;
 |ECMS|
-if (Current assignment and valid record linkage?) then (yes)
-else (no)
- :Deny without revealing participant data;
- stop
-endif
-if (Confirmed reservation and prior event attendance?) then (yes)
-else (no)
- :Explain missing admission prerequisite;
- stop
-endif
-if (Attendance already exists?) then (yes)
- :Return original attendance instant;
-else (no)
- :Check first-entry state and window;
- if (Window open?) then (yes)
-  :Insert immutable attendance;
- else (no)
-  :Return closed-window reason;
+if (Active staff assigned to selected event?) then (no)
+  :Deny access;
   stop
- endif
+else (yes)
 endif
-|Event staff|
-:Read desk outcome;
+if (Code matches a confirmed registration\nin that event?) then (no)
+  :Report invalid code;
+  stop
+else (yes)
+endif
+if (Scheduled reserved session in this event\nand confirmed booking for the registration?) then (no)
+  :Explain booking requirement;
+  stop
+else (yes)
+endif
+if (Already checked in to the event?) then (no)
+  :Request event check-in first;
+  stop
+else (yes)
+endif
+if (First session entry?) then (no)
+  :Return existing attendance and original time;
+  stop
+else (yes)
+endif
+if (Event published or ongoing, from 30 minutes\nbefore session start until just before its end?) then (no)
+  :Report closed check-in;
+  stop
+else (yes)
+endif
+:Record staff and check-in time for the reservation;
+:Return recorded outcome and attendee details;
 stop
 @enduml

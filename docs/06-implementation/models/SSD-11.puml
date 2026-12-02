@@ -1,20 +1,17 @@
 @startuml
-skinparam backgroundColor #FFFFFF
 skinparam shadowing false
 skinparam defaultFontName Arial
-skinparam defaultFontSize 13
 skinparam ArrowColor #35576A
 skinparam ParticipantBackgroundColor #EBF4F4
-skinparam ClassBackgroundColor #F2F7F8
-skinparam ClassBorderColor #547382
+skinparam ParticipantBorderColor #547382
 hide footbox
-title SSD-11   Cancel session
+title SSD-11 · Cancel session
 actor "Organizer" as A
-participant ":ECMS" as E
-A -> E : Cancel session (event, session)
-alt request accepted
- E --> A : cancelled session and updated booking status
-else started session or failed cascade
- E --> A : reason and preserved prior state
+participant ":ECMS" as S
+A -> S : Cancel session in event
+alt already cancelled, or editable event and session
+  S --> A : Session ID and cancelled status
+else inaccessible or cancellation closed
+  S --> A : Explain rejection
 end
 @enduml

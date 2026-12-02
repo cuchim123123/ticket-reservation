@@ -1,20 +1,19 @@
 @startuml
-skinparam backgroundColor #FFFFFF
 skinparam shadowing false
 skinparam defaultFontName Arial
-skinparam defaultFontSize 13
 skinparam ArrowColor #35576A
 skinparam ParticipantBackgroundColor #EBF4F4
-skinparam ClassBackgroundColor #F2F7F8
-skinparam ClassBorderColor #547382
+skinparam ParticipantBorderColor #547382
 hide footbox
-title SSD-09   Check in event
+title SSD-09 · Check in at event
 actor "Assigned staff" as A
-participant ":ECMS" as E
-A -> E : Check in event (event, code)
-alt request accepted
- E --> A : recorded or existing event check-in, with original time
-else unknown code or outside admission window
- E --> A : reason and preserved prior state
+participant ":ECMS" as S
+A -> S : Check in to selected event with registration code
+alt eligible first entry
+  S --> A : Recorded, check-in time, attendee name\nand registration ID
+else eligible record already checked in
+  S --> A : Existing, original time, attendee name\nand registration ID
+else invalid assignment, admission or first-entry window
+  S --> A : Explain rejection
 end
 @enduml
