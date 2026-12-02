@@ -25,6 +25,7 @@ import { useState } from "react";
 import { useApp, useAction, useRead } from "./state";
 import { isDemo, demo } from "../api/client";
 import { Confirm, Empty, ErrorMessage } from "../shared/ui";
+import { BrandIcon, BrandIconCredit } from "../shared/BrandIcon";
 import { date, time } from "../shared/time";
 import type { Role } from "../api/contracts/types";
 import { Login, UsersPage } from "../features/access/Access";
@@ -117,12 +118,7 @@ function ShellContent() {
       </a>
       <aside className={"sidebar " + (mobile ? "expanded" : "")}>
         <Link className="brand" to={user ? home(user.role) : "/events"}>
-          <span className="brand-mark">
-            <span />
-            <span />
-            <span />
-            <span />
-          </span>
+          <BrandIcon />
           ecms<span className="brand-period">.</span>
         </Link>
         <span className="sidebar-label">
@@ -253,6 +249,7 @@ function ShellContent() {
         </main>
         <footer className="app-footer">
           <span>ECMS · A space for shared ideas</span>
+          <BrandIconCredit />
         </footer>
       </div>
     </div>

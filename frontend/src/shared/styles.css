@@ -189,22 +189,8 @@ label {
   color: #76a16b;
 }
 .brand-mark {
-  display: grid;
-  grid-template-columns: 10px 10px;
-  gap: 3px;
-  transform: rotate(-6deg);
+  flex: none;
   margin-right: 12px;
-}
-.brand-mark span {
-  height: 10px;
-  background: #26725f;
-  border-radius: 2px;
-}
-.brand-mark span:nth-child(2) {
-  background: #b1ce9e;
-}
-.brand-mark span:nth-child(3) {
-  background: #8db483;
 }
 .sidebar-label {
   font-size: 0.75rem;
@@ -339,10 +325,16 @@ main {
 .app-footer {
   padding: 18px 42px;
   display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
   justify-content: space-between;
   font-size: 0.7rem;
   color: #7b8c82;
   border-top: 1px solid var(--line);
+}
+.brand-icon-credit {
+  color: var(--muted);
+  text-decoration: underline;
 }
 .page-title {
   display: flex;
@@ -1694,9 +1686,6 @@ dialog::backdrop {
 .login-story .brand {
   color: white;
 }
-.login-story .brand-mark span {
-  background: #b7cd91;
-}
 .login-story > div {
   max-width: 420px;
   margin: 70px 0;
@@ -1763,6 +1752,11 @@ dialog::backdrop {
   margin-left: auto;
   font-size: 0.75rem;
   color: #71836f;
+}
+.login-footer {
+  margin-top: 24px;
+  font-size: 0.7rem;
+  text-align: center;
 }
 .login-inner {
   width: 100%;

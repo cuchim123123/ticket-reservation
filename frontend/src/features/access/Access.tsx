@@ -10,6 +10,7 @@ import { useAction, useApp, useRead } from "../../app/state";
 import { home } from "../../app/App";
 import { demo } from "../../api/client";
 import { roles, type User, type UserInput } from "../../api/contracts/types";
+import { BrandIcon, BrandIconCredit } from "../../shared/BrandIcon";
 import {
   Empty,
   ErrorMessage,
@@ -43,12 +44,7 @@ export function Login() {
     <div className="login-page">
       <section className="login-story">
         <Link className="brand light" to="/events">
-          <span className="brand-mark">
-            <span />
-            <span />
-            <span />
-            <span />
-          </span>
+          <BrandIcon />
           ecms.
         </Link>
         <div>
@@ -165,6 +161,9 @@ export function Login() {
             </div>
           )}
         </div>
+        <footer className="login-footer">
+          <BrandIconCredit />
+        </footer>
       </section>
     </div>
   );
