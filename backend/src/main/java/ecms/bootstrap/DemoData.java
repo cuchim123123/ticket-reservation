@@ -3,11 +3,11 @@ package ecms.bootstrap;
 import static ecms.infrastructure.Sql.time;
 
 import com.fasterxml.jackson.databind.*;
-import ecms.identity.application.PasswordHasher;
-import ecms.planning.application.EventLifecycleObserver;
-import ecms.planning.application.model.EventCover;
-import ecms.planning.application.ports.repositories.EventCoverRepository;
-import ecms.planning.presentation.http.dto.CoverUpload;
+import ecms.modules.identity.application.PasswordHasher;
+import ecms.modules.planning.application.EventLifecycleObserver;
+import ecms.modules.planning.application.model.EventCover;
+import ecms.modules.planning.application.ports.repositories.EventCoverRepository;
+import ecms.modules.planning.presentation.http.dto.CoverUpload;
 import ecms.shared.TransactionRunner;
 import java.time.Clock;
 import java.time.Duration;

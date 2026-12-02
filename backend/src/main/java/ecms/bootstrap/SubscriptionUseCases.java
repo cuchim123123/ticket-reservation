@@ -1,13 +1,13 @@
 package ecms.bootstrap;
 
-import ecms.participation.application.*;
-import ecms.participation.application.commands.subscribetoevent.*;
-import ecms.participation.application.commands.unsubscribefromevent.*;
-import ecms.participation.application.ports.dao.RegistrationGroupsDao;
-import ecms.participation.application.ports.repositories.SubscriptionRepository;
-import ecms.participation.application.queries.groupedregistrations.GroupedRegistrationsQueryHandler;
-import ecms.participation.application.queries.listsubscribedevents.*;
-import ecms.planning.infrastructure.persistence.dao.JdbcPlanningRead;
+import ecms.modules.participation.application.*;
+import ecms.modules.participation.application.commands.subscribetoevent.*;
+import ecms.modules.participation.application.commands.unsubscribefromevent.*;
+import ecms.modules.participation.application.ports.dao.RegistrationGroupsDao;
+import ecms.modules.participation.application.ports.repositories.SubscriptionRepository;
+import ecms.modules.participation.application.queries.groupedregistrations.GroupedRegistrationsQueryHandler;
+import ecms.modules.participation.application.queries.listsubscribedevents.*;
+import ecms.modules.planning.infrastructure.persistence.dao.JdbcPlanningRead;
 import ecms.shared.TransactionRunner;
 import java.time.Clock;
 import org.springframework.context.annotation.*;

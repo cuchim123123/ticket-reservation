@@ -3,10 +3,10 @@ package ecms;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-import ecms.identity.application.*;
-import ecms.identity.application.commands.login.*;
-import ecms.identity.application.ports.repositories.AccountStore;
-import ecms.identity.domain.entities.Account;
+import ecms.modules.identity.application.*;
+import ecms.modules.identity.application.commands.login.*;
+import ecms.modules.identity.application.ports.repositories.AccountStore;
+import ecms.modules.identity.domain.entities.Account;
 import ecms.shared.BusinessFailure;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicLong;

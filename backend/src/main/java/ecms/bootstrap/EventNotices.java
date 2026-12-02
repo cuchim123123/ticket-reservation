@@ -1,15 +1,15 @@
 package ecms.bootstrap;
 
-import ecms.participation.application.ActorAccess;
-import ecms.participation.application.EventNoticeObserver;
-import ecms.participation.application.commands.markallnoticesread.MarkAllNoticesReadHandler;
-import ecms.participation.application.commands.marknoticesread.MarkNoticesReadHandler;
-import ecms.participation.application.ports.dao.InboxDao;
-import ecms.participation.application.ports.repositories.EventNoticeRepository;
-import ecms.participation.application.ports.repositories.InboxRepository;
-import ecms.participation.application.queries.inbox.InboxQueryHandler;
-import ecms.participation.application.queries.unreadcount.UnreadCountQueryHandler;
-import ecms.planning.application.EventLifecycleObserver;
+import ecms.modules.participation.application.ActorAccess;
+import ecms.modules.participation.application.EventNoticeObserver;
+import ecms.modules.participation.application.commands.markallnoticesread.MarkAllNoticesReadHandler;
+import ecms.modules.participation.application.commands.marknoticesread.MarkNoticesReadHandler;
+import ecms.modules.participation.application.ports.dao.InboxDao;
+import ecms.modules.participation.application.ports.repositories.EventNoticeRepository;
+import ecms.modules.participation.application.ports.repositories.InboxRepository;
+import ecms.modules.participation.application.queries.inbox.InboxQueryHandler;
+import ecms.modules.participation.application.queries.unreadcount.UnreadCountQueryHandler;
+import ecms.modules.planning.application.EventLifecycleObserver;
 import ecms.shared.TransactionRunner;
 import java.time.Clock;
 import org.springframework.context.annotation.*;

@@ -1,17 +1,17 @@
 package ecms.bootstrap;
 
-import ecms.identity.application.ActiveReferences;
-import ecms.identity.application.LoginAttempts;
-import ecms.identity.application.PasswordHasher;
-import ecms.identity.application.commands.createaccount.CreateAccountHandler;
-import ecms.identity.application.commands.login.LoginHandler;
-import ecms.identity.application.commands.updateaccount.UpdateAccountHandler;
-import ecms.identity.application.commands.updateprofile.UpdateProfileHandler;
-import ecms.identity.application.ports.repositories.AccountStore;
-import ecms.identity.application.publicapi.IdentityAccess;
-import ecms.identity.application.queries.currentuser.CurrentUserQueryHandler;
-import ecms.identity.application.queries.getuser.GetUserQueryHandler;
-import ecms.identity.application.queries.listusers.ListUsersQueryHandler;
+import ecms.modules.identity.application.ActiveReferences;
+import ecms.modules.identity.application.LoginAttempts;
+import ecms.modules.identity.application.PasswordHasher;
+import ecms.modules.identity.application.commands.createaccount.CreateAccountHandler;
+import ecms.modules.identity.application.commands.login.LoginHandler;
+import ecms.modules.identity.application.commands.updateaccount.UpdateAccountHandler;
+import ecms.modules.identity.application.commands.updateprofile.UpdateProfileHandler;
+import ecms.modules.identity.application.ports.repositories.AccountStore;
+import ecms.modules.identity.application.publicapi.IdentityAccess;
+import ecms.modules.identity.application.queries.currentuser.CurrentUserQueryHandler;
+import ecms.modules.identity.application.queries.getuser.GetUserQueryHandler;
+import ecms.modules.identity.application.queries.listusers.ListUsersQueryHandler;
 import ecms.shared.TransactionRunner;
 import java.time.*;
 import java.util.*;
@@ -40,17 +40,17 @@ class IdentityUseCases {
   }
 
   @Bean
-  CurrentUserQueryHandler currentUserQueryHandler(ecms.identity.application.ports.dao.UserDao dao) {
+  CurrentUserQueryHandler currentUserQueryHandler(ecms.modules.identity.application.ports.dao.UserDao dao) {
     return new CurrentUserQueryHandler(dao);
   }
 
   @Bean
-  ListUsersQueryHandler listUsersQueryHandler(ecms.identity.application.ports.dao.UserDao dao) {
+  ListUsersQueryHandler listUsersQueryHandler(ecms.modules.identity.application.ports.dao.UserDao dao) {
     return new ListUsersQueryHandler(dao);
   }
 
   @Bean
-  GetUserQueryHandler getUserQueryHandler(ecms.identity.application.ports.dao.UserDao dao) {
+  GetUserQueryHandler getUserQueryHandler(ecms.modules.identity.application.ports.dao.UserDao dao) {
     return new GetUserQueryHandler(dao);
   }
 

@@ -1,55 +1,55 @@
 package ecms.bootstrap;
 
 import ecms.infrastructure.ProjectionSql;
-import ecms.planning.application.ActorAccess;
-import ecms.planning.application.ParticipationImpact;
-import ecms.planning.application.commands.assigneventstaff.AssignEventStaffHandler;
-import ecms.planning.application.commands.assignsessionspeakers.AssignSessionSpeakersHandler;
-import ecms.planning.application.commands.cancelevent.CancelEventHandler;
-import ecms.planning.application.commands.cancelsession.CancelSessionHandler;
-import ecms.planning.application.commands.completeevent.CompleteEventHandler;
-import ecms.planning.application.commands.createevent.CreateEventHandler;
-import ecms.planning.application.commands.createroom.CreateRoomHandler;
-import ecms.planning.application.commands.createsession.CreateSessionHandler;
-import ecms.planning.application.commands.createspeaker.CreateSpeakerHandler;
-import ecms.planning.application.commands.createvenue.CreateVenueHandler;
-import ecms.planning.application.commands.publishevent.PublishEventHandler;
-import ecms.planning.application.commands.removeeventcover.RemoveEventCoverHandler;
-import ecms.planning.application.commands.replaceeventcover.ReplaceEventCoverHandler;
-import ecms.planning.application.commands.schedulesession.ScheduleSessionHandler;
-import ecms.planning.application.commands.startevent.StartEventHandler;
-import ecms.planning.application.commands.updateevent.UpdateEventHandler;
-import ecms.planning.application.commands.updateroom.UpdateRoomHandler;
-import ecms.planning.application.commands.updatesession.UpdateSessionHandler;
-import ecms.planning.application.commands.updatespeaker.UpdateSpeakerHandler;
-import ecms.planning.application.commands.updatevenue.UpdateVenueHandler;
-import ecms.planning.application.ports.dao.EventCoverDao;
-import ecms.planning.application.ports.dao.OrganizerCalendarDao;
-import ecms.planning.application.ports.repositories.CatalogStore;
-import ecms.planning.application.ports.repositories.EventCoverRepository;
-import ecms.planning.application.ports.repositories.PlanningStore;
-import ecms.planning.application.queries.assignedevents.AssignedEventsQueryHandler;
-import ecms.planning.application.queries.assignedstaff.AssignedStaffQueryHandler;
-import ecms.planning.application.queries.browseevents.BrowseEventsQueryHandler;
-import ecms.planning.application.queries.deskevent.DeskEventQueryHandler;
-import ecms.planning.application.queries.eligiblestaff.EligibleStaffQueryHandler;
-import ecms.planning.application.queries.eventworkspace.EventWorkspaceQueryHandler;
-import ecms.planning.application.queries.geteventcover.GetEventCoverQueryHandler;
-import ecms.planning.application.queries.getroom.GetRoomQueryHandler;
-import ecms.planning.application.queries.getspeaker.GetSpeakerQueryHandler;
-import ecms.planning.application.queries.getvenue.GetVenueQueryHandler;
-import ecms.planning.application.queries.listrooms.ListRoomsQueryHandler;
-import ecms.planning.application.queries.listspeakers.ListSpeakersQueryHandler;
-import ecms.planning.application.queries.listvenues.ListVenuesQueryHandler;
-import ecms.planning.application.queries.organizercalendar.OrganizerCalendarQueryHandler;
-import ecms.planning.application.queries.ownedevents.OwnedEventsQueryHandler;
-import ecms.planning.application.queries.ownedsession.OwnedSessionQueryHandler;
-import ecms.planning.application.queries.ownedsessions.OwnedSessionsQueryHandler;
-import ecms.planning.application.queries.publicagenda.PublicAgendaQueryHandler;
-import ecms.planning.application.queries.publicevent.PublicEventQueryHandler;
-import ecms.planning.domain.policies.SchedulingPolicy;
-import ecms.planning.infrastructure.persistence.dao.JdbcOrganizerCalendarDao;
-import ecms.planning.infrastructure.persistence.repositories.JdbcEventCovers;
+import ecms.modules.planning.application.ActorAccess;
+import ecms.modules.planning.application.ParticipationImpact;
+import ecms.modules.planning.application.commands.assigneventstaff.AssignEventStaffHandler;
+import ecms.modules.planning.application.commands.assignsessionspeakers.AssignSessionSpeakersHandler;
+import ecms.modules.planning.application.commands.cancelevent.CancelEventHandler;
+import ecms.modules.planning.application.commands.cancelsession.CancelSessionHandler;
+import ecms.modules.planning.application.commands.completeevent.CompleteEventHandler;
+import ecms.modules.planning.application.commands.createevent.CreateEventHandler;
+import ecms.modules.planning.application.commands.createroom.CreateRoomHandler;
+import ecms.modules.planning.application.commands.createsession.CreateSessionHandler;
+import ecms.modules.planning.application.commands.createspeaker.CreateSpeakerHandler;
+import ecms.modules.planning.application.commands.createvenue.CreateVenueHandler;
+import ecms.modules.planning.application.commands.publishevent.PublishEventHandler;
+import ecms.modules.planning.application.commands.removeeventcover.RemoveEventCoverHandler;
+import ecms.modules.planning.application.commands.replaceeventcover.ReplaceEventCoverHandler;
+import ecms.modules.planning.application.commands.schedulesession.ScheduleSessionHandler;
+import ecms.modules.planning.application.commands.startevent.StartEventHandler;
+import ecms.modules.planning.application.commands.updateevent.UpdateEventHandler;
+import ecms.modules.planning.application.commands.updateroom.UpdateRoomHandler;
+import ecms.modules.planning.application.commands.updatesession.UpdateSessionHandler;
+import ecms.modules.planning.application.commands.updatespeaker.UpdateSpeakerHandler;
+import ecms.modules.planning.application.commands.updatevenue.UpdateVenueHandler;
+import ecms.modules.planning.application.ports.dao.EventCoverDao;
+import ecms.modules.planning.application.ports.dao.OrganizerCalendarDao;
+import ecms.modules.planning.application.ports.repositories.CatalogStore;
+import ecms.modules.planning.application.ports.repositories.EventCoverRepository;
+import ecms.modules.planning.application.ports.repositories.PlanningStore;
+import ecms.modules.planning.application.queries.assignedevents.AssignedEventsQueryHandler;
+import ecms.modules.planning.application.queries.assignedstaff.AssignedStaffQueryHandler;
+import ecms.modules.planning.application.queries.browseevents.BrowseEventsQueryHandler;
+import ecms.modules.planning.application.queries.deskevent.DeskEventQueryHandler;
+import ecms.modules.planning.application.queries.eligiblestaff.EligibleStaffQueryHandler;
+import ecms.modules.planning.application.queries.eventworkspace.EventWorkspaceQueryHandler;
+import ecms.modules.planning.application.queries.geteventcover.GetEventCoverQueryHandler;
+import ecms.modules.planning.application.queries.getroom.GetRoomQueryHandler;
+import ecms.modules.planning.application.queries.getspeaker.GetSpeakerQueryHandler;
+import ecms.modules.planning.application.queries.getvenue.GetVenueQueryHandler;
+import ecms.modules.planning.application.queries.listrooms.ListRoomsQueryHandler;
+import ecms.modules.planning.application.queries.listspeakers.ListSpeakersQueryHandler;
+import ecms.modules.planning.application.queries.listvenues.ListVenuesQueryHandler;
+import ecms.modules.planning.application.queries.organizercalendar.OrganizerCalendarQueryHandler;
+import ecms.modules.planning.application.queries.ownedevents.OwnedEventsQueryHandler;
+import ecms.modules.planning.application.queries.ownedsession.OwnedSessionQueryHandler;
+import ecms.modules.planning.application.queries.ownedsessions.OwnedSessionsQueryHandler;
+import ecms.modules.planning.application.queries.publicagenda.PublicAgendaQueryHandler;
+import ecms.modules.planning.application.queries.publicevent.PublicEventQueryHandler;
+import ecms.modules.planning.domain.policies.SchedulingPolicy;
+import ecms.modules.planning.infrastructure.persistence.dao.JdbcOrganizerCalendarDao;
+import ecms.modules.planning.infrastructure.persistence.repositories.JdbcEventCovers;
 import ecms.shared.TransactionRunner;
 import java.time.*;
 import java.util.*;
@@ -61,28 +61,28 @@ class PlanningUseCases {
   @Bean
   PublishEventHandler publishEventHandler(
       PlanningStore store,
-      ecms.planning.application.ActorAccess actors,
+      ecms.modules.planning.application.ActorAccess actors,
       TransactionRunner tx,
       Clock clock,
       SchedulingPolicy policy,
-      ecms.planning.application.EventLifecycleObserver observer) {
+      ecms.modules.planning.application.EventLifecycleObserver observer) {
     return new PublishEventHandler(store, actors, tx, clock, policy, observer);
   }
 
   @Bean
   StartEventHandler startEventHandler(
       PlanningStore store,
-      ecms.planning.application.ActorAccess actors,
+      ecms.modules.planning.application.ActorAccess actors,
       TransactionRunner tx,
       Clock clock,
-      ecms.planning.application.EventLifecycleObserver observer) {
+      ecms.modules.planning.application.EventLifecycleObserver observer) {
     return new StartEventHandler(store, actors, tx, clock, observer);
   }
 
   @Bean
   CompleteEventHandler completeEventHandler(
       PlanningStore store,
-      ecms.planning.application.ActorAccess actors,
+      ecms.modules.planning.application.ActorAccess actors,
       TransactionRunner tx,
       Clock clock) {
     return new CompleteEventHandler(store, actors, tx, clock);
@@ -91,41 +91,41 @@ class PlanningUseCases {
   @Bean
   CancelEventHandler cancelEventHandler(
       PlanningStore store,
-      ecms.planning.application.ActorAccess actors,
+      ecms.modules.planning.application.ActorAccess actors,
       ParticipationImpact impact,
       TransactionRunner tx,
       Clock clock,
-      ecms.planning.application.EventLifecycleObserver observer) {
+      ecms.modules.planning.application.EventLifecycleObserver observer) {
     return new CancelEventHandler(store, actors, impact, tx, clock, observer);
   }
 
   @Bean
   CreateEventHandler createEventHandler(
-      PlanningStore store, ecms.planning.application.ActorAccess actors, TransactionRunner tx) {
+      PlanningStore store, ecms.modules.planning.application.ActorAccess actors, TransactionRunner tx) {
     return new CreateEventHandler(store, actors, tx);
   }
 
   @Bean
   UpdateEventHandler updateEventHandler(
       PlanningStore store,
-      ecms.planning.application.ActorAccess actors,
+      ecms.modules.planning.application.ActorAccess actors,
       ParticipationImpact impact,
       TransactionRunner tx,
       Clock clock,
-      ecms.planning.application.EventLifecycleObserver observer) {
+      ecms.modules.planning.application.EventLifecycleObserver observer) {
     return new UpdateEventHandler(store, actors, impact, tx, clock, observer);
   }
 
   @Bean
   AssignEventStaffHandler assignEventStaffHandler(
-      PlanningStore store, ecms.planning.application.ActorAccess actors, TransactionRunner tx) {
+      PlanningStore store, ecms.modules.planning.application.ActorAccess actors, TransactionRunner tx) {
     return new AssignEventStaffHandler(store, actors, tx);
   }
 
   @Bean
   CreateSessionHandler createSessionHandler(
       PlanningStore store,
-      ecms.planning.application.ActorAccess actors,
+      ecms.modules.planning.application.ActorAccess actors,
       TransactionRunner tx,
       Clock clock) {
     return new CreateSessionHandler(store, actors, tx, clock);
@@ -134,7 +134,7 @@ class PlanningUseCases {
   @Bean
   UpdateSessionHandler updateSessionHandler(
       PlanningStore store,
-      ecms.planning.application.ActorAccess actors,
+      ecms.modules.planning.application.ActorAccess actors,
       ParticipationImpact impact,
       TransactionRunner tx,
       Clock clock) {
@@ -144,7 +144,7 @@ class PlanningUseCases {
   @Bean
   ScheduleSessionHandler scheduleSessionHandler(
       PlanningStore store,
-      ecms.planning.application.ActorAccess actors,
+      ecms.modules.planning.application.ActorAccess actors,
       ParticipationImpact impact,
       TransactionRunner tx,
       Clock clock,
@@ -155,7 +155,7 @@ class PlanningUseCases {
   @Bean
   AssignSessionSpeakersHandler assignSessionSpeakersHandler(
       PlanningStore store,
-      ecms.planning.application.ActorAccess actors,
+      ecms.modules.planning.application.ActorAccess actors,
       ParticipationImpact impact,
       TransactionRunner tx,
       Clock clock,
@@ -166,7 +166,7 @@ class PlanningUseCases {
   @Bean
   CancelSessionHandler cancelSessionHandler(
       PlanningStore store,
-      ecms.planning.application.ActorAccess actors,
+      ecms.modules.planning.application.ActorAccess actors,
       ParticipationImpact impact,
       TransactionRunner tx,
       Clock clock) {
@@ -175,7 +175,7 @@ class PlanningUseCases {
 
   @Bean
   CreateRoomHandler createRoomHandler(
-      ecms.planning.application.ActorAccess actors,
+      ecms.modules.planning.application.ActorAccess actors,
       CatalogStore store,
       TransactionRunner tx,
       Clock clock) {
@@ -184,7 +184,7 @@ class PlanningUseCases {
 
   @Bean
   UpdateRoomHandler updateRoomHandler(
-      ecms.planning.application.ActorAccess actors,
+      ecms.modules.planning.application.ActorAccess actors,
       CatalogStore store,
       TransactionRunner tx,
       Clock clock) {
@@ -193,19 +193,19 @@ class PlanningUseCases {
 
   @Bean
   CreateVenueHandler createVenueHandler(
-      ecms.planning.application.ActorAccess actors, CatalogStore store, TransactionRunner tx) {
+      ecms.modules.planning.application.ActorAccess actors, CatalogStore store, TransactionRunner tx) {
     return new CreateVenueHandler(actors, store, tx);
   }
 
   @Bean
   UpdateVenueHandler updateVenueHandler(
-      ecms.planning.application.ActorAccess actors, CatalogStore store, TransactionRunner tx) {
+      ecms.modules.planning.application.ActorAccess actors, CatalogStore store, TransactionRunner tx) {
     return new UpdateVenueHandler(actors, store, tx);
   }
 
   @Bean
   CreateSpeakerHandler createSpeakerHandler(
-      ecms.planning.application.ActorAccess actors,
+      ecms.modules.planning.application.ActorAccess actors,
       CatalogStore store,
       TransactionRunner tx,
       Clock clock) {
@@ -214,7 +214,7 @@ class PlanningUseCases {
 
   @Bean
   UpdateSpeakerHandler updateSpeakerHandler(
-      ecms.planning.application.ActorAccess actors,
+      ecms.modules.planning.application.ActorAccess actors,
       CatalogStore store,
       TransactionRunner tx,
       Clock clock) {
@@ -223,101 +223,101 @@ class PlanningUseCases {
 
   @Bean
   ListVenuesQueryHandler listVenuesQueryHandler(
-      ecms.planning.application.ports.dao.CatalogueDao dao) {
+      ecms.modules.planning.application.ports.dao.CatalogueDao dao) {
     return new ListVenuesQueryHandler(dao);
   }
 
   @Bean
-  GetVenueQueryHandler getVenueQueryHandler(ecms.planning.application.ports.dao.CatalogueDao dao) {
+  GetVenueQueryHandler getVenueQueryHandler(ecms.modules.planning.application.ports.dao.CatalogueDao dao) {
     return new GetVenueQueryHandler(dao);
   }
 
   @Bean
   ListRoomsQueryHandler listRoomsQueryHandler(
-      ecms.planning.application.ports.dao.CatalogueDao dao) {
+      ecms.modules.planning.application.ports.dao.CatalogueDao dao) {
     return new ListRoomsQueryHandler(dao);
   }
 
   @Bean
-  GetRoomQueryHandler getRoomQueryHandler(ecms.planning.application.ports.dao.CatalogueDao dao) {
+  GetRoomQueryHandler getRoomQueryHandler(ecms.modules.planning.application.ports.dao.CatalogueDao dao) {
     return new GetRoomQueryHandler(dao);
   }
 
   @Bean
   ListSpeakersQueryHandler listSpeakersQueryHandler(
-      ecms.planning.application.ports.dao.CatalogueDao dao) {
+      ecms.modules.planning.application.ports.dao.CatalogueDao dao) {
     return new ListSpeakersQueryHandler(dao);
   }
 
   @Bean
   GetSpeakerQueryHandler getSpeakerQueryHandler(
-      ecms.planning.application.ports.dao.CatalogueDao dao) {
+      ecms.modules.planning.application.ports.dao.CatalogueDao dao) {
     return new GetSpeakerQueryHandler(dao);
   }
 
   @Bean
   BrowseEventsQueryHandler browseEventsQueryHandler(
-      ecms.planning.application.ports.dao.ProgrammeDao dao) {
+      ecms.modules.planning.application.ports.dao.ProgrammeDao dao) {
     return new BrowseEventsQueryHandler(dao);
   }
 
   @Bean
   OwnedEventsQueryHandler ownedEventsQueryHandler(
-      ecms.planning.application.ports.dao.ProgrammeDao dao) {
+      ecms.modules.planning.application.ports.dao.ProgrammeDao dao) {
     return new OwnedEventsQueryHandler(dao);
   }
 
   @Bean
   AssignedEventsQueryHandler assignedEventsQueryHandler(
-      ecms.planning.application.ports.dao.ProgrammeDao dao) {
+      ecms.modules.planning.application.ports.dao.ProgrammeDao dao) {
     return new AssignedEventsQueryHandler(dao);
   }
 
   @Bean
   PublicEventQueryHandler publicEventQueryHandler(
-      ecms.planning.application.ports.dao.ProgrammeDao dao) {
+      ecms.modules.planning.application.ports.dao.ProgrammeDao dao) {
     return new PublicEventQueryHandler(dao);
   }
 
   @Bean
   PublicAgendaQueryHandler publicAgendaQueryHandler(
-      ecms.planning.application.ports.dao.ProgrammeDao dao) {
+      ecms.modules.planning.application.ports.dao.ProgrammeDao dao) {
     return new PublicAgendaQueryHandler(dao);
   }
 
   @Bean
   EventWorkspaceQueryHandler eventWorkspaceQueryHandler(
-      ecms.planning.application.ports.dao.ProgrammeDao dao) {
+      ecms.modules.planning.application.ports.dao.ProgrammeDao dao) {
     return new EventWorkspaceQueryHandler(dao);
   }
 
   @Bean
   OwnedSessionsQueryHandler ownedSessionsQueryHandler(
-      ecms.planning.application.ports.dao.ProgrammeDao dao) {
+      ecms.modules.planning.application.ports.dao.ProgrammeDao dao) {
     return new OwnedSessionsQueryHandler(dao);
   }
 
   @Bean
   OwnedSessionQueryHandler ownedSessionQueryHandler(
-      ecms.planning.application.ports.dao.ProgrammeDao dao) {
+      ecms.modules.planning.application.ports.dao.ProgrammeDao dao) {
     return new OwnedSessionQueryHandler(dao);
   }
 
   @Bean
   AssignedStaffQueryHandler assignedStaffQueryHandler(
-      ecms.planning.application.ports.dao.ProgrammeDao dao) {
+      ecms.modules.planning.application.ports.dao.ProgrammeDao dao) {
     return new AssignedStaffQueryHandler(dao);
   }
 
   @Bean
   EligibleStaffQueryHandler eligibleStaffQueryHandler(
-      ecms.planning.application.ports.dao.ProgrammeDao dao) {
+      ecms.modules.planning.application.ports.dao.ProgrammeDao dao) {
     return new EligibleStaffQueryHandler(dao);
   }
 
   @Bean
   DeskEventQueryHandler deskEventQueryHandler(
-      ecms.planning.application.ports.dao.ProgrammeDao dao) {
+      ecms.modules.planning.application.ports.dao.ProgrammeDao dao) {
     return new DeskEventQueryHandler(dao);
   }
 

@@ -1,7 +1,7 @@
 package ecms.bootstrap;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import ecms.identity.application.publicapi.IdentityAccess;
+import ecms.modules.identity.application.publicapi.IdentityAccess;
 import ecms.infrastructure.web.ErrorAdvice;
 import ecms.shared.BusinessFailure;
 import ecms.shared.Principal;

@@ -50,7 +50,7 @@ SSDs show requests and outcomes at the ECMS boundary. ADs show business decision
 | UC-10 · Cancel event | [SSD-10](rendered/SSD-10.svg) · [source](SSD-10.puml) | — | [SD-10](rendered/SD-10.svg) · [source](SD-10.puml) | [CD-10](rendered/CD-10.svg) · [source](CD-10.puml) |
 | UC-11 · Cancel session | [SSD-11](rendered/SSD-11.svg) · [source](SSD-11.puml) | — | [SD-11](rendered/SD-11.svg) · [source](SD-11.puml) | [CD-11](rendered/CD-11.svg) · [source](CD-11.puml) |
 
-The source contracts for these figures are the [schema migrations](../../../backend/src/main/resources/db/migration), the [planning commands](../../../backend/src/main/java/ecms/planning/application/commands) and the [participation commands](../../../backend/src/main/java/ecms/participation/application/commands).
+The source contracts for these figures are the [schema migrations](../../../backend/src/main/resources/db/migration), the [planning commands](../../../backend/src/main/java/ecms/modules/planning/application/commands) and the [participation commands](../../../backend/src/main/java/ecms/modules/participation/application/commands).
 
 ## Render and review record
 

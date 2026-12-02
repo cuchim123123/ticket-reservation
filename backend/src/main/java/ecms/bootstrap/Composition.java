@@ -1,31 +1,31 @@
 package ecms.bootstrap;
 
-import ecms.identity.application.ActiveReferences;
-import ecms.identity.application.IdentityService;
-import ecms.identity.application.LoginAttempts;
-import ecms.identity.application.PasswordHasher;
-import ecms.identity.application.ports.repositories.AccountStore;
-import ecms.identity.application.publicapi.IdentityAccess;
-import ecms.identity.infrastructure.persistence.dao.JdbcIdentityRead;
-import ecms.identity.infrastructure.persistence.repositories.JdbcAccountStore;
+import ecms.modules.identity.application.ActiveReferences;
+import ecms.modules.identity.application.IdentityService;
+import ecms.modules.identity.application.LoginAttempts;
+import ecms.modules.identity.application.PasswordHasher;
+import ecms.modules.identity.application.ports.repositories.AccountStore;
+import ecms.modules.identity.application.publicapi.IdentityAccess;
+import ecms.modules.identity.infrastructure.persistence.dao.JdbcIdentityRead;
+import ecms.modules.identity.infrastructure.persistence.repositories.JdbcAccountStore;
 import ecms.infrastructure.ProjectionMapper;
 import ecms.infrastructure.ProjectionSql;
 import ecms.infrastructure.SpringTransactionRunner;
-import ecms.participation.application.ParticipationEffects;
-import ecms.participation.application.PlanningFacts;
-import ecms.participation.application.ports.repositories.ParticipationStore;
-import ecms.participation.application.publicapi.ParticipationAccess;
-import ecms.participation.infrastructure.persistence.dao.JdbcParticipationRead;
-import ecms.participation.infrastructure.persistence.repositories.JdbcParticipationStore;
-import ecms.planning.application.ParticipationImpact;
-import ecms.planning.application.PlanningFactsService;
-import ecms.planning.application.ports.repositories.CatalogStore;
-import ecms.planning.application.ports.repositories.PlanningStore;
-import ecms.planning.application.publicapi.PlanningAccess;
-import ecms.planning.domain.policies.SchedulingPolicy;
-import ecms.planning.infrastructure.persistence.dao.JdbcPlanningRead;
-import ecms.planning.infrastructure.persistence.repositories.JdbcCatalogStore;
-import ecms.planning.infrastructure.persistence.repositories.JdbcPlanningStore;
+import ecms.modules.participation.application.ParticipationEffects;
+import ecms.modules.participation.application.PlanningFacts;
+import ecms.modules.participation.application.ports.repositories.ParticipationStore;
+import ecms.modules.participation.application.publicapi.ParticipationAccess;
+import ecms.modules.participation.infrastructure.persistence.dao.JdbcParticipationRead;
+import ecms.modules.participation.infrastructure.persistence.repositories.JdbcParticipationStore;
+import ecms.modules.planning.application.ParticipationImpact;
+import ecms.modules.planning.application.PlanningFactsService;
+import ecms.modules.planning.application.ports.repositories.CatalogStore;
+import ecms.modules.planning.application.ports.repositories.PlanningStore;
+import ecms.modules.planning.application.publicapi.PlanningAccess;
+import ecms.modules.planning.domain.policies.SchedulingPolicy;
+import ecms.modules.planning.infrastructure.persistence.dao.JdbcPlanningRead;
+import ecms.modules.planning.infrastructure.persistence.repositories.JdbcCatalogStore;
+import ecms.modules.planning.infrastructure.persistence.repositories.JdbcPlanningStore;
 import ecms.shared.BusinessFailure;
 import ecms.shared.Principal;
 import ecms.shared.Role;
@@ -141,8 +141,8 @@ public class Composition {
   }
 
   @Bean
-  ecms.planning.application.ActorAccess planningActors(IdentityAccess i) {
-    return new ecms.planning.application.ActorAccess() {
+  ecms.modules.planning.application.ActorAccess planningActors(IdentityAccess i) {
+    return new ecms.modules.planning.application.ActorAccess() {
       public Role current(Principal p) {
         return i.current(p).role();
       }
@@ -162,8 +162,8 @@ public class Composition {
   }
 
   @Bean
-  ecms.participation.application.ActorAccess participationActors(IdentityAccess i) {
-    return new ecms.participation.application.ActorAccess() {
+  ecms.modules.participation.application.ActorAccess participationActors(IdentityAccess i) {
+    return new ecms.modules.participation.application.ActorAccess() {
       public Role current(Principal p) {
         return i.current(p).role();
       }
@@ -258,7 +258,7 @@ public class Composition {
       ProjectionSql s,
       TransactionRunner t,
       Clock clock,
-      ecms.participation.application.ports.dao.WaitlistDao waitlists) {
+      ecms.modules.participation.application.ports.dao.WaitlistDao waitlists) {
     return new JdbcParticipationRead(projections, s, t, clock, waitlists);
   }
 }

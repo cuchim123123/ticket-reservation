@@ -4,60 +4,60 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import ecms.bootstrap.DemoData;
-import ecms.identity.application.PasswordHasher;
-import ecms.identity.application.commands.createaccount.CreateAccountCommand;
-import ecms.identity.application.commands.createaccount.CreateAccountHandler;
-import ecms.identity.application.commands.updateaccount.UpdateAccountCommand;
-import ecms.identity.application.commands.updateaccount.UpdateAccountHandler;
-import ecms.identity.application.model.AccountData;
-import ecms.identity.application.model.AccountDataPatch;
-import ecms.identity.application.publicapi.IdentityAccess;
-import ecms.participation.application.PlanningFacts;
-import ecms.participation.application.commands.cancelregistration.CancelRegistrationCommand;
-import ecms.participation.application.commands.cancelregistration.CancelRegistrationHandler;
-import ecms.participation.application.commands.cancelreservation.CancelReservationCommand;
-import ecms.participation.application.commands.cancelreservation.CancelReservationHandler;
-import ecms.participation.application.commands.checkinevent.CheckInEventCommand;
-import ecms.participation.application.commands.checkinevent.CheckInEventHandler;
-import ecms.participation.application.commands.checkinsession.CheckInSessionCommand;
-import ecms.participation.application.commands.checkinsession.CheckInSessionHandler;
-import ecms.participation.application.commands.joinsessionwaitlist.JoinSessionWaitlistCommand;
-import ecms.participation.application.commands.registerforevent.RegisterForEventCommand;
-import ecms.participation.application.commands.registerforevent.RegisterForEventHandler;
-import ecms.participation.application.commands.reservesession.ReserveSessionCommand;
-import ecms.participation.application.commands.reservesession.ReserveSessionHandler;
-import ecms.participation.application.ports.repositories.ParticipationStore;
-import ecms.participation.application.queries.eventreport.EventReportQuery;
-import ecms.participation.application.queries.eventreport.EventReportQueryHandler;
-import ecms.participation.application.queries.myparticipation.MyParticipationQuery;
-import ecms.participation.application.queries.myparticipation.MyParticipationQueryHandler;
-import ecms.planning.application.commands.assigneventstaff.AssignEventStaffCommand;
-import ecms.planning.application.commands.assigneventstaff.AssignEventStaffHandler;
-import ecms.planning.application.commands.assignsessionspeakers.AssignSessionSpeakersCommand;
-import ecms.planning.application.commands.assignsessionspeakers.AssignSessionSpeakersHandler;
-import ecms.planning.application.commands.cancelevent.CancelEventCommand;
-import ecms.planning.application.commands.cancelevent.CancelEventHandler;
-import ecms.planning.application.commands.cancelsession.CancelSessionCommand;
-import ecms.planning.application.commands.cancelsession.CancelSessionHandler;
-import ecms.planning.application.commands.completeevent.CompleteEventCommand;
-import ecms.planning.application.commands.completeevent.CompleteEventHandler;
-import ecms.planning.application.commands.createsession.CreateSessionCommand;
-import ecms.planning.application.commands.createsession.CreateSessionHandler;
-import ecms.planning.application.commands.publishevent.PublishEventCommand;
-import ecms.planning.application.commands.publishevent.PublishEventHandler;
-import ecms.planning.application.commands.schedulesession.ScheduleSessionCommand;
-import ecms.planning.application.commands.schedulesession.ScheduleSessionHandler;
-import ecms.planning.application.commands.updateevent.UpdateEventCommand;
-import ecms.planning.application.commands.updateevent.UpdateEventHandler;
-import ecms.planning.application.commands.updateroom.UpdateRoomCommand;
-import ecms.planning.application.commands.updateroom.UpdateRoomHandler;
-import ecms.planning.application.commands.updatesession.UpdateSessionCommand;
-import ecms.planning.application.commands.updatesession.UpdateSessionHandler;
-import ecms.planning.application.model.EventDetailsPatch;
-import ecms.planning.application.model.RoomPatch;
-import ecms.planning.application.model.SessionDetailsPatch;
-import ecms.planning.domain.valueobjects.Allocation;
-import ecms.planning.domain.valueobjects.SessionDetails;
+import ecms.modules.identity.application.PasswordHasher;
+import ecms.modules.identity.application.commands.createaccount.CreateAccountCommand;
+import ecms.modules.identity.application.commands.createaccount.CreateAccountHandler;
+import ecms.modules.identity.application.commands.updateaccount.UpdateAccountCommand;
+import ecms.modules.identity.application.commands.updateaccount.UpdateAccountHandler;
+import ecms.modules.identity.application.model.AccountData;
+import ecms.modules.identity.application.model.AccountDataPatch;
+import ecms.modules.identity.application.publicapi.IdentityAccess;
+import ecms.modules.participation.application.PlanningFacts;
+import ecms.modules.participation.application.commands.cancelregistration.CancelRegistrationCommand;
+import ecms.modules.participation.application.commands.cancelregistration.CancelRegistrationHandler;
+import ecms.modules.participation.application.commands.cancelreservation.CancelReservationCommand;
+import ecms.modules.participation.application.commands.cancelreservation.CancelReservationHandler;
+import ecms.modules.participation.application.commands.checkinevent.CheckInEventCommand;
+import ecms.modules.participation.application.commands.checkinevent.CheckInEventHandler;
+import ecms.modules.participation.application.commands.checkinsession.CheckInSessionCommand;
+import ecms.modules.participation.application.commands.checkinsession.CheckInSessionHandler;
+import ecms.modules.participation.application.commands.joinsessionwaitlist.JoinSessionWaitlistCommand;
+import ecms.modules.participation.application.commands.registerforevent.RegisterForEventCommand;
+import ecms.modules.participation.application.commands.registerforevent.RegisterForEventHandler;
+import ecms.modules.participation.application.commands.reservesession.ReserveSessionCommand;
+import ecms.modules.participation.application.commands.reservesession.ReserveSessionHandler;
+import ecms.modules.participation.application.ports.repositories.ParticipationStore;
+import ecms.modules.participation.application.queries.eventreport.EventReportQuery;
+import ecms.modules.participation.application.queries.eventreport.EventReportQueryHandler;
+import ecms.modules.participation.application.queries.myparticipation.MyParticipationQuery;
+import ecms.modules.participation.application.queries.myparticipation.MyParticipationQueryHandler;
+import ecms.modules.planning.application.commands.assigneventstaff.AssignEventStaffCommand;
+import ecms.modules.planning.application.commands.assigneventstaff.AssignEventStaffHandler;
+import ecms.modules.planning.application.commands.assignsessionspeakers.AssignSessionSpeakersCommand;
+import ecms.modules.planning.application.commands.assignsessionspeakers.AssignSessionSpeakersHandler;
+import ecms.modules.planning.application.commands.cancelevent.CancelEventCommand;
+import ecms.modules.planning.application.commands.cancelevent.CancelEventHandler;
+import ecms.modules.planning.application.commands.cancelsession.CancelSessionCommand;
+import ecms.modules.planning.application.commands.cancelsession.CancelSessionHandler;
+import ecms.modules.planning.application.commands.completeevent.CompleteEventCommand;
+import ecms.modules.planning.application.commands.completeevent.CompleteEventHandler;
+import ecms.modules.planning.application.commands.createsession.CreateSessionCommand;
+import ecms.modules.planning.application.commands.createsession.CreateSessionHandler;
+import ecms.modules.planning.application.commands.publishevent.PublishEventCommand;
+import ecms.modules.planning.application.commands.publishevent.PublishEventHandler;
+import ecms.modules.planning.application.commands.schedulesession.ScheduleSessionCommand;
+import ecms.modules.planning.application.commands.schedulesession.ScheduleSessionHandler;
+import ecms.modules.planning.application.commands.updateevent.UpdateEventCommand;
+import ecms.modules.planning.application.commands.updateevent.UpdateEventHandler;
+import ecms.modules.planning.application.commands.updateroom.UpdateRoomCommand;
+import ecms.modules.planning.application.commands.updateroom.UpdateRoomHandler;
+import ecms.modules.planning.application.commands.updatesession.UpdateSessionCommand;
+import ecms.modules.planning.application.commands.updatesession.UpdateSessionHandler;
+import ecms.modules.planning.application.model.EventDetailsPatch;
+import ecms.modules.planning.application.model.RoomPatch;
+import ecms.modules.planning.application.model.SessionDetailsPatch;
+import ecms.modules.planning.domain.valueobjects.Allocation;
+import ecms.modules.planning.domain.valueobjects.SessionDetails;
 import ecms.shared.BusinessFailure;
 import ecms.shared.PatchField;
 import ecms.shared.Principal;
@@ -166,39 +166,39 @@ class PostgresIntegrationTest {
   @Autowired IdentityAccess identity;
   @Autowired ParticipationStore store;
   @Autowired PlanningFacts facts;
-  @Autowired ecms.participation.application.ActorAccess actors;
+  @Autowired ecms.modules.participation.application.ActorAccess actors;
   @Autowired TestClock clock;
-  @Autowired ecms.planning.application.EventLifecycleObserver lifecycle;
-  @Autowired ecms.planning.application.ports.repositories.EventCoverRepository covers;
-  @Autowired ecms.participation.application.ports.repositories.EventNoticeRepository eventNotices;
-  @Autowired ecms.participation.application.queries.inbox.InboxQueryHandler inbox;
+  @Autowired ecms.modules.planning.application.EventLifecycleObserver lifecycle;
+  @Autowired ecms.modules.planning.application.ports.repositories.EventCoverRepository covers;
+  @Autowired ecms.modules.participation.application.ports.repositories.EventNoticeRepository eventNotices;
+  @Autowired ecms.modules.participation.application.queries.inbox.InboxQueryHandler inbox;
 
   @Autowired
-  ecms.participation.application.commands.marknoticesread.MarkNoticesReadHandler readNotices;
+  ecms.modules.participation.application.commands.marknoticesread.MarkNoticesReadHandler readNotices;
 
   @Autowired
-  ecms.participation.application.commands.markallnoticesread.MarkAllNoticesReadHandler
+  ecms.modules.participation.application.commands.markallnoticesread.MarkAllNoticesReadHandler
       readAllNotices;
 
   @Autowired
-  ecms.participation.application.commands.subscribetoevent.SubscribeToEventHandler subscribe;
+  ecms.modules.participation.application.commands.subscribetoevent.SubscribeToEventHandler subscribe;
 
   @Autowired
-  ecms.participation.application.commands.unsubscribefromevent.UnsubscribeFromEventHandler
+  ecms.modules.participation.application.commands.unsubscribefromevent.UnsubscribeFromEventHandler
       unsubscribe;
 
-  @Autowired ecms.participation.application.ports.repositories.WaitlistRepository waitlists;
+  @Autowired ecms.modules.participation.application.ports.repositories.WaitlistRepository waitlists;
 
   @Autowired
-  ecms.participation.application.commands.joineventwaitlist.JoinEventWaitlistHandler
+  ecms.modules.participation.application.commands.joineventwaitlist.JoinEventWaitlistHandler
       joinEventWaitlist;
 
   @Autowired
-  ecms.participation.application.commands.joinsessionwaitlist.JoinSessionWaitlistHandler
+  ecms.modules.participation.application.commands.joinsessionwaitlist.JoinSessionWaitlistHandler
       joinSessionWaitlist;
 
   @Autowired
-  ecms.participation.application.commands.leaveeventwaitlist.LeaveEventWaitlistHandler
+  ecms.modules.participation.application.commands.leaveeventwaitlist.LeaveEventWaitlistHandler
       leaveEventWaitlist;
 
   @Autowired
@@ -858,10 +858,10 @@ class PostgresIntegrationTest {
     var r = registerForEventHandler.execute(new RegisterForEventCommand(p(6), id(101)));
     reserveSessionHandler.execute(new ReserveSessionCommand(p(6), id(101), id(203)));
     subscribe.execute(
-        new ecms.participation.application.commands.subscribetoevent.SubscribeToEventCommand(
+        new ecms.modules.participation.application.commands.subscribetoevent.SubscribeToEventCommand(
             p(6), id(101)));
     subscribe.execute(
-        new ecms.participation.application.commands.subscribetoevent.SubscribeToEventCommand(
+        new ecms.modules.participation.application.commands.subscribetoevent.SubscribeToEventCommand(
             p(7), id(101)));
     cancelEventHandler.execute(new CancelEventCommand(p(2), id(101)));
     assertFalse(store.registration(r.id()).confirmed());
@@ -887,7 +887,7 @@ class PostgresIntegrationTest {
   void eventSubscriptionsAreIndependentAndIdempotent() {
     published();
     var subscribeCommand =
-        new ecms.participation.application.commands.subscribetoevent.SubscribeToEventCommand(
+        new ecms.modules.participation.application.commands.subscribetoevent.SubscribeToEventCommand(
             p(6), id(101));
     subscribe.execute(subscribeCommand);
     subscribe.execute(subscribeCommand);
@@ -905,7 +905,7 @@ class PostgresIntegrationTest {
         jdbc.queryForObject(
             "select count(*) from notifications where event_id=?", Integer.class, id(101)));
     var remove =
-        new ecms.participation.application.commands.unsubscribefromevent
+        new ecms.modules.participation.application.commands.unsubscribefromevent
             .UnsubscribeFromEventCommand(p(6), id(101));
     unsubscribe.execute(remove);
     unsubscribe.execute(remove);
@@ -1078,37 +1078,37 @@ class PostgresIntegrationTest {
     }
     var one =
         inbox.execute(
-            new ecms.participation.application.queries.inbox.InboxQuery(p(6), false, 1, null));
+            new ecms.modules.participation.application.queries.inbox.InboxQuery(p(6), false, 1, null));
     assertEquals(3, one.unreadCount());
     assertEquals(id(503), one.items().getFirst().id());
     var two =
         inbox.execute(
-            new ecms.participation.application.queries.inbox.InboxQuery(
+            new ecms.modules.participation.application.queries.inbox.InboxQuery(
                 p(6), false, 2, one.nextCursor()));
     assertEquals(List.of(id(502), id(501)), two.items().stream().map(i -> i.id()).toList());
     readNotices.execute(
-        new ecms.participation.application.commands.marknoticesread.MarkNoticesReadCommand(
+        new ecms.modules.participation.application.commands.marknoticesread.MarkNoticesReadCommand(
             p(6), List.of(id(503), id(504))));
     assertEquals(
         2,
         inbox
             .execute(
-                new ecms.participation.application.queries.inbox.InboxQuery(p(6), true, 20, null))
+                new ecms.modules.participation.application.queries.inbox.InboxQuery(p(6), true, 20, null))
             .unreadCount());
     readAllNotices.execute(
-        new ecms.participation.application.commands.markallnoticesread.MarkAllNoticesReadCommand(
+        new ecms.modules.participation.application.commands.markallnoticesread.MarkAllNoticesReadCommand(
             p(6)));
     assertEquals(
         0,
         inbox
             .execute(
-                new ecms.participation.application.queries.inbox.InboxQuery(p(6), true, 20, null))
+                new ecms.modules.participation.application.queries.inbox.InboxQuery(p(6), true, 20, null))
             .unreadCount());
     assertEquals(
         1,
         inbox
             .execute(
-                new ecms.participation.application.queries.inbox.InboxQuery(p(7), true, 20, null))
+                new ecms.modules.participation.application.queries.inbox.InboxQuery(p(7), true, 20, null))
             .unreadCount());
     assertEquals(
         3, eventReportQueryHandler.execute(new EventReportQuery(p(2), id(102))).confirmed());
@@ -1240,15 +1240,15 @@ class PostgresIntegrationTest {
     var projection = new ecms.infrastructure.ProjectionSql(new JdbcTemplate(source), tx);
     var mappings = new ecms.infrastructure.ProjectionMapper(mapper);
     var events =
-        new ecms.planning.infrastructure.persistence.dao.JdbcPlanningRead(
+        new ecms.modules.planning.infrastructure.persistence.dao.JdbcPlanningRead(
             mappings, projection, tx, clock);
     var participation =
-        new ecms.participation.infrastructure.persistence.dao.JdbcParticipationRead(
+        new ecms.modules.participation.infrastructure.persistence.dao.JdbcParticipationRead(
             mappings,
             projection,
             tx,
             clock,
-            new ecms.participation.infrastructure.persistence.dao.JdbcWaitlistDao(projection));
+            new ecms.modules.participation.infrastructure.persistence.dao.JdbcWaitlistDao(projection));
     var options = new ReadOptions(0, 100, "startsAt", Map.of());
     assertTrue(events.browseEvents(null, options).items().size() > 1);
     assertEquals(2, calls.getAndSet(0));
@@ -1270,12 +1270,12 @@ class PostgresIntegrationTest {
         code(
             () ->
                 joinEventWaitlist.execute(
-                    new ecms.participation.application.commands.joineventwaitlist
+                    new ecms.modules.participation.application.commands.joineventwaitlist
                         .JoinEventWaitlistCommand(p(8), eventId))));
     registerForEventHandler.execute(new RegisterForEventCommand(p(6), eventId));
     registerForEventHandler.execute(new RegisterForEventCommand(p(7), eventId));
     var eventInterest =
-        new ecms.participation.application.commands.joineventwaitlist.JoinEventWaitlistCommand(
+        new ecms.modules.participation.application.commands.joineventwaitlist.JoinEventWaitlistCommand(
             p(8), eventId);
     joinEventWaitlist.execute(eventInterest);
     joinEventWaitlist.execute(eventInterest);
@@ -1284,7 +1284,7 @@ class PostgresIntegrationTest {
     assertEquals(2, store.registrations(eventId));
     reserveSessionHandler.execute(new ReserveSessionCommand(p(6), eventId, sessionId));
     var sessionInterest =
-        new ecms.participation.application.commands.joinsessionwaitlist.JoinSessionWaitlistCommand(
+        new ecms.modules.participation.application.commands.joinsessionwaitlist.JoinSessionWaitlistCommand(
             p(7), eventId, sessionId);
     joinSessionWaitlist.execute(sessionInterest);
     assertEquals(1, store.reservations(sessionId));
@@ -1295,7 +1295,7 @@ class PostgresIntegrationTest {
     reserveSessionHandler.execute(new ReserveSessionCommand(p(7), eventId, sessionId));
     assertFalse(waitlists.contains(eventId, sessionId, p(7).id()));
     leaveEventWaitlist.execute(
-        new ecms.participation.application.commands.leaveeventwaitlist.LeaveEventWaitlistCommand(
+        new ecms.modules.participation.application.commands.leaveeventwaitlist.LeaveEventWaitlistCommand(
             p(8), eventId));
     assertFalse(waitlists.contains(eventId, null, p(8).id()));
   }

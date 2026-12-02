@@ -2,11 +2,11 @@ package ecms;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import ecms.participation.domain.entities.Registration;
-import ecms.participation.domain.policies.AdmissionPolicy;
-import ecms.participation.domain.policies.AttendancePolicy;
-import ecms.planning.domain.entities.Event;
-import ecms.planning.domain.valueobjects.EventDetails;
+import ecms.modules.participation.domain.entities.Registration;
+import ecms.modules.participation.domain.policies.AdmissionPolicy;
+import ecms.modules.participation.domain.policies.AttendancePolicy;
+import ecms.modules.planning.domain.entities.Event;
+import ecms.modules.planning.domain.valueobjects.EventDetails;
 import ecms.shared.BusinessFailure;
 import ecms.shared.EventStatus;
 import ecms.shared.SessionStatus;

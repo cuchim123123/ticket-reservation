@@ -32,16 +32,7 @@ class ArchitectureTest {
 
   @Test
   void businessModulesHaveNoSiblingSourceDependencies() {
-    for (String own : new String[] {"identity", "planning", "participation"})
-      for (String other : new String[] {"identity", "planning", "participation"})
-        if (!own.equals(other))
-          noClasses()
-              .that()
-              .resideInAPackage("ecms." + own + "..")
-              .should()
-              .dependOnClassesThat()
-              .resideInAPackage("ecms." + other + "..")
-              .check(classes);
+    slices().matching("ecms.modules.(*)..").should().notDependOnEachOther().check(classes);
   }
 
   @Test
