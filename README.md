@@ -10,20 +10,22 @@ On Windows, run the backend and frontend together from the repository root:
 .\run-dev.ps1
 ```
 
-The launcher builds the matching API, checks its contract version, and starts the frontend with the corresponding proxy. If an older app is still running, stop it or choose free ports with `-WebPort` and `-ApiPort`. For a separately managed PostgreSQL instance, set `ECMS_DATABASE_URL` and pass `-UseExistingDatabase`.
+The launcher creates a local `.env` from `.env.example` on first run, builds the matching API, and starts the frontend with the corresponding proxy. Edit `.env` for local configuration. OS environment variables take precedence. If an older app is running, choose free ports with `-WebPort` and `-ApiPort`. For a separately managed PostgreSQL instance, set `ECMS_DATABASE_URL` and pass `-UseExistingDatabase`.
 
 Install Java 21 and Node 22. From the repository root start the PostgreSQL service, then run the backend and frontend in separate terminals.
 
 ```sh
+cp -n .env.example .env
 docker compose up -d db
 cd backend
-./mvnw verify
 ./mvnw -Dspring-boot.run.profiles=demo spring-boot:run
 ```
 
-In Windows PowerShell, from the repository root, start the backend with:
+For direct startup in Windows PowerShell, from the repository root:
 
 ```powershell
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
+docker compose up -d db
 Set-Location backend
 .\mvnw.cmd "-Dspring-boot.run.profiles=demo" spring-boot:run
 ```
@@ -36,7 +38,7 @@ npm ci
 npm run dev
 ```
 
-Compose accepts ECMS_DB_PORT (default 55432), ECMS_MIGRATION_PASSWORD and ECMS_DATABASE_PASSWORD. Supply matching settings to the backend. A separate native PostgreSQL cluster can also be used with ECMS_DATABASE_URL.
+Compose and the backend read the same `.env`. Flyway grants use the provisioned `ecms_app` runtime role. The local migration user is `ecms`. `ECMS_DATABASE_URL` can point to a separate PostgreSQL server. Database passwords are required outside the local example. Vite reads only the proxy origin and development ports from the root configuration.
 
 ## Demo access
 
@@ -53,9 +55,11 @@ All demo accounts use password `EcmsDemo-26!`.
 
 Use separate browser contexts for different signed-in users. Cookies share authentication across tabs in the same context.
 
-The demo profile uses 1 December 2026 at 10:10 GMT+7. Community Data Forum is a future planning/booking example. Design Practice Day supports event and reserved-session check-in. Its attendee Mai uses code EC-301-K7M. Other accounts and sample resources are fictional. Startup seeds only an empty database and preserves later changes.
+The `demo` profile seeds an empty database with dates relative to first startup and uses the real clock. To try the dataset alongside existing data, set `$env:COMPOSE_PROJECT_NAME = 'ecms-demo'` and `$env:ECMS_DB_PORT = '55433'` in PowerShell, then run `.\run-dev.ps1 -ApiPort 8081 -WebPort 5174`. Existing databases are preserved. Pass `-FixedDemo` or use `demo,fixed-demo` to replay the deterministic 1 December 2026 scenario.
 
-Omit the demo profile to use the real UTC clock. Supply ECMS_BOOTSTRAP_EMAIL and ECMS_BOOTSTRAP_PASSWORD to provision the first administrator in an empty database. Database settings use ECMS_DATABASE_URL/USER/PASSWORD and ECMS_MIGRATION_USER/PASSWORD. The runtime role ecms_app has restricted attendance permissions; ecms owns migrations. Local development credentials in compose and application defaults are local fixtures. HTTPS deployments set ECMS_SECURE_COOKIE=true and their own database credentials.
+Sign in as **mai@example.test**, open **Urban Mobility Lab**, register, and reserve **Design a Safer Crossing**. **bao@example.test** is already registered and can reserve the session immediately. **Neighborhood Walkthrough** is full and demonstrates the waitlist.
+
+Omit both demo profiles in production. Supply `ECMS_BOOTSTRAP_EMAIL` and `ECMS_BOOTSTRAP_PASSWORD` to provision the first administrator in an empty database. The `ecms_app` runtime role has restricted attendance permissions. HTTPS deployments set `ECMS_SECURE_COOKIE=true` and supply their own database credentials.
 
 ## Verification
 

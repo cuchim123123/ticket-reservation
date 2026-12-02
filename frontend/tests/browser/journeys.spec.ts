@@ -24,6 +24,10 @@ async function login(
   await expect(page).not.toHaveURL(/\/login/);
 }
 async function openEvent(page: Page, name: string) {
+  const scope = page.getByLabel("Registration window", { exact: true });
+  if (await scope.count()) await scope.selectOption("");
+  const search = page.getByPlaceholder("Search events");
+  if (await search.count()) await search.fill(name);
   await page
     .getByRole("link")
     .filter({ has: page.getByRole("heading", { name, exact: true }) })
@@ -133,15 +137,11 @@ test("complete cross-role rehearsal, reservations, cancellation, attendance and 
   await expect(studio.getByRole("alert")).toContainText(
     "overlaps another reserved session",
   );
-  await studio.getByRole("button", { name: "Save to agenda" }).click();
   await attendee
-    .getByRole("link", { name: "Personal agenda", exact: true })
+    .getByRole("link", { name: "My registrations", exact: true })
     .click();
   await expect(
-    attendee.getByRole("heading", { name: "SQL Lab", exact: true }),
-  ).toBeVisible();
-  await expect(
-    attendee.getByRole("heading", { name: "Data Studio", exact: true }),
+    attendee.getByRole("link", { name: "SQL Lab", exact: true }),
   ).toBeVisible();
   const bao = await (live
     ? browser.newPage({
@@ -459,55 +459,30 @@ test("lifecycle and assignment changes revalidate another tab", async ({
   ).toHaveCount(0);
 });
 
-test("history, bookmarks, read notifications and access denial remain distinct", async ({
+test("subscriptions, history and access denial stay distinct", async ({
   page,
 }) => {
   await login(page, "Attendee");
   await page
     .getByRole("link", { name: "My registrations", exact: true })
     .click();
-  await page
-    .getByRole("link")
-    .filter({ hasText: "Product Thinking Meetup" })
-    .click();
-  await expect(page.locator(".code-panel")).toContainText(
-    "Cancelled registration",
-  );
-  await expect(page.locator(".code-panel code")).toHaveCount(0);
+  await page.getByRole("link", { name: "History", exact: true }).click();
+  await expect(
+    page.getByRole("link", { name: "Product Thinking Meetup", exact: true }),
+  ).toBeVisible();
   await page.goto("/events");
   await openEvent(page, "Design Practice Day");
-  const opening = page.getByRole("article").filter({
-    has: page.getByRole("heading", {
-      name: "Opening perspectives",
+  await page
+    .getByRole("button", {
+      name: "Subscribe to Design Practice Day",
       exact: true,
-    }),
-  });
-  await opening
-    .getByRole("button", { name: "Save to agenda", exact: true })
+    })
     .click();
   await page
-    .getByRole("link", { name: "Personal agenda", exact: true })
+    .getByRole("link", { name: "Subscribed events", exact: true })
     .click();
   await expect(
-    page.getByRole("heading", { name: "Opening perspectives" }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("heading", { name: "Design Review" }),
-  ).toBeVisible();
-  await page.getByRole("link", { name: "Notifications", exact: true }).click();
-  await page.getByLabel("Unread only").check();
-  const unread = page.getByRole("button", {
-    name: "Mark as read",
-    exact: true,
-  });
-  await expect(unread.first()).toBeVisible();
-  const unreadCount = await unread.count();
-  for (let remaining = unreadCount; remaining > 0; remaining--) {
-    await unread.first().click();
-    await expect(unread).toHaveCount(remaining - 1);
-  }
-  await expect(
-    page.getByRole("heading", { name: "You’re all caught up" }),
+    page.getByRole("heading", { name: "Design Practice Day", exact: true }),
   ).toBeVisible();
   await page.goto("/admin/users");
   await expect(

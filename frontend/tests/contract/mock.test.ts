@@ -254,7 +254,7 @@ describe("stateful adapter contracts · FR-01–23", () => {
       mai.command("reserve", { eventId: uid(101), sessionId: uid(201) }),
     ).rejects.toMatchObject({ code: "NOT_ELIGIBLE" });
   });
-  it("TC13/15/16 cancellation releases seats, preserves bookmarks and creates fresh IDs/codes", async () => {
+  it("TC13/15/16 cancellation releases seats and creates fresh IDs/codes", async () => {
     await published();
     const api = await as("mai"),
       r = await api.command("register", { eventId: uid(101) });
@@ -262,21 +262,14 @@ describe("stateful adapter contracts · FR-01–23", () => {
       eventId: uid(101),
       sessionId: uid(203),
     });
-    await api.command("bookmark", {
-      registrationId: r.id,
-      sessionId: uid(203),
-      remove: false,
-    });
     await api.command("cancelReservation", { id: booking.id });
     await api.command("cancelReservation", { id: booking.id });
-    expect((await api.read("my")).bookmarks).toHaveLength(1);
     const code = (await api.read("my")).registrations.find(
       (x) => x.id === r.id,
     )?.code;
     await api.command("cancelRegistration", r);
-    const notices = (await api.read("notices")).length;
     await api.command("cancelRegistration", r);
-    expect((await api.read("notices")).length).toBe(notices);
+    expect((await api.read("inbox")).items).toHaveLength(0);
     const next = await api.command("register", { eventId: uid(101) });
     const mine = await api.read("my");
     expect(next.id).not.toBe(r.id);
@@ -383,19 +376,26 @@ describe("stateful adapter contracts · FR-01–23", () => {
     ).toBe("CANCELLED");
     expect((await org.read("report", { id: uid(101) })).checkedIn).toBe(1);
   });
-  it("TC22 notifications are scoped and marking read is stable", async () => {
-    const mai = await as("mai"),
-      bao = await as("bao");
-    const n = (await mai.read("notices"))[0]!;
-    await expect(bao.command("readNotice", { id: n.id })).rejects.toMatchObject(
-      { status: 404 },
-    );
-    await mai.command("readNotice", { id: n.id });
+  it("TC22 cancellation notifications are scoped and marking read is stable", async () => {
+    await published();
+    const org = await as("lan");
+    const mai = await as("mai");
+    const bao = await as("bao");
+    await mai.command("changeSubscription", {
+      eventId: uid(101),
+      remove: false,
+    });
+    await org.command("lifecycle", { id: uid(101), action: "cancel" });
+    const n = (await mai.read("inbox")).items[0]!;
+    expect(n.type).toBe("EVENT_CANCELLED");
+    await bao.command("readNotices", { ids: [n.id] });
+    expect((await mai.read("unreadNotices")).unreadCount).toBe(1);
+    await mai.command("readNotices", { ids: [n.id] });
     await transaction((s) => {
       s.meta.now = at(1, 11);
     });
-    await mai.command("readNotice", { id: n.id });
-    expect((await mai.read("notices"))[0]!.readAt).toBe(at(1, 10, 10));
+    await mai.command("readNotices", { ids: [n.id] });
+    expect((await mai.read("inbox")).items[0]!.readAt).toBe(at(1, 10, 10));
   });
   it("two adapter clients share state and final-seat simulations serialize", async () => {
     await published();

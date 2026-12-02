@@ -13,8 +13,6 @@ import ecms.identity.application.model.AccountData;
 import ecms.identity.application.model.AccountDataPatch;
 import ecms.identity.application.publicapi.IdentityAccess;
 import ecms.participation.application.PlanningFacts;
-import ecms.participation.application.commands.addbookmark.AddBookmarkCommand;
-import ecms.participation.application.commands.addbookmark.AddBookmarkHandler;
 import ecms.participation.application.commands.cancelregistration.CancelRegistrationCommand;
 import ecms.participation.application.commands.cancelregistration.CancelRegistrationHandler;
 import ecms.participation.application.commands.cancelreservation.CancelReservationCommand;
@@ -23,8 +21,6 @@ import ecms.participation.application.commands.checkinevent.CheckInEventCommand;
 import ecms.participation.application.commands.checkinevent.CheckInEventHandler;
 import ecms.participation.application.commands.checkinsession.CheckInSessionCommand;
 import ecms.participation.application.commands.checkinsession.CheckInSessionHandler;
-import ecms.participation.application.commands.readnotification.ReadNotificationCommand;
-import ecms.participation.application.commands.readnotification.ReadNotificationHandler;
 import ecms.participation.application.commands.registerforevent.RegisterForEventCommand;
 import ecms.participation.application.commands.registerforevent.RegisterForEventHandler;
 import ecms.participation.application.commands.reservesession.ReserveSessionCommand;
@@ -32,8 +28,6 @@ import ecms.participation.application.commands.reservesession.ReserveSessionHand
 import ecms.participation.application.ports.repositories.ParticipationStore;
 import ecms.participation.application.queries.eventreport.EventReportQuery;
 import ecms.participation.application.queries.eventreport.EventReportQueryHandler;
-import ecms.participation.application.queries.myagenda.MyAgendaQuery;
-import ecms.participation.application.queries.myagenda.MyAgendaQueryHandler;
 import ecms.participation.application.queries.myparticipation.MyParticipationQuery;
 import ecms.participation.application.queries.myparticipation.MyParticipationQueryHandler;
 import ecms.planning.application.commands.assigneventstaff.AssignEventStaffCommand;
@@ -112,6 +106,7 @@ class PostgresIntegrationTest {
     r.add(
         "spring.flyway.password", () -> container == null ? "local-ecms" : container.getPassword());
     r.add("ecms.demo", () -> false);
+    r.add("ecms.reminders-enabled", () -> false);
   }
 
   static final class TestClock extends Clock {
@@ -152,7 +147,6 @@ class PostgresIntegrationTest {
   @Autowired ScheduleSessionHandler scheduleSessionHandler;
   @Autowired ReserveSessionHandler reserveSessionHandler;
   @Autowired CancelReservationHandler cancelReservationHandler;
-  @Autowired ReadNotificationHandler readNotificationHandler;
   @Autowired CancelEventHandler cancelEventHandler;
   @Autowired PublishEventHandler publishEventHandler;
   @Autowired CompleteEventHandler completeEventHandler;
@@ -162,17 +156,34 @@ class PostgresIntegrationTest {
   @Autowired UpdateAccountHandler updateAccountHandler;
   @Autowired CreateAccountHandler createAccountHandler;
   @Autowired CreateSessionHandler createSessionHandler;
-  @Autowired AddBookmarkHandler addBookmarkHandler;
   @Autowired CheckInEventHandler checkInEventHandler;
   @Autowired CheckInSessionHandler checkInSessionHandler;
   @Autowired EventReportQueryHandler eventReportQueryHandler;
   @Autowired MyParticipationQueryHandler myParticipationQueryHandler;
-  @Autowired MyAgendaQueryHandler myAgendaQueryHandler;
   @Autowired IdentityAccess identity;
   @Autowired ParticipationStore store;
   @Autowired PlanningFacts facts;
   @Autowired ecms.participation.application.ActorAccess actors;
   @Autowired TestClock clock;
+  @Autowired ecms.planning.application.EventLifecycleObserver lifecycle;
+  @Autowired ecms.planning.application.ports.repositories.EventCoverRepository covers;
+  @Autowired ecms.participation.application.ports.repositories.EventNoticeRepository eventNotices;
+  @Autowired ecms.participation.application.queries.inbox.InboxQueryHandler inbox;
+
+  @Autowired
+  ecms.participation.application.commands.marknoticesread.MarkNoticesReadHandler readNotices;
+
+  @Autowired
+  ecms.participation.application.commands.markallnoticesread.MarkAllNoticesReadHandler
+      readAllNotices;
+
+  @Autowired
+  ecms.participation.application.commands.subscribetoevent.SubscribeToEventHandler subscribe;
+
+  @Autowired
+  ecms.participation.application.commands.unsubscribefromevent.UnsubscribeFromEventHandler
+      unsubscribe;
+
   @Autowired ecms.participation.application.ports.repositories.WaitlistRepository waitlists;
 
   @Autowired
@@ -346,7 +357,7 @@ class PostgresIntegrationTest {
   @BeforeEach
   void seed() throws Exception {
     jdbc.execute(
-        "truncate waitlist_entries,event_covers,"
+        "truncate event_subscriptions,event_reminder_jobs,waitlist_entries,event_covers,"
             + " notifications,agenda_items,session_attendance,event_attendance,session_reservations,event_registrations,session_speakers,sessions,event_staff_assignments,events,speakers,rooms,venues,users");
     if (hash == null) hash = hasher.encode("EcmsDemo-26!");
     PasswordHasher cached =
@@ -359,8 +370,8 @@ class PostgresIntegrationTest {
             return hasher.matches(p, h);
           }
         };
-    new DemoData(jdbc, mapper, cached, tx).run(null);
     clock.time.set(Instant.parse("2026-12-01T03:10:00Z"));
+    new DemoData(jdbc, mapper, cached, tx, clock, covers, lifecycle).run(null);
   }
 
   void published() {
@@ -540,7 +551,7 @@ class PostgresIntegrationTest {
                 getClass().getClassLoader(),
                 new Class[] {ParticipationStore.class},
                 (proxy, method, args) -> {
-                  if (method.getName().equals("notice"))
+                  if (method.getName().equals("cancelChildren"))
                     throw new BusinessFailure("INVALID_STATE", "Injected write failure");
                   try {
                     return method.invoke(store, args);
@@ -548,8 +559,7 @@ class PostgresIntegrationTest {
                     throw e.getCause();
                   }
                 });
-    var command =
-        new CancelRegistrationHandler(broken, broken, broken, broken, facts, actors, tx, clock);
+    var command = new CancelRegistrationHandler(broken, broken, broken, facts, actors, tx, clock);
     assertThrows(
         BusinessFailure.class, () -> command.execute(new CancelRegistrationCommand(p(6), r.id())));
     assertTrue(store.registration(r.id()).confirmed());
@@ -728,6 +738,12 @@ class PostgresIntegrationTest {
     published();
     var r = registerForEventHandler.execute(new RegisterForEventCommand(p(6), id(101)));
     reserveSessionHandler.execute(new ReserveSessionCommand(p(6), id(101), id(203)));
+    subscribe.execute(
+        new ecms.participation.application.commands.subscribetoevent.SubscribeToEventCommand(
+            p(6), id(101)));
+    subscribe.execute(
+        new ecms.participation.application.commands.subscribetoevent.SubscribeToEventCommand(
+            p(7), id(101)));
     cancelEventHandler.execute(new CancelEventCommand(p(2), id(101)));
     assertFalse(store.registration(r.id()).confirmed());
     assertEquals(0, store.reservations(id(203)));
@@ -741,7 +757,7 @@ class PostgresIntegrationTest {
             id(101)));
     cancelEventHandler.execute(new CancelEventCommand(p(2), id(101)));
     assertEquals(
-        1,
+        2,
         jdbc.queryForObject(
             "select count(*) from notifications where event_id=? and type='EVENT_CANCELLED'",
             Integer.class,
@@ -749,19 +765,96 @@ class PostgresIntegrationTest {
   }
 
   @Test
-  void IT17_noticeFailureRollsBackNewRegistration() {
+  void eventSubscriptionsAreIndependentAndIdempotent() {
     published();
+    var subscribeCommand =
+        new ecms.participation.application.commands.subscribetoevent.SubscribeToEventCommand(
+            p(6), id(101));
+    subscribe.execute(subscribeCommand);
+    subscribe.execute(subscribeCommand);
+    assertEquals(
+        1,
+        jdbc.queryForObject(
+            "select count(*) from event_subscriptions where user_id=? and event_id=?",
+            Integer.class,
+            id(6),
+            id(101)));
+    assertEquals(0, store.registrations(id(101)));
+    var r = registerForEventHandler.execute(new RegisterForEventCommand(p(6), id(101)));
+    assertEquals(
+        0,
+        jdbc.queryForObject(
+            "select count(*) from notifications where event_id=?", Integer.class, id(101)));
+    var remove =
+        new ecms.participation.application.commands.unsubscribefromevent
+            .UnsubscribeFromEventCommand(p(6), id(101));
+    unsubscribe.execute(remove);
+    unsubscribe.execute(remove);
+    assertTrue(store.registration(r.id()).confirmed());
+    subscribe.execute(subscribeCommand);
+    cancelRegistrationHandler.execute(new CancelRegistrationCommand(p(6), r.id()));
+    assertEquals(
+        1,
+        jdbc.queryForObject(
+            "select count(*) from event_subscriptions where event_id=?", Integer.class, id(101)));
+  }
+
+  @Test
+  void remindersUseOriginalMilestoneAndRetryAtomically() {
+    jdbc.update("delete from event_reminder_jobs where event_id<>?", id(800));
+    Instant due =
+        jdbc.queryForObject(
+                "select due_at from event_reminder_jobs where event_id=? and"
+                    + " type='EVENT_REMINDER_3D'",
+                java.sql.Timestamp.class,
+                id(800))
+            .toInstant();
+    for (int i = 0; i < 3; i++)
+      jdbc.update(
+          "insert into event_subscriptions values(?,?,?)",
+          id(604 + i),
+          id(800),
+          java.sql.Timestamp.from(due.plusSeconds(i - 1)));
+    clock.time.set(due.plusSeconds(60));
     jdbc.execute(
-        "alter table notifications add constraint injected_failure"
-            + " check(type<>'REGISTRATION_CONFIRMED') not valid");
+        "alter table notifications add constraint injected_reminder_failure check(type <>"
+            + " 'EVENT_REMINDER_3D') not valid");
     try {
       assertThrows(
-          Exception.class,
-          () -> registerForEventHandler.execute(new RegisterForEventCommand(p(6), id(101))));
-      assertEquals(0, store.registrations(id(101)));
+          org.springframework.dao.DataIntegrityViolationException.class,
+          () -> tx.required(() -> eventNotices.processReminder(clock.instant())));
+      assertEquals(
+          0,
+          jdbc.queryForObject(
+              "select count(*) from event_reminder_jobs where completed_at is not null",
+              Integer.class));
     } finally {
-      jdbc.execute("alter table notifications drop constraint injected_failure");
+      jdbc.execute("alter table notifications drop constraint injected_reminder_failure");
     }
+    assertTrue(tx.required(() -> eventNotices.processReminder(clock.instant())));
+    assertFalse(tx.required(() -> eventNotices.processReminder(clock.instant())));
+    assertEquals(
+        List.of(id(604)),
+        jdbc.queryForList(
+            "select user_id from notifications where user_id in (?,?,?) and"
+                + " type='EVENT_REMINDER_3D'",
+            UUID.class,
+            id(604),
+            id(605),
+            id(606)));
+    assertEquals(
+        1,
+        jdbc.queryForObject(
+            "select count(*) from notifications where user_id=? and type='EVENT_REMINDER_3D'",
+            Integer.class,
+            id(7)));
+    jdbc.update("update events set starts_at=starts_at+interval '1 hour' where id=?", id(800));
+    clock.time.set(due.plusSeconds(2 * 86400));
+    assertTrue(tx.required(() -> eventNotices.processReminder(clock.instant())));
+    assertEquals(
+        0,
+        jdbc.queryForObject(
+            "select count(*) from notifications where type='EVENT_REMINDER_1D'", Integer.class));
   }
 
   @Test
@@ -835,7 +928,12 @@ class PostgresIntegrationTest {
   void IT21_cancelAndReregisterRetainsHistory() {
     published();
     var first = registerForEventHandler.execute(new RegisterForEventCommand(p(6), id(101)));
-    addBookmarkHandler.execute(new AddBookmarkCommand(p(6), first.id(), id(201)));
+    jdbc.update(
+        "insert into agenda_items values(?,?,?,?)",
+        first.id(),
+        id(201),
+        id(101),
+        java.sql.Timestamp.from(clock.instant()));
     cancelRegistrationHandler.execute(new CancelRegistrationCommand(p(6), first.id()));
     var second = registerForEventHandler.execute(new RegisterForEventCommand(p(6), id(101)));
     assertNotEquals(first.id(), second.id());
@@ -848,27 +946,51 @@ class PostgresIntegrationTest {
   }
 
   @Test
-  void IT22_mergedAgendaReadOwnershipAndReport() {
-    addBookmarkHandler.execute(new AddBookmarkCommand(p(6), id(301), id(205)));
-    var agenda =
-        myAgendaQueryHandler.execute(
-            new MyAgendaQuery(p(6), new ReadOptions(0, 25, "startsAt", Map.of())));
-    assertEquals(1, agenda.total());
-    assertEquals(true, agenda.items().getFirst().bookmarked());
-    assertEquals(true, agenda.items().getFirst().reserved());
-    readNotificationHandler.execute(new ReadNotificationCommand(p(6), id(501)));
-    var at =
-        jdbc.queryForObject(
-            "select read_at from notifications where id=?", java.sql.Timestamp.class, id(501));
-    clock.time.set(clock.instant().plusSeconds(5));
-    readNotificationHandler.execute(new ReadNotificationCommand(p(6), id(501)));
+  void inboxCursorAndReadOperationsStayWithinTheOwner() {
+    for (int i = 501; i <= 504; i++) {
+      jdbc.update(
+          "insert into notifications(id,user_id,event_id,type,title,message,created_at,dedupe_key)"
+              + " values(?,?,?,'EVENT_CANCELLED','Cancelled','Event cancelled',?,?)",
+          id(i),
+          i == 504 ? id(7) : id(6),
+          id(102),
+          java.sql.Timestamp.from(clock.instant()),
+          "test-" + i);
+    }
+    var one =
+        inbox.execute(
+            new ecms.participation.application.queries.inbox.InboxQuery(p(6), false, 1, null));
+    assertEquals(3, one.unreadCount());
+    assertEquals(id(503), one.items().getFirst().id());
+    var two =
+        inbox.execute(
+            new ecms.participation.application.queries.inbox.InboxQuery(
+                p(6), false, 2, one.nextCursor()));
+    assertEquals(List.of(id(502), id(501)), two.items().stream().map(i -> i.id()).toList());
+    readNotices.execute(
+        new ecms.participation.application.commands.marknoticesread.MarkNoticesReadCommand(
+            p(6), List.of(id(503), id(504))));
     assertEquals(
-        at,
-        jdbc.queryForObject(
-            "select read_at from notifications where id=?", java.sql.Timestamp.class, id(501)));
+        2,
+        inbox
+            .execute(
+                new ecms.participation.application.queries.inbox.InboxQuery(p(6), true, 20, null))
+            .unreadCount());
+    readAllNotices.execute(
+        new ecms.participation.application.commands.markallnoticesread.MarkAllNoticesReadCommand(
+            p(6)));
     assertEquals(
-        "NOT_FOUND",
-        code(() -> readNotificationHandler.execute(new ReadNotificationCommand(p(7), id(501)))));
+        0,
+        inbox
+            .execute(
+                new ecms.participation.application.queries.inbox.InboxQuery(p(6), true, 20, null))
+            .unreadCount());
+    assertEquals(
+        1,
+        inbox
+            .execute(
+                new ecms.participation.application.queries.inbox.InboxQuery(p(7), true, 20, null))
+            .unreadCount());
     assertEquals(
         3, eventReportQueryHandler.execute(new EventReportQuery(p(2), id(102))).confirmed());
   }
@@ -1009,7 +1131,7 @@ class PostgresIntegrationTest {
             clock,
             new ecms.participation.infrastructure.persistence.dao.JdbcWaitlistDao(projection));
     var options = new ReadOptions(0, 100, "startsAt", Map.of());
-    assertTrue(events.browseEvents(options).items().size() > 1);
+    assertTrue(events.browseEvents(null, options).items().size() > 1);
     assertEquals(2, calls.getAndSet(0));
     assertTrue(events.eventWorkspace(p(2), id(101)).sessions().size() > 1);
     assertTrue(calls.getAndSet(0) <= 10);
@@ -1067,8 +1189,7 @@ class PostgresIntegrationTest {
     // Force a collision with a seeded legacy code and then allocate a new short pass.
     var values = new java.util.ArrayDeque<>(List.of("EC-301-K7M", "ABCDE-FGHJK"));
     var handler =
-        new RegisterForEventHandler(
-            store, store, facts, actors, tx, clock, values::remove, waitlists);
+        new RegisterForEventHandler(store, facts, actors, tx, clock, values::remove, waitlists);
     var pass = handler.execute(new RegisterForEventCommand(p(6), eventId));
     assertEquals("ABCDE-FGHJK", pass.code());
     assertTrue(values.isEmpty());

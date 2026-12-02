@@ -21,10 +21,11 @@ jobs:
         working-directory: frontend
       - run: npm run typecheck && npm run lint && npm test && npm run build:http
         working-directory: frontend
+      - run: cp .env.example .env
       - run: docker compose up --wait db
       - name: Start integrated application
         run: |
-          java -jar backend/target/backend-*.jar --spring.profiles.active=demo > "$RUNNER_TEMP/ecms.log" 2>&1 &
+          java -jar backend/target/backend-*.jar --spring.profiles.active=demo,fixed-demo > "$RUNNER_TEMP/ecms.log" 2>&1 &
           echo $! > "$RUNNER_TEMP/ecms.pid"
           npm run dev --prefix frontend > "$RUNNER_TEMP/vite.log" 2>&1 &
           curl --retry 60 --retry-all-errors --retry-delay 2 --fail http://127.0.0.1:5173/api/v1/auth/csrf
@@ -43,6 +44,6 @@ jobs:
           kill "$(cat "$RUNNER_TEMP/ecms.pid")"
           docker compose restart db
           docker compose up --wait db
-          java -jar target/backend-*.jar --spring.profiles.active=demo > "$RUNNER_TEMP/ecms-restart.log" 2>&1 &
+          java -jar target/backend-*.jar --spring.profiles.active=demo,fixed-demo > "$RUNNER_TEMP/ecms-restart.log" 2>&1 &
           curl --retry 60 --retry-all-errors --retry-delay 2 --fail http://127.0.0.1:5173/api/v1/auth/csrf
           node scripts/restart-snapshot.cjs after

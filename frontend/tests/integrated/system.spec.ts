@@ -256,14 +256,7 @@ test("real HTTP contracts and complete cross-role lifecycle", async () => {
     undefined,
     201,
   );
-  await call(
-    attendee,
-    "put",
-    "/me/registrations/" + registration.id + "/bookmarks/" + session.id,
-    undefined,
-    204,
-  );
-  await call(attendee, "get", "/me/agenda");
+  await call(attendee, "get", "/me/registrations/groups/current");
   await call(attendee, "get", "/me/participation");
   await call(attendee, "get", "/me/registrations");
   await call(attendee, "get", "/me/registrations/" + registration.id);
@@ -300,22 +293,13 @@ test("real HTTP contracts and complete cross-role lifecycle", async () => {
       "/reservations",
   );
   await call(attendee, "post", "/me/reservations/" + booking.id + "/cancel");
-  await call(
-    attendee,
-    "delete",
-    "/me/registrations/" + registration.id + "/bookmarks/" + session.id,
-    undefined,
-    204,
-  );
+
   await call(
     attendee,
     "post",
     "/me/registrations/" + registration.id + "/cancel",
   );
-  const notices = await call(attendee, "get", "/me/notifications");
-  await call(attendee, "patch", "/me/notifications/" + notices.items[0].id, {
-    read: true,
-  });
+  await call(attendee, "get", "/me/registrations/groups/history");
   await call(organizer, "get", root + "/report");
   await call(organizer, "post", root + "/sessions/" + session.id + "/cancel");
   await call(organizer, "post", root + "/cancel");
@@ -414,9 +398,9 @@ test("browser organizer creates and edits a real event; attendee reads historica
   await expect(
     attendee.getByRole("heading", { name: "My registrations" }),
   ).toBeVisible();
-  await attendee.goto("/me/agenda");
+  await attendee.goto("/me/subscriptions");
   await expect(
-    attendee.getByRole("heading", { name: "Personal agenda" }),
+    attendee.getByRole("heading", { name: "Subscribed events" }),
   ).toBeVisible();
   expect(
     await attendee.evaluate(
@@ -505,6 +489,24 @@ test("browser staff desk and administrator account edit use real HTTP", async ({
   page,
   browser,
 }) => {
+  const staff = await api("desk");
+  await call(staff, "post", "/operations/events/" + id(102) + "/check-ins", {
+    code: "EC-301-K7M",
+  });
+  const owner = await api("admin");
+  await call(
+    owner,
+    "post",
+    "/users",
+    {
+      email: "browser-editor@example.test",
+      displayName: "Browser editor fixture",
+      role: "ATTENDEE",
+      active: true,
+      password: "EcmsDemo-26!",
+    },
+    201,
+  );
   await signIn(page, "desk");
   await page.goto("/staff/events/" + id(102) + "/check-in");
   await expect(
@@ -529,8 +531,11 @@ test("browser staff desk and administrator account edit use real HTTP", async ({
   const admin = await context.newPage();
   await signIn(admin, "admin");
   await admin
+    .getByPlaceholder("Search name or email")
+    .fill("browser-editor@example.test");
+  await admin
     .getByRole("row")
-    .filter({ hasText: "Revocation fixture" })
+    .filter({ hasText: "Browser editor fixture" })
     .getByRole("link", { name: "Edit", exact: true })
     .click();
   await admin
@@ -539,6 +544,9 @@ test("browser staff desk and administrator account edit use real HTTP", async ({
   await admin
     .getByRole("button", { name: "Save account", exact: true })
     .click();
+  await admin
+    .getByPlaceholder("Search name or email")
+    .fill("browser-editor@example.test");
   await expect(
     admin.getByRole("row").filter({ hasText: "Browser account edited" }),
   ).toBeVisible();
@@ -655,6 +663,9 @@ test("event covers, discovery filters, QR passes and waitlists across roles", as
     firstRevision!,
   );
   await page.goto("/organizer/events");
+  await page
+    .getByPlaceholder("Search events")
+    .fill("Product upgrade rehearsal");
   const card = page.getByRole("link").filter({
     has: page.getByRole("heading", {
       name: "Product upgrade rehearsal",
@@ -823,7 +834,9 @@ test("filters, calendar navigation and cover upload while creating a draft", asy
 
   await page.goto("/events");
   await page.getByRole("button", { name: "Filters", exact: true }).click();
-  await page.getByLabel("When", { exact: true }).selectOption("ongoing");
+  await page
+    .getByLabel("Registration window", { exact: true })
+    .selectOption("");
   await page.getByLabel("Sort events").selectOption("-seatsLeft");
   await page
     .getByRole("textbox", { name: "Search events" })
@@ -1026,6 +1039,18 @@ test("profile editing, session revocation and personal booking links", async ({
       has: page.getByRole("heading", { name: "Design Review", exact: true }),
     })
     .first();
+  const nextBookingPage = page.getByRole("button", {
+    name: "Next page",
+    exact: true,
+  });
+  for (
+    let pageIndex = 0;
+    pageIndex < 8 && !(await booking.count());
+    pageIndex++
+  ) {
+    if (!(await nextBookingPage.isEnabled())) break;
+    await nextBookingPage.click();
+  }
   await expect(booking).toBeVisible();
   await booking
     .getByRole("link", { name: "View session", exact: true })
@@ -1040,4 +1065,166 @@ test("profile editing, session revocation and personal booking links", async ({
     .getByLabel("Participation period", { exact: true })
     .selectOption("cancelled");
   await expect(page.locator(".profile-record").first()).toBeVisible();
+});
+
+test("discovery, subscriptions, grouped reservations and live inbox recovery", async ({
+  page,
+}) => {
+  const organizer = await api("lan");
+  const attendee = await api("bao");
+  await signIn(page, "bao");
+  await page.goto("/events");
+  await expect(
+    page.getByRole("combobox", { name: "Registration window" }),
+  ).toHaveValue("open");
+  await page.getByPlaceholder("Search events").fill("Urban Mobility Lab");
+  await page
+    .getByRole("link")
+    .filter({ has: page.getByRole("heading", { name: "Urban Mobility Lab" }) })
+    .click();
+  await page.getByRole("link", { name: "Back to events" }).click();
+  await expect(page.getByPlaceholder("Search events")).toHaveValue(
+    "Urban Mobility Lab",
+  );
+  await page
+    .getByRole("link")
+    .filter({ has: page.getByRole("heading", { name: "Urban Mobility Lab" }) })
+    .click();
+  const crossing = page.locator("article").filter({
+    has: page.getByRole("heading", { name: "Design a Safer Crossing" }),
+  });
+  await crossing
+    .getByRole("button", { name: "Reserve session", exact: true })
+    .click();
+  await expect(
+    crossing.getByRole("button", { name: "Cancel reservation", exact: true }),
+  ).toBeVisible();
+  await page
+    .getByRole("link", { name: "My registrations", exact: true })
+    .click();
+  await expect(
+    page.getByRole("link", { name: "Design a Safer Crossing", exact: true }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "History", exact: true }).click();
+  await expect(
+    page.getByRole("link", { name: "Design a Safer Crossing", exact: true }),
+  ).toHaveCount(0);
+  await call(attendee, "get", "/me/subscriptions?registration=open");
+  await call(
+    attendee,
+    "delete",
+    "/me/subscriptions/" + id(803),
+    undefined,
+    204,
+  );
+  await call(attendee, "put", "/me/subscriptions/" + id(803), undefined, 204);
+  await call(attendee, "put", "/me/subscriptions/" + id(806), undefined, 204);
+  await page.goto("/me/subscriptions");
+  await expect(
+    page.getByRole("heading", { name: "Public Library Exchange" }),
+  ).toBeVisible();
+  const stream = await page.evaluate(async () => {
+    const response = await fetch("/api/v1/me/notifications/stream");
+    const reader = response.body!.getReader();
+    let first = "";
+    try {
+      while (!first.includes("\n\n")) {
+        const chunk = await reader.read();
+        if (chunk.done) break;
+        first += new TextDecoder().decode(chunk.value, { stream: true });
+      }
+    } finally {
+      void reader.cancel();
+    }
+    return {
+      status: response.status,
+      body: first,
+      contentType: response.headers.get("content-type")?.split(";")[0],
+    };
+  });
+  expect(stream.status).toBe(200);
+  expect(stream.body).toContain("event:snapshot");
+  captures.push({ path: "/me/notifications/stream", method: "get", ...stream });
+  await page.getByRole("button", { name: /^Notifications/ }).click();
+  await expect(page.locator("#bell-inbox")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await call(organizer, "post", "/organizer/events/" + id(803) + "/cancel");
+  await expect(
+    page.locator(".notification-toast").getByText("Public Library Exchange"),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: /Notifications, [1-9]/ }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: /^Notifications/ }).click();
+  await expect(
+    page.locator("#bell-inbox").getByText("Public Library Exchange"),
+  ).toBeVisible();
+  await expect(
+    page.locator("#bell-inbox").getByText("No more notifications"),
+  ).toBeVisible();
+  await expect
+    .poll(
+      async () =>
+        (await call(attendee, "get", "/me/notifications/unread-count"))
+          .unreadCount,
+    )
+    .toBe(0);
+  await page.goto("about:blank");
+  await call(organizer, "post", "/organizer/events/" + id(806) + "/cancel");
+  await page.goto("/me/subscriptions");
+  await expect(
+    page.getByRole("button", { name: /Notifications, [1-9]/ }),
+  ).toBeVisible();
+  await expect(
+    page
+      .locator(".notification-toast")
+      .getByText("Coastal Monitoring Symposium"),
+  ).toHaveCount(0);
+  const first = await call(attendee, "get", "/me/notifications?limit=1");
+  expect(first.hasMore).toBe(true);
+  const next = await call(
+    attendee,
+    "get",
+    "/me/notifications?limit=1&cursor=" + first.nextCursor,
+  );
+  expect(next.items[0].id).not.toBe(first.items[0].id);
+  const allNotices = await call(attendee, "get", "/me/notifications?limit=50");
+  const alreadyRead = allNotices.items.find(
+    (item: { title: string }) => item.title === "Public Library Exchange",
+  );
+  expect(alreadyRead.readAt).not.toBeNull();
+  await call(
+    attendee,
+    "patch",
+    "/me/notifications/read",
+    { ids: [alreadyRead.id] },
+    204,
+  );
+  await page.route(/\/api\/v1\/me\/notifications(?:\?|$)/, async (route) => {
+    const url = new URL(route.request().url());
+    url.searchParams.set("limit", "1");
+    await route.continue({ url: url.toString() });
+  });
+  const paginated = page.waitForResponse(
+    (response) =>
+      response.url().includes("/me/notifications?") &&
+      response.url().includes("cursor="),
+  );
+  await page.goto("/me/notifications");
+  expect((await paginated).ok()).toBe(true);
+  await page.getByRole("button", { name: "Mark all as read" }).click();
+  await expect(
+    page.getByRole("button", { name: "Mark all as read" }),
+  ).toBeDisabled();
+  await page
+    .getByRole("link")
+    .filter({ hasText: "Coastal Monitoring Symposium" })
+    .click();
+  await expect(
+    page.getByRole("heading", {
+      name: "Coastal Monitoring Symposium",
+      exact: true,
+    }),
+  ).toBeVisible();
+  await call(attendee, "patch", "/me/notifications/read-all", undefined, 204);
 });

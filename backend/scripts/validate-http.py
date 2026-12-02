@@ -29,6 +29,9 @@ for exchange in capture:
         validator = Draft202012Validator(schema, resolver=resolver, format_checker=FormatChecker())
         for error in validator.iter_errors(exchange["body"]):
             errors.append(f"{operation['operationId']} {exchange['status']} at {list(error.absolute_path)}: {error.validator}")
+    elif exchange.get("contentType") == "text/event-stream" and "text/event-stream" in response.get("content", {}):
+        if not isinstance(exchange["body"], str) or "data:" not in exchange["body"]:
+            errors.append(f"{operation['operationId']} expected an SSE event")
     elif exchange.get("contentType") in response.get("content", {}):
         if not isinstance(exchange.get("byteLength"), int) or not 0 < exchange["byteLength"] <= 4194304:
             errors.append(f"{operation['operationId']} invalid binary response length")

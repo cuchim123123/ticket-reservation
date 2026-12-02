@@ -6,7 +6,7 @@ const response = (data: unknown, status = 200) =>
     status,
     headers: {
       "Content-Type": "application/json",
-      "X-ECMS-Contract-Version": "1.3.0",
+      "X-ECMS-Contract-Version": "1.4.0",
     },
   });
 const user = {
