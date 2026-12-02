@@ -12,7 +12,7 @@ public final class PublicAgendaQueryHandler {
   }
 
   public EventDataView execute(PublicAgendaQuery input) {
-    var data = dao.publicAgenda(input.eid());
+    var data = dao.publicAgenda(input.viewer(), input.eid());
     var zone = ZoneId.of(data.event().timezone());
     var sessions =
         data.sessions().stream()

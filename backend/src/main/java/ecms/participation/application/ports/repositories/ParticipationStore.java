@@ -4,5 +4,4 @@ public interface ParticipationStore
     extends RegistrationRepository,
         ReservationRepository,
         AttendanceRepository,
-        PersonalRepository,
         ParticipationLifecycleRepository {}

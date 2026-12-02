@@ -55,8 +55,6 @@ public final class ScheduleSessionHandler {
                   impact.history(input.sessionId()),
                   now);
           store.save(session);
-          if (changed && session.publicAt() != null)
-            impact.scheduleChanged(input.eventId(), input.sessionId(), now);
           return input.sessionId();
         });
   }

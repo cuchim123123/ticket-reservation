@@ -172,7 +172,13 @@ export function Agenda({
                   )}
                 </h3>
                 <Status
-                  value={x.status === "CANCELLED" ? "CANCELLED" : x.mode}
+                  value={
+                    x.status === "CANCELLED"
+                      ? "CANCELLED"
+                      : x.mode === "OPEN"
+                        ? "Open access"
+                        : "Reservation required"
+                  }
                 />
               </div>
               <p>{x.description}</p>

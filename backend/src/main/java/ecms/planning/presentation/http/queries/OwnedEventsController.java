@@ -3,7 +3,7 @@ package ecms.planning.presentation.http.queries;
 import ecms.infrastructure.web.WebInput;
 import ecms.planning.application.queries.ownedevents.OwnedEventsQuery;
 import ecms.planning.application.queries.ownedevents.OwnedEventsQueryHandler;
-import ecms.planning.application.readmodel.EventSummaryView;
+import ecms.shared.EventSummaryView;
 import ecms.shared.Page;
 import java.util.Map;
 import org.springframework.http.*;

@@ -1,6 +1,9 @@
 package ecms.planning.application.commands.startevent;
 
+import static ecms.planning.application.EventLifecycleObserver.Kind.*;
+
 import ecms.planning.application.ActorAccess;
+import ecms.planning.application.EventLifecycleObserver;
 import ecms.planning.application.ports.repositories.PlanningStore;
 import ecms.shared.TransactionRunner;
 import java.time.Clock;
@@ -11,13 +14,19 @@ public final class StartEventHandler {
   private final ActorAccess actors;
   private final TransactionRunner tx;
   private final Clock clock;
+  private final EventLifecycleObserver observer;
 
   public StartEventHandler(
-      PlanningStore store, ActorAccess actors, TransactionRunner tx, Clock clock) {
+      PlanningStore store,
+      ActorAccess actors,
+      TransactionRunner tx,
+      Clock clock,
+      EventLifecycleObserver observer) {
     this.store = store;
     this.actors = actors;
     this.tx = tx;
     this.clock = clock;
+    this.observer = observer;
   }
 
   public UUID execute(StartEventCommand input) {
@@ -27,6 +36,8 @@ public final class StartEventHandler {
           var now = clock.instant();
           e.start(now);
           store.save(e);
+          observer.accept(
+              new EventLifecycleObserver.Change(STARTED, e.id(), e.details().startsAt(), now));
           return input.id();
         });
   }

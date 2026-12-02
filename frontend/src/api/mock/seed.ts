@@ -24,6 +24,7 @@ export interface State {
   speakers: Speaker[];
   bookmarks: Bookmark[];
   notices: Notice[];
+  subscriptions?: { userId: string; eventId: string }[];
   assignments: { eventId: string; userId: string }[];
   waitlist?: {
     eventId: string;
@@ -373,18 +374,6 @@ export function seed(generation = 1): State {
     })),
     assignments: [{ eventId: uid(102), userId: uid(4) }],
     bookmarks: [],
-    notices: [
-      {
-        id: uid(501),
-        userId: uid(6),
-        eventId: uid(102),
-        sessionId: null,
-        title: "You’re registered",
-        message:
-          "Your place at Design Practice Day is confirmed. Your registration code is ready.",
-        createdAt: at(-2, 10),
-        readAt: null,
-      },
-    ],
+    notices: [],
   };
 }

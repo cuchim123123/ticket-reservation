@@ -1,10 +1,10 @@
 package ecms.planning.application.ports.dao;
 
 import ecms.planning.application.readmodel.EventDataView;
-import ecms.planning.application.readmodel.EventSummaryView;
 import ecms.planning.application.readmodel.OwnerSessionView;
 import ecms.planning.application.readmodel.UserView;
 import ecms.planning.application.readmodel.WorkspaceView;
+import ecms.shared.EventSummaryView;
 import ecms.shared.Page;
 import ecms.shared.Principal;
 import ecms.shared.ReadOptions;
@@ -12,15 +12,15 @@ import java.time.*;
 import java.util.*;
 
 public interface ProgrammeDao {
-  Page<EventSummaryView> browseEvents(ReadOptions options);
+  Page<EventSummaryView> browseEvents(Principal viewer, ReadOptions options);
 
   Page<EventSummaryView> ownedEvents(Principal actor, ReadOptions options);
 
   Page<EventSummaryView> assignedEvents(Principal actor, ReadOptions options);
 
-  EventSummaryView publicEvent(UUID eid);
+  EventSummaryView publicEvent(Principal viewer, UUID eid);
 
-  EventDataView publicAgenda(UUID eid);
+  EventDataView publicAgenda(Principal viewer, UUID eid);
 
   WorkspaceView eventWorkspace(Principal actor, UUID eid);
 

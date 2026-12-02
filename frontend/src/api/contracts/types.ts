@@ -64,6 +64,7 @@ export interface EventInput {
 }
 export interface Event extends EventInput {
   coverKey?: string | null;
+  subscribed?: boolean | null;
   demoCover?: string;
 
   id: string;
@@ -130,6 +131,7 @@ export interface Notice {
   userId: string;
   eventId: string;
   sessionId: string | null;
+  type?: "EVENT_STARTED" | "EVENT_CANCELLED";
   title: string;
   message: string;
   createdAt: string;
@@ -240,4 +242,41 @@ export class ApiError extends Error {
   ) {
     super(message);
   }
+}
+
+export type InboxItem = Omit<Notice, "userId" | "sessionId"> & {
+  type:
+    | "EVENT_REMINDER_3D"
+    | "EVENT_REMINDER_1D"
+    | "EVENT_STARTED"
+    | "EVENT_CANCELLED";
+};
+export interface Inbox {
+  items: InboxItem[];
+  nextCursor: string | null;
+  hasMore: boolean;
+  unreadCount: number;
+}
+export interface RegistrationGroup {
+  id: string;
+  title: string;
+  timezone: string;
+  startsAt: string;
+  type: Event["type"];
+  coverKey: string | null;
+  venues: string[];
+  registrations: (Pick<
+    Registration,
+    "id" | "status" | "registeredAt" | "cancelledAt"
+  > & { attended: boolean })[];
+  reservations: (Pick<
+    Reservation,
+    "id" | "registrationId" | "sessionId" | "status"
+  > & {
+    title: string;
+    room: string | null;
+    startsAt: string | null;
+    endsAt: string | null;
+    attended: boolean;
+  })[];
 }

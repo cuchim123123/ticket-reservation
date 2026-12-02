@@ -14,7 +14,8 @@ import type {
   MyData,
   Participants,
   Report,
-  Notice,
+  Inbox,
+  RegistrationGroup,
   CheckInResult,
   WaitlistCount,
   CalendarEntry,
@@ -28,7 +29,9 @@ export interface Reads {
   usersPage: { items: User[]; total: number };
   user: User | null;
   eventsPage: { items: EventSummary[]; total: number };
-  noticesPage: { items: Notice[]; total: number };
+  inbox: Inbox;
+  unreadNotices: { unreadCount: number };
+  registrationGroupsPage: { items: RegistrationGroup[]; total: number };
   resourcePage: { items: (Venue | Room | Speaker)[]; total: number };
   resource: Venue | Room | Speaker | null;
   venueOptions: Venue[];
@@ -50,7 +53,6 @@ export interface Reads {
   };
   report: Report;
   waitlistCounts: { entries: WaitlistCount[] };
-  notices: Notice[];
 }
 export interface ReadParams {
   phase?: string;
@@ -59,7 +61,9 @@ export interface ReadParams {
   from?: string;
   to?: string;
   space?: string;
-  audience?: "public" | "owner" | "staff";
+  audience?: "public" | "subscribed" | "owner" | "staff";
+  cursor?: string;
+  history?: boolean;
   kind?: keyof Resources;
   type?: string;
   role?: string;
@@ -104,9 +108,10 @@ export interface Commands {
   reserve: { eventId: string; sessionId: string };
   cancelRegistration: { id: string };
   cancelReservation: { id: string };
-  bookmark: { registrationId: string; sessionId: string; remove: boolean };
   checkIn: { eventId: string; sessionId?: string; code: string };
-  readNotice: { id: string };
+  changeSubscription: { eventId: string; remove: boolean };
+  readNotices: { ids: string[] };
+  readAllNotices: Record<string, never>;
 }
 export interface CommandResults {
   login: User;
@@ -131,9 +136,10 @@ export interface CommandResults {
   reserve: { id: string };
   cancelRegistration: { id: string };
   cancelReservation: { id: string };
-  bookmark: null;
   checkIn: CheckInResult;
-  readNotice: { id: string };
+  changeSubscription: null;
+  readNotices: null;
+  readAllNotices: null;
 }
 export interface Api {
   read<K extends keyof Reads>(key: K, params?: ReadParams): Promise<Reads[K]>;

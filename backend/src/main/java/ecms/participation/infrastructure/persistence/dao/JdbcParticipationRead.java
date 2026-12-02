@@ -6,9 +6,7 @@ import ecms.infrastructure.ProjectionMapper;
 import ecms.infrastructure.ProjectionSql;
 import ecms.participation.application.ports.dao.OperationsDao;
 import ecms.participation.application.ports.dao.PersonalDao;
-import ecms.participation.application.readmodel.AgendaEntryView;
 import ecms.participation.application.readmodel.MyDataView;
-import ecms.participation.application.readmodel.NoticeView;
 import ecms.participation.application.readmodel.OperatorRegistrationView;
 import ecms.participation.application.readmodel.ParticipantsView;
 import ecms.participation.application.readmodel.RegistrationDetailView;
@@ -415,73 +413,6 @@ select q.id,q.name,q.bio,q.active from speakers q where exists(select 1 from ses
         });
   }
 
-  private Page<Map<String, Object>> loadNotices(Principal p, ReadOptions o) {
-    return sql.scoped(
-        p,
-        Set.of("ATTENDEE"),
-        () -> {
-          var page =
-              sql.page(
-                  "select"
-                      + " id,user_id,event_id,session_id,type,title,message,created_at,read_at,read_at"
-                      + " is null as unread from notifications where user_id=?",
-                  List.of(p.id()),
-                  o,
-                  Map.of("-createdAt", "created_at desc"),
-                  Map.of("unread", "unread"),
-                  List.of());
-          page.items().forEach(n -> n.remove("unread"));
-          return page;
-        });
-  }
-
-  private Page<Map<String, Object>> loadAgenda(Principal p, ReadOptions o) {
-    return sql.scoped(
-        p,
-        Set.of("ATTENDEE"),
-        () -> {
-          var page =
-              sql.page(
-                  """
-select s.id,s.event_id,s.starts_at,s.room_id,
-exists(select 1 from session_reservations x where x.session_id=s.id and x.registration_id=r.id and x.status='CONFIRMED') as reserved,
-exists(select 1 from agenda_items b where b.session_id=s.id and b.registration_id=r.id) as bookmarked
-from sessions s join event_registrations r on r.event_id=s.event_id and r.status='CONFIRMED' where r.attendee_id=?
-and (exists(select 1 from session_reservations x where x.session_id=s.id and x.registration_id=r.id and x.status='CONFIRMED')
-or exists(select 1 from agenda_items b where b.session_id=s.id and b.registration_id=r.id))
-""",
-                  List.of(p.id()),
-                  o,
-                  Map.of("startsAt", "starts_at,room_id"),
-                  Map.of("eventId", "event_id"),
-                  List.of());
-          var sessions = publicHistorySessions(p.id());
-          var items =
-              page.items().stream()
-                  .map(
-                      r -> {
-                        var s =
-                            sessions.stream()
-                                .filter(x -> x.get("id").equals(r.get("id")))
-                                .findFirst()
-                                .orElseThrow();
-                        return Map.<String, Object>of(
-                            "eventId",
-                            r.get("eventId"),
-                            "session",
-                            s,
-                            "reserved",
-                            r.get("reserved"),
-                            "bookmarked",
-                            r.get("bookmarked"),
-                            "available",
-                            s.get("status").equals("SCHEDULED"));
-                      })
-                  .toList();
-          return new Page<>(items, page.page(), page.pageSize(), page.total());
-        });
-  }
-
   public ParticipantsView eventParticipants(Principal actor, UUID eid) {
     return projections.one(loadParticipants(actor, eid), ParticipantsView.class);
   }
@@ -516,13 +447,5 @@ or exists(select 1 from agenda_items b where b.session_id=s.id and b.registratio
 
   public Page<ReservationDetailView> myReservations(Principal actor, ReadOptions options) {
     return projections.page(loadReservations(actor, options), ReservationDetailView.class);
-  }
-
-  public Page<AgendaEntryView> myAgenda(Principal actor, ReadOptions options) {
-    return projections.page(loadAgenda(actor, options), AgendaEntryView.class);
-  }
-
-  public Page<NoticeView> myNotifications(Principal actor, ReadOptions options) {
-    return projections.page(loadNotices(actor, options), NoticeView.class);
   }
 }

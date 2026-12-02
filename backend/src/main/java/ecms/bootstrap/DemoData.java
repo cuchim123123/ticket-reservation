@@ -4,7 +4,13 @@ import static ecms.infrastructure.Sql.time;
 
 import com.fasterxml.jackson.databind.*;
 import ecms.identity.application.PasswordHasher;
+import ecms.planning.application.EventLifecycleObserver;
+import ecms.planning.application.model.EventCover;
+import ecms.planning.application.ports.repositories.EventCoverRepository;
+import ecms.planning.presentation.http.dto.CoverUpload;
 import ecms.shared.TransactionRunner;
+import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.*;
 import org.springframework.boot.*;
@@ -19,17 +25,37 @@ public class DemoData implements ApplicationRunner {
   private final JdbcTemplate jdbc;
   private final ObjectMapper mapper;
   private final PasswordHasher passwords;
+  private static final Instant FIXTURE_EPOCH = Instant.parse("2026-12-01T03:10:00Z");
   private final TransactionRunner tx;
+  private final Clock clock;
+  private final EventCoverRepository covers;
+  private final EventLifecycleObserver lifecycle;
 
-  public DemoData(JdbcTemplate j, ObjectMapper m, PasswordHasher p, TransactionRunner t) {
+  public DemoData(
+      JdbcTemplate j,
+      ObjectMapper m,
+      PasswordHasher p,
+      TransactionRunner t,
+      Clock clock,
+      EventCoverRepository covers,
+      EventLifecycleObserver lifecycle) {
     jdbc = j;
     mapper = m;
     passwords = p;
     tx = t;
+    this.clock = clock;
+    this.covers = covers;
+    this.lifecycle = lifecycle;
   }
 
   public void run(ApplicationArguments args) throws Exception {
-    JsonNode root = mapper.readTree(new ClassPathResource("demo-fixture.json").getInputStream());
+    JsonNode root;
+    try (var input = new ClassPathResource("demo-fixture.json").getInputStream()) {
+      root = mapper.readTree(input);
+    }
+    Instant now = clock.instant();
+    Duration shift = Duration.between(FIXTURE_EPOCH, now);
+    Map<String, EventCover> assets = new HashMap<>();
     tx.required(
         () -> {
           if (jdbc.queryForObject("select count(*) from users", Integer.class) > 0) return null;
@@ -75,14 +101,14 @@ public class DemoData implements ApplicationRunner {
                 str(e, "description"),
                 str(e, "type"),
                 str(e, "timezone"),
-                at(e, "startsAt"),
-                at(e, "endsAt"),
+                at(e, "startsAt", shift),
+                at(e, "endsAt", shift),
                 e.get("capacity").asInt(),
-                at(e, "registrationOpensAt"),
-                at(e, "registrationClosesAt"),
-                at(e, "cancellationDeadline"),
+                at(e, "registrationOpensAt", shift),
+                at(e, "registrationClosesAt", shift),
+                at(e, "cancellationDeadline", shift),
                 str(e, "status"),
-                at(e, "publishedAt"));
+                at(e, "publishedAt", shift));
           for (var s : root.get("sessions")) {
             jdbc.update(
                 "insert into sessions values(?,?,?,?,?,?,?,?,?,?,?,?,?)",
@@ -93,12 +119,12 @@ public class DemoData implements ApplicationRunner {
                 str(s, "mode"),
                 s.get("capacity").asInt(),
                 str(s, "status"),
-                at(s, "publicAt"),
+                at(s, "publicAt", shift),
                 id(s, "roomId"),
-                at(s, "startsAt"),
-                at(s, "endsAt"),
-                at(s, "reservationOpensAt"),
-                at(s, "reservationClosesAt"));
+                at(s, "startsAt", shift),
+                at(s, "endsAt", shift),
+                at(s, "reservationOpensAt", shift),
+                at(s, "reservationClosesAt", shift));
             for (var speaker : s.get("speakerIds"))
               jdbc.update(
                   "insert into session_speakers values(?,?)",
@@ -113,14 +139,14 @@ public class DemoData implements ApplicationRunner {
                 id(r, "attendeeId"),
                 str(r, "code"),
                 str(r, "status"),
-                at(r, "registeredAt"),
-                at(r, "cancelledAt"));
+                at(r, "registeredAt", shift),
+                at(r, "cancelledAt", shift));
             if (!r.get("attendance").isNull())
               jdbc.update(
                   "insert into event_attendance values(?,?,?)",
                   id(r, "id"),
                   id(r.get("attendance"), "staffId"),
-                  at(r.get("attendance"), "checkedInAt"));
+                  at(r.get("attendance"), "checkedInAt", shift));
           }
           for (var r : root.get("reservations"))
             jdbc.update(
@@ -130,27 +156,41 @@ public class DemoData implements ApplicationRunner {
                 id(r, "registrationId"),
                 id(r, "sessionId"),
                 str(r, "status"),
-                at(r, "reservedAt"),
-                at(r, "cancelledAt"));
+                at(r, "reservedAt", shift),
+                at(r, "cancelledAt", shift));
           for (var a : root.get("assignments"))
             jdbc.update(
                 "insert into event_staff_assignments values(?,?)",
                 id(a, "eventId"),
                 id(a, "userId"));
-          for (var n : root.get("notices"))
+          for (var item : root.path("subscriptions"))
             jdbc.update(
-                "insert into notifications values(?,?,?,?,?,?,?,?,?)",
-                id(n, "id"),
-                id(n, "userId"),
-                id(n, "eventId"),
-                id(n, "sessionId"),
-                "REGISTRATION_CONFIRMED",
-                str(n, "title"),
-                str(n, "message"),
-                at(n, "createdAt"),
-                at(n, "readAt"));
+                "insert into event_subscriptions(user_id,event_id,subscribed_at) values(?,?,?)",
+                id(item, "userId"),
+                id(item, "eventId"),
+                at(item, "subscribedAt", shift));
+          for (var item : root.path("covers")) {
+            var cover = assets.computeIfAbsent(str(item, "asset"), DemoData::loadCover);
+            covers.replace(id(item, "eventId"), cover);
+          }
+          for (var event : root.path("events")) {
+            if (!"PUBLISHED".equals(str(event, "status"))) continue;
+            var start = Instant.parse(str(event, "startsAt")).plus(shift);
+            lifecycle.accept(
+                new EventLifecycleObserver.Change(
+                    EventLifecycleObserver.Kind.SCHEDULED, id(event, "id"), start, now));
+          }
           return null;
         });
+  }
+
+  private static EventCover loadCover(String asset) {
+    try (var source = new ClassPathResource("demo-covers/" + asset + ".jpg").getInputStream()) {
+      byte[] bytes = source.readAllBytes();
+      return CoverUpload.read(new java.io.ByteArrayInputStream(bytes), bytes.length);
+    } catch (java.io.IOException e) {
+      throw new IllegalStateException("Unable to read demo event cover " + asset, e);
+    }
   }
 
   private static String str(JsonNode n, String key) {
@@ -162,8 +202,8 @@ public class DemoData implements ApplicationRunner {
     return s == null ? null : UUID.fromString(s);
   }
 
-  private static Object at(JsonNode n, String key) {
+  private static Object at(JsonNode n, String key, Duration shift) {
     var s = str(n, key);
-    return s == null ? null : time(Instant.parse(s));
+    return s == null ? null : time(Instant.parse(s).plus(shift));
   }
 }

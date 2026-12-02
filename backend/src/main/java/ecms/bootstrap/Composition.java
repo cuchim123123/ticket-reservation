@@ -32,13 +32,14 @@ import ecms.shared.Role;
 import ecms.shared.TransactionRunner;
 import java.time.*;
 import java.util.*;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.*;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.transaction.PlatformTransactionManager;
 
 @Configuration
+@org.springframework.boot.context.properties.EnableConfigurationProperties(
+    OperationalSettings.class)
 public class Composition {
   @Bean
   java.util.function.Supplier<String> registrationCodes() {
@@ -55,15 +56,19 @@ public class Composition {
   }
 
   @Bean
-  LoginAttempts loginAttempts() {
-    return new LoginAttempts(System::nanoTime);
+  LoginAttempts loginAttempts(OperationalSettings settings) {
+    return new LoginAttempts(
+        System::nanoTime,
+        settings.loginWindow(),
+        settings.globalLoginLimit(),
+        settings.accountLoginLimit());
   }
 
   @Bean
-  Clock clock(@Value("${ecms.demo:false}") boolean demo) {
-    return demo
-        ? Clock.fixed(Instant.parse("2026-12-01T03:10:00Z"), ZoneOffset.UTC)
-        : Clock.tickMillis(ZoneOffset.UTC);
+  Clock clock(OperationalSettings settings) {
+    return settings.fixedDemoTime() == null
+        ? Clock.tickMillis(ZoneOffset.UTC)
+        : Clock.fixed(settings.fixedDemoTime(), ZoneOffset.UTC);
   }
 
   @Bean
@@ -227,10 +232,6 @@ public class Composition {
 
       public void cancelSession(UUID e, UUID s, boolean pub, Instant n) {
         a.cancelSession(e, s, pub, n);
-      }
-
-      public void scheduleChanged(UUID e, UUID s, Instant n) {
-        a.scheduleChanged(e, s, n);
       }
     };
   }

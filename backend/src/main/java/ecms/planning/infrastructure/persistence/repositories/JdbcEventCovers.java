@@ -42,7 +42,10 @@ select c.media_type,c.image from event_covers c join events e on e.id=c.event_id
     select 1 from users u where u.id=? and u.active and u.session_version=? and (
       (u.role_code='ORGANIZER' and u.id=e.organizer_id)
       or (u.role_code='STAFF' and exists (select 1 from event_staff_assignments a where a.event_id=e.id and a.user_id=u.id))
-      or (u.role_code='ATTENDEE' and exists (select 1 from event_registrations r where r.event_id=e.id and r.attendee_id=u.id)))))
+      or (u.role_code='ATTENDEE' and (exists (select 1 from event_registrations r where r.event_id=e.id and r.attendee_id=u.id)
+        or (e.status='CANCELLED' and e.published_at is not null and (
+          exists (select 1 from event_subscriptions f where f.event_id=e.id and f.user_id=u.id)
+          or exists (select 1 from notifications n where n.event_id=e.id and n.user_id=u.id and n.type='EVENT_CANCELLED'))))))))
 """,
             (r, i) -> new EventCover(r.getString("media_type"), r.getBytes("image")),
             eventId,

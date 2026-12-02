@@ -1,7 +1,7 @@
 package ecms.planning.application.queries.browseevents;
 
 import ecms.planning.application.ports.dao.ProgrammeDao;
-import ecms.planning.application.readmodel.EventSummaryView;
+import ecms.shared.EventSummaryView;
 import ecms.shared.Page;
 
 public final class BrowseEventsQueryHandler {
@@ -12,6 +12,6 @@ public final class BrowseEventsQueryHandler {
   }
 
   public Page<EventSummaryView> execute(BrowseEventsQuery input) {
-    return dao.browseEvents(input.options());
+    return dao.browseEvents(input.viewer(), input.options());
   }
 }

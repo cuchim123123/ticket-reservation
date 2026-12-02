@@ -5,3 +5,9 @@ frontend/dist/
 frontend/test-results/
 frontend/.npm-cache/
 *.log
+
+.env
+.env.*
+!.env.example
+!frontend/.env.mock
+!frontend/.env.integrated

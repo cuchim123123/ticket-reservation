@@ -68,6 +68,78 @@
       "role": "ATTENDEE",
       "active": true,
       "password": "EcmsDemo-26!"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000600",
+      "email": "vy@example.test",
+      "displayName": "Vy Phan",
+      "role": "ORGANIZER",
+      "active": true,
+      "password": "EcmsDemo-26!"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000601",
+      "email": "minh.vo@example.test",
+      "displayName": "Minh Vo",
+      "role": "ORGANIZER",
+      "active": true,
+      "password": "EcmsDemo-26!"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000602",
+      "email": "quyen@example.test",
+      "displayName": "Quyen Le",
+      "role": "STAFF",
+      "active": true,
+      "password": "EcmsDemo-26!"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000603",
+      "email": "duy@example.test",
+      "displayName": "Duy Ho",
+      "role": "STAFF",
+      "active": true,
+      "password": "EcmsDemo-26!"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000604",
+      "email": "linh.t@example.test",
+      "displayName": "Linh Truong",
+      "role": "ATTENDEE",
+      "active": true,
+      "password": "EcmsDemo-26!"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000605",
+      "email": "thao@example.test",
+      "displayName": "Thao Ly",
+      "role": "ATTENDEE",
+      "active": true,
+      "password": "EcmsDemo-26!"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000606",
+      "email": "khoa@example.test",
+      "displayName": "Khoa Phan",
+      "role": "ATTENDEE",
+      "active": true,
+      "password": "EcmsDemo-26!"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000607",
+      "email": "nhi@example.test",
+      "displayName": "Nhi Bui",
+      "role": "ATTENDEE",
+      "active": true,
+      "password": "EcmsDemo-26!"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000608",
+      "email": "nam@example.test",
+      "displayName": "Nam Nguyen",
+      "role": "ATTENDEE",
+      "active": true,
+      "password": "EcmsDemo-26!"
     }
   ],
   "events": [
@@ -182,6 +254,518 @@
       "capacity": 20,
       "status": "PUBLISHED",
       "publishedAt": "2026-11-25T02:00:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000800",
+      "organizerId": "00000000-0000-4000-8000-000000000002",
+      "title": "Urban Mobility Lab",
+      "description": "Prototype safer streets using neighborhood travel observations.",
+      "type": "WORKSHOP",
+      "timezone": "Asia/Ho_Chi_Minh",
+      "startsAt": "2026-12-09T03:10:00.000Z",
+      "endsAt": "2026-12-09T10:10:00.000Z",
+      "capacity": 24,
+      "registrationOpensAt": "2026-11-09T03:10:00.000Z",
+      "registrationClosesAt": "2026-12-09T01:10:00.000Z",
+      "cancellationDeadline": "2026-12-09T01:40:00.000Z",
+      "status": "PUBLISHED",
+      "publishedAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000801",
+      "organizerId": "00000000-0000-4000-8000-000000000600",
+      "title": "Mekong Climate Forum",
+      "description": "Compare adaptation projects led by river communities.",
+      "type": "CONFERENCE",
+      "timezone": "Asia/Ho_Chi_Minh",
+      "startsAt": "2026-12-11T03:10:00.000Z",
+      "endsAt": "2026-12-11T10:10:00.000Z",
+      "capacity": 30,
+      "registrationOpensAt": "2026-11-09T03:10:00.000Z",
+      "registrationClosesAt": "2026-12-11T01:10:00.000Z",
+      "cancellationDeadline": "2026-12-11T01:40:00.000Z",
+      "status": "PUBLISHED",
+      "publishedAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000802",
+      "organizerId": "00000000-0000-4000-8000-000000000601",
+      "title": "Accessible Product Studio",
+      "description": "Practice testing digital services with assistive technology.",
+      "type": "WORKSHOP",
+      "timezone": "Asia/Ho_Chi_Minh",
+      "startsAt": "2026-12-13T03:10:00.000Z",
+      "endsAt": "2026-12-13T10:10:00.000Z",
+      "capacity": 36,
+      "registrationOpensAt": "2026-11-09T03:10:00.000Z",
+      "registrationClosesAt": "2026-12-13T01:10:00.000Z",
+      "cancellationDeadline": "2026-12-13T01:40:00.000Z",
+      "status": "PUBLISHED",
+      "publishedAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000803",
+      "organizerId": "00000000-0000-4000-8000-000000000002",
+      "title": "Public Library Exchange",
+      "description": "Share programme ideas for neighborhood libraries.",
+      "type": "MEETING",
+      "timezone": "Asia/Ho_Chi_Minh",
+      "startsAt": "2026-12-15T03:10:00.000Z",
+      "endsAt": "2026-12-15T10:10:00.000Z",
+      "capacity": 42,
+      "registrationOpensAt": "2026-12-12T03:10:00.000Z",
+      "registrationClosesAt": "2026-12-15T01:10:00.000Z",
+      "cancellationDeadline": "2026-12-15T01:40:00.000Z",
+      "status": "PUBLISHED",
+      "publishedAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000804",
+      "organizerId": "00000000-0000-4000-8000-000000000600",
+      "title": "Community Mapping Methods",
+      "description": "Discuss place names, local knowledge and field mapping.",
+      "type": "SEMINAR",
+      "timezone": "Asia/Ho_Chi_Minh",
+      "startsAt": "2026-12-17T03:10:00.000Z",
+      "endsAt": "2026-12-17T10:10:00.000Z",
+      "capacity": 2,
+      "registrationOpensAt": "2026-11-09T03:10:00.000Z",
+      "registrationClosesAt": "2026-12-17T01:10:00.000Z",
+      "cancellationDeadline": "2026-12-17T01:40:00.000Z",
+      "status": "PUBLISHED",
+      "publishedAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000805",
+      "organizerId": "00000000-0000-4000-8000-000000000601",
+      "title": "Indie Publishing Day",
+      "description": "Meet editors, printers and illustrators working on small-run publications.",
+      "type": "CONFERENCE",
+      "timezone": "Asia/Ho_Chi_Minh",
+      "startsAt": "2026-12-19T03:10:00.000Z",
+      "endsAt": "2026-12-19T10:10:00.000Z",
+      "capacity": 24,
+      "registrationOpensAt": "2026-11-09T03:10:00.000Z",
+      "registrationClosesAt": "2026-11-29T03:10:00.000Z",
+      "cancellationDeadline": "2026-11-30T03:10:00.000Z",
+      "status": "PUBLISHED",
+      "publishedAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000806",
+      "organizerId": "00000000-0000-4000-8000-000000000002",
+      "title": "Coastal Monitoring Symposium",
+      "description": "Compare methods for reporting shoreline change.",
+      "type": "SYMPOSIUM",
+      "timezone": "Asia/Ho_Chi_Minh",
+      "startsAt": "2026-12-21T03:10:00.000Z",
+      "endsAt": "2026-12-21T10:10:00.000Z",
+      "capacity": 30,
+      "registrationOpensAt": "2026-11-09T03:10:00.000Z",
+      "registrationClosesAt": "2026-12-21T01:10:00.000Z",
+      "cancellationDeadline": "2026-12-21T01:40:00.000Z",
+      "status": "PUBLISHED",
+      "publishedAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000807",
+      "organizerId": "00000000-0000-4000-8000-000000000600",
+      "title": "Low-carbon Materials Clinic",
+      "description": "Evaluate sample materials for refurbishment projects.",
+      "type": "WORKSHOP",
+      "timezone": "Asia/Ho_Chi_Minh",
+      "startsAt": "2026-12-23T03:10:00.000Z",
+      "endsAt": "2026-12-23T10:10:00.000Z",
+      "capacity": 36,
+      "registrationOpensAt": "2026-11-09T03:10:00.000Z",
+      "registrationClosesAt": "2026-12-23T01:10:00.000Z",
+      "cancellationDeadline": "2026-12-23T01:40:00.000Z",
+      "status": "PUBLISHED",
+      "publishedAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000808",
+      "organizerId": "00000000-0000-4000-8000-000000000601",
+      "title": "Oral History Roundtable",
+      "description": "Discuss consent and context in recorded interviews.",
+      "type": "MEETING",
+      "timezone": "Asia/Ho_Chi_Minh",
+      "startsAt": "2026-12-25T03:10:00.000Z",
+      "endsAt": "2026-12-25T10:10:00.000Z",
+      "capacity": 42,
+      "registrationOpensAt": "2026-11-09T03:10:00.000Z",
+      "registrationClosesAt": "2026-12-25T01:10:00.000Z",
+      "cancellationDeadline": "2026-12-25T01:40:00.000Z",
+      "status": "PUBLISHED",
+      "publishedAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000809",
+      "organizerId": "00000000-0000-4000-8000-000000000002",
+      "title": "Applied Data Ethics",
+      "description": "Work through data ownership decisions in public-interest projects.",
+      "type": "SEMINAR",
+      "timezone": "Asia/Ho_Chi_Minh",
+      "startsAt": "2026-12-27T03:10:00.000Z",
+      "endsAt": "2026-12-27T10:10:00.000Z",
+      "capacity": 48,
+      "registrationOpensAt": "2026-11-09T03:10:00.000Z",
+      "registrationClosesAt": "2026-12-27T01:10:00.000Z",
+      "cancellationDeadline": "2026-12-27T01:40:00.000Z",
+      "status": "PUBLISHED",
+      "publishedAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000810",
+      "organizerId": "00000000-0000-4000-8000-000000000600",
+      "title": "Food Systems Forum",
+      "description": "Explore how local markets connect producers and consumers.",
+      "type": "CONFERENCE",
+      "timezone": "Asia/Ho_Chi_Minh",
+      "startsAt": "2026-12-29T03:10:00.000Z",
+      "endsAt": "2026-12-29T10:10:00.000Z",
+      "capacity": 24,
+      "registrationOpensAt": "2026-11-09T03:10:00.000Z",
+      "registrationClosesAt": "2026-12-29T01:10:00.000Z",
+      "cancellationDeadline": "2026-12-29T01:40:00.000Z",
+      "status": "PUBLISHED",
+      "publishedAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000811",
+      "organizerId": "00000000-0000-4000-8000-000000000601",
+      "title": "Building for Shade",
+      "description": "Model shade patterns across a typical neighborhood block.",
+      "type": "WORKSHOP",
+      "timezone": "Asia/Ho_Chi_Minh",
+      "startsAt": "2026-12-31T03:10:00.000Z",
+      "endsAt": "2026-12-31T10:10:00.000Z",
+      "capacity": 30,
+      "registrationOpensAt": "2026-12-28T03:10:00.000Z",
+      "registrationClosesAt": "2026-12-31T01:10:00.000Z",
+      "cancellationDeadline": "2026-12-31T01:40:00.000Z",
+      "status": "PUBLISHED",
+      "publishedAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000812",
+      "organizerId": "00000000-0000-4000-8000-000000000002",
+      "title": "Open Source Teaching Lab",
+      "description": "Adapt open teaching materials for classrooms and community programmes.",
+      "type": "WORKSHOP",
+      "timezone": "Asia/Ho_Chi_Minh",
+      "startsAt": "2027-01-02T03:10:00.000Z",
+      "endsAt": "2027-01-02T10:10:00.000Z",
+      "capacity": 36,
+      "registrationOpensAt": "2026-11-09T03:10:00.000Z",
+      "registrationClosesAt": "2027-01-02T01:10:00.000Z",
+      "cancellationDeadline": "2027-01-02T01:40:00.000Z",
+      "status": "PUBLISHED",
+      "publishedAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000813",
+      "organizerId": "00000000-0000-4000-8000-000000000600",
+      "title": "River Heritage Symposium",
+      "description": "Present research on waterways, trade and neighborhood heritage.",
+      "type": "SYMPOSIUM",
+      "timezone": "Asia/Ho_Chi_Minh",
+      "startsAt": "2027-01-04T03:10:00.000Z",
+      "endsAt": "2027-01-04T10:10:00.000Z",
+      "capacity": 42,
+      "registrationOpensAt": "2026-11-09T03:10:00.000Z",
+      "registrationClosesAt": "2026-11-29T03:10:00.000Z",
+      "cancellationDeadline": "2026-11-30T03:10:00.000Z",
+      "status": "PUBLISHED",
+      "publishedAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000814",
+      "organizerId": "00000000-0000-4000-8000-000000000601",
+      "title": "Community Radio Clinic",
+      "description": "Plan short interviews and record a pilot community segment.",
+      "type": "WORKSHOP",
+      "timezone": "Asia/Ho_Chi_Minh",
+      "startsAt": "2027-01-06T03:10:00.000Z",
+      "endsAt": "2027-01-06T10:10:00.000Z",
+      "capacity": 48,
+      "registrationOpensAt": "2026-11-09T03:10:00.000Z",
+      "registrationClosesAt": "2027-01-06T01:10:00.000Z",
+      "cancellationDeadline": "2027-01-06T01:40:00.000Z",
+      "status": "PUBLISHED",
+      "publishedAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000815",
+      "organizerId": "00000000-0000-4000-8000-000000000002",
+      "title": "Museum Access Exchange",
+      "description": "Share practical approaches to making exhibitions accessible.",
+      "type": "MEETING",
+      "timezone": "Asia/Ho_Chi_Minh",
+      "startsAt": "2027-01-08T03:10:00.000Z",
+      "endsAt": "2027-01-08T10:10:00.000Z",
+      "capacity": 24,
+      "registrationOpensAt": "2026-11-09T03:10:00.000Z",
+      "registrationClosesAt": "2027-01-08T01:10:00.000Z",
+      "cancellationDeadline": "2027-01-08T01:40:00.000Z",
+      "status": "PUBLISHED",
+      "publishedAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000816",
+      "organizerId": "00000000-0000-4000-8000-000000000600",
+      "title": "Designing Public Signs",
+      "description": "Review wayfinding in stations, parks and public buildings.",
+      "type": "SEMINAR",
+      "timezone": "Asia/Ho_Chi_Minh",
+      "startsAt": "2027-01-10T03:10:00.000Z",
+      "endsAt": "2027-01-10T10:10:00.000Z",
+      "capacity": 30,
+      "registrationOpensAt": "2026-11-09T03:10:00.000Z",
+      "registrationClosesAt": "2027-01-10T01:10:00.000Z",
+      "cancellationDeadline": "2027-01-10T01:40:00.000Z",
+      "status": "PUBLISHED",
+      "publishedAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000817",
+      "organizerId": "00000000-0000-4000-8000-000000000601",
+      "title": "Journalism Methods Forum",
+      "description": "Compare verification and field-reporting practices.",
+      "type": "CONFERENCE",
+      "timezone": "Asia/Ho_Chi_Minh",
+      "startsAt": "2027-01-12T03:10:00.000Z",
+      "endsAt": "2027-01-12T10:10:00.000Z",
+      "capacity": 36,
+      "registrationOpensAt": "2026-11-09T03:10:00.000Z",
+      "registrationClosesAt": "2027-01-12T01:10:00.000Z",
+      "cancellationDeadline": "2027-01-12T01:40:00.000Z",
+      "status": "PUBLISHED",
+      "publishedAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000818",
+      "organizerId": "00000000-0000-4000-8000-000000000002",
+      "title": "Repair Cafe Skills Day",
+      "description": "Share repair techniques for small household appliances.",
+      "type": "WORKSHOP",
+      "timezone": "Asia/Ho_Chi_Minh",
+      "startsAt": "2027-01-14T03:10:00.000Z",
+      "endsAt": "2027-01-14T10:10:00.000Z",
+      "capacity": 42,
+      "registrationOpensAt": "2026-11-09T03:10:00.000Z",
+      "registrationClosesAt": "2027-01-14T01:10:00.000Z",
+      "cancellationDeadline": "2027-01-14T01:40:00.000Z",
+      "status": "PUBLISHED",
+      "publishedAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000819",
+      "organizerId": "00000000-0000-4000-8000-000000000600",
+      "title": "Urban Ecology Symposium",
+      "description": "Review findings from neighborhood biodiversity surveys.",
+      "type": "SYMPOSIUM",
+      "timezone": "Asia/Ho_Chi_Minh",
+      "startsAt": "2027-01-16T03:10:00.000Z",
+      "endsAt": "2027-01-16T10:10:00.000Z",
+      "capacity": 48,
+      "registrationOpensAt": "2027-01-13T03:10:00.000Z",
+      "registrationClosesAt": "2027-01-16T01:10:00.000Z",
+      "cancellationDeadline": "2027-01-16T01:40:00.000Z",
+      "status": "PUBLISHED",
+      "publishedAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000820",
+      "organizerId": "00000000-0000-4000-8000-000000000601",
+      "title": "Local History Study Group",
+      "description": "Compare city archive sources and document descriptions.",
+      "type": "MEETING",
+      "timezone": "Asia/Ho_Chi_Minh",
+      "startsAt": "2027-01-18T03:10:00.000Z",
+      "endsAt": "2027-01-18T10:10:00.000Z",
+      "capacity": 24,
+      "registrationOpensAt": "2026-11-09T03:10:00.000Z",
+      "registrationClosesAt": "2027-01-18T01:10:00.000Z",
+      "cancellationDeadline": "2027-01-18T01:40:00.000Z",
+      "status": "PUBLISHED",
+      "publishedAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000821",
+      "organizerId": "00000000-0000-4000-8000-000000000002",
+      "title": "Public Health Storytelling",
+      "description": "Use clear data and examples when explaining public health.",
+      "type": "SEMINAR",
+      "timezone": "Asia/Ho_Chi_Minh",
+      "startsAt": "2027-01-20T03:10:00.000Z",
+      "endsAt": "2027-01-20T10:10:00.000Z",
+      "capacity": 30,
+      "registrationOpensAt": "2026-11-09T03:10:00.000Z",
+      "registrationClosesAt": "2026-11-29T03:10:00.000Z",
+      "cancellationDeadline": "2026-11-30T03:10:00.000Z",
+      "status": "PUBLISHED",
+      "publishedAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000822",
+      "organizerId": "00000000-0000-4000-8000-000000000600",
+      "title": "Community Garden Exchange",
+      "description": "Discuss soil health, shared plots and volunteer schedules.",
+      "type": "MEETING",
+      "timezone": "Asia/Ho_Chi_Minh",
+      "startsAt": "2027-01-22T03:10:00.000Z",
+      "endsAt": "2027-01-22T10:10:00.000Z",
+      "capacity": 36,
+      "registrationOpensAt": "2026-11-09T03:10:00.000Z",
+      "registrationClosesAt": "2027-01-22T01:10:00.000Z",
+      "cancellationDeadline": "2027-01-22T01:40:00.000Z",
+      "status": "PUBLISHED",
+      "publishedAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000823",
+      "organizerId": "00000000-0000-4000-8000-000000000601",
+      "title": "Civic Prototyping Day",
+      "description": "Prototype an improvement to a public service.",
+      "type": "WORKSHOP",
+      "timezone": "Asia/Ho_Chi_Minh",
+      "startsAt": "2027-01-24T03:10:00.000Z",
+      "endsAt": "2027-01-24T10:10:00.000Z",
+      "capacity": 42,
+      "registrationOpensAt": "2026-11-09T03:10:00.000Z",
+      "registrationClosesAt": "2027-01-24T01:10:00.000Z",
+      "cancellationDeadline": "2027-01-24T01:40:00.000Z",
+      "status": "PUBLISHED",
+      "publishedAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000824",
+      "organizerId": "00000000-0000-4000-8000-000000000002",
+      "title": "Sound Archive Seminar",
+      "description": "Compare approaches to recording and preserving community sound.",
+      "type": "SEMINAR",
+      "timezone": "Asia/Ho_Chi_Minh",
+      "startsAt": "2027-01-26T03:10:00.000Z",
+      "endsAt": "2027-01-26T10:10:00.000Z",
+      "capacity": 48,
+      "registrationOpensAt": "2026-11-09T03:10:00.000Z",
+      "registrationClosesAt": "2027-01-26T01:10:00.000Z",
+      "cancellationDeadline": "2027-01-26T01:40:00.000Z",
+      "status": "PUBLISHED",
+      "publishedAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000825",
+      "organizerId": "00000000-0000-4000-8000-000000000600",
+      "title": "Learning Design Studio",
+      "description": "Test short activities for a community learning programme.",
+      "type": "WORKSHOP",
+      "timezone": "Asia/Ho_Chi_Minh",
+      "startsAt": "2027-01-28T03:10:00.000Z",
+      "endsAt": "2027-01-28T10:10:00.000Z",
+      "capacity": 24,
+      "registrationOpensAt": "2026-11-09T03:10:00.000Z",
+      "registrationClosesAt": "2027-01-28T01:10:00.000Z",
+      "cancellationDeadline": "2027-01-28T01:40:00.000Z",
+      "status": "PUBLISHED",
+      "publishedAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000826",
+      "organizerId": "00000000-0000-4000-8000-000000000601",
+      "title": "River Partners Gathering",
+      "description": "Review progress on local water quality partnerships.",
+      "type": "MEETING",
+      "timezone": "Asia/Ho_Chi_Minh",
+      "startsAt": "2026-12-01T02:10:00.000Z",
+      "endsAt": "2026-12-01T10:10:00.000Z",
+      "capacity": 30,
+      "registrationOpensAt": "2026-11-09T03:10:00.000Z",
+      "registrationClosesAt": "2026-12-01T01:10:00.000Z",
+      "cancellationDeadline": "2026-12-01T01:40:00.000Z",
+      "status": "ONGOING",
+      "publishedAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000827",
+      "organizerId": "00000000-0000-4000-8000-000000000002",
+      "title": "Inclusive Streets Review",
+      "description": "Evaluate small public-space improvements with community partners.",
+      "type": "SYMPOSIUM",
+      "timezone": "Asia/Ho_Chi_Minh",
+      "startsAt": "2026-11-25T03:10:00.000Z",
+      "endsAt": "2026-11-25T10:10:00.000Z",
+      "capacity": 36,
+      "registrationOpensAt": "2026-11-22T03:10:00.000Z",
+      "registrationClosesAt": "2026-11-25T01:10:00.000Z",
+      "cancellationDeadline": "2026-11-25T01:40:00.000Z",
+      "status": "COMPLETED",
+      "publishedAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000828",
+      "organizerId": "00000000-0000-4000-8000-000000000600",
+      "title": "Digital Collections Forum",
+      "description": "Compare tools for managing small cultural collections.",
+      "type": "CONFERENCE",
+      "timezone": "Asia/Ho_Chi_Minh",
+      "startsAt": "2026-11-22T03:10:00.000Z",
+      "endsAt": "2026-11-22T10:10:00.000Z",
+      "capacity": 42,
+      "registrationOpensAt": "2026-11-09T03:10:00.000Z",
+      "registrationClosesAt": "2026-11-22T01:10:00.000Z",
+      "cancellationDeadline": "2026-11-22T01:40:00.000Z",
+      "status": "COMPLETED",
+      "publishedAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000829",
+      "organizerId": "00000000-0000-4000-8000-000000000601",
+      "title": "Circular Design Lab",
+      "description": "Explore reuse options for common construction materials.",
+      "type": "WORKSHOP",
+      "timezone": "Asia/Ho_Chi_Minh",
+      "startsAt": "2027-01-24T03:10:00.000Z",
+      "endsAt": "2027-01-24T10:10:00.000Z",
+      "capacity": 48,
+      "registrationOpensAt": "2026-11-09T03:10:00.000Z",
+      "registrationClosesAt": "2026-11-29T03:10:00.000Z",
+      "cancellationDeadline": "2026-11-30T03:10:00.000Z",
+      "status": "CANCELLED",
+      "publishedAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000830",
+      "organizerId": "00000000-0000-4000-8000-000000000002",
+      "title": "Neighborhood Health Forum",
+      "description": "Share practical lessons from local outreach teams.",
+      "type": "CONFERENCE",
+      "timezone": "Asia/Ho_Chi_Minh",
+      "startsAt": "2027-02-07T03:10:00.000Z",
+      "endsAt": "2027-02-07T10:10:00.000Z",
+      "capacity": 24,
+      "registrationOpensAt": "2026-11-09T03:10:00.000Z",
+      "registrationClosesAt": "2027-02-07T01:10:00.000Z",
+      "cancellationDeadline": "2027-02-07T01:40:00.000Z",
+      "status": "DRAFT",
+      "publishedAt": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000831",
+      "organizerId": "00000000-0000-4000-8000-000000000600",
+      "title": "Citizen Science Exchange",
+      "description": "Plan observations that local volunteers can collect.",
+      "type": "SEMINAR",
+      "timezone": "Asia/Ho_Chi_Minh",
+      "startsAt": "2027-02-09T03:10:00.000Z",
+      "endsAt": "2027-02-09T10:10:00.000Z",
+      "capacity": 30,
+      "registrationOpensAt": "2026-11-09T03:10:00.000Z",
+      "registrationClosesAt": "2027-02-09T01:10:00.000Z",
+      "cancellationDeadline": "2027-02-09T01:40:00.000Z",
+      "status": "DRAFT",
+      "publishedAt": null
     }
   ],
   "venues": [
@@ -195,6 +779,30 @@
       "id": "00000000-0000-4000-8000-000000000012",
       "name": "Annex",
       "address": "42 Le Loi, Ho Chi Minh City",
+      "active": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000650",
+      "name": "Saigon Design Centre",
+      "address": "54 Ton That Dam, Ho Chi Minh City",
+      "active": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000651",
+      "name": "Thao Dien Learning House",
+      "address": "38 Quoc Huong, Ho Chi Minh City",
+      "active": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000652",
+      "name": "Mekong Exchange",
+      "address": "12 Nguyen Thai Hoc, Can Tho",
+      "active": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000653",
+      "name": "District 3 Commons",
+      "address": "29 Tu Xuong, Ho Chi Minh City",
       "active": true
     }
   ],
@@ -219,6 +827,90 @@
       "name": "Studio C",
       "capacity": 16,
       "active": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000660",
+      "venueId": "00000000-0000-4000-8000-000000000650",
+      "name": "Model Studio",
+      "capacity": 60,
+      "active": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000661",
+      "venueId": "00000000-0000-4000-8000-000000000650",
+      "name": "Exhibition Hall",
+      "capacity": 40,
+      "active": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000662",
+      "venueId": "00000000-0000-4000-8000-000000000650",
+      "name": "Drawing Room",
+      "capacity": 24,
+      "active": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000663",
+      "venueId": "00000000-0000-4000-8000-000000000651",
+      "name": "Seminar Room",
+      "capacity": 60,
+      "active": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000664",
+      "venueId": "00000000-0000-4000-8000-000000000651",
+      "name": "Garden Room",
+      "capacity": 40,
+      "active": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000665",
+      "venueId": "00000000-0000-4000-8000-000000000651",
+      "name": "Media Lab",
+      "capacity": 24,
+      "active": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000666",
+      "venueId": "00000000-0000-4000-8000-000000000652",
+      "name": "River Hall",
+      "capacity": 60,
+      "active": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000667",
+      "venueId": "00000000-0000-4000-8000-000000000652",
+      "name": "Workshop Loft",
+      "capacity": 40,
+      "active": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000668",
+      "venueId": "00000000-0000-4000-8000-000000000652",
+      "name": "Conference Room",
+      "capacity": 24,
+      "active": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000669",
+      "venueId": "00000000-0000-4000-8000-000000000653",
+      "name": "Auditorium",
+      "capacity": 60,
+      "active": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000670",
+      "venueId": "00000000-0000-4000-8000-000000000653",
+      "name": "Forum Room",
+      "capacity": 40,
+      "active": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000671",
+      "venueId": "00000000-0000-4000-8000-000000000653",
+      "name": "Community Studio",
+      "capacity": 24,
+      "active": true
     }
   ],
   "speakers": [
@@ -234,6 +926,146 @@
       "name": "Quang Tran",
       "bio": "Researcher in participatory design.",
       "contactEmail": "quang@example.test",
+      "active": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000700",
+      "name": "Ha Dang",
+      "bio": "Practitioner in transport planning.",
+      "contactEmail": "speaker.1@example.test",
+      "active": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000701",
+      "name": "Trang Do",
+      "bio": "Practitioner in information design.",
+      "contactEmail": "speaker.2@example.test",
+      "active": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000702",
+      "name": "Lam Bui",
+      "bio": "Practitioner in digital accessibility.",
+      "contactEmail": "speaker.3@example.test",
+      "active": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000703",
+      "name": "Duc Ngo",
+      "bio": "Practitioner in heritage conservation.",
+      "contactEmail": "speaker.4@example.test",
+      "active": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000704",
+      "name": "My Le",
+      "bio": "Practitioner in climate adaptation.",
+      "contactEmail": "speaker.5@example.test",
+      "active": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000705",
+      "name": "Hien Ho",
+      "bio": "Practitioner in open data.",
+      "contactEmail": "speaker.6@example.test",
+      "active": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000706",
+      "name": "Phuc Dao",
+      "bio": "Practitioner in community organizing.",
+      "contactEmail": "speaker.7@example.test",
+      "active": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000707",
+      "name": "Tam Tran",
+      "bio": "Practitioner in product research.",
+      "contactEmail": "speaker.8@example.test",
+      "active": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000708",
+      "name": "Tuyen Nguyen",
+      "bio": "Practitioner in civic technology.",
+      "contactEmail": "speaker.9@example.test",
+      "active": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000709",
+      "name": "Yen Pham",
+      "bio": "Practitioner in education.",
+      "contactEmail": "speaker.10@example.test",
+      "active": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000710",
+      "name": "Son Huynh",
+      "bio": "Practitioner in sound design.",
+      "contactEmail": "speaker.11@example.test",
+      "active": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000711",
+      "name": "An Vo",
+      "bio": "Practitioner in independent publishing.",
+      "contactEmail": "speaker.12@example.test",
+      "active": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000712",
+      "name": "Anh Phan",
+      "bio": "Practitioner in museum programming.",
+      "contactEmail": "speaker.13@example.test",
+      "active": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000713",
+      "name": "Lan Ho",
+      "bio": "Practitioner in agriculture.",
+      "contactEmail": "speaker.14@example.test",
+      "active": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000714",
+      "name": "Thy Duong",
+      "bio": "Practitioner in public health.",
+      "contactEmail": "speaker.15@example.test",
+      "active": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000715",
+      "name": "Vinh Nguyen",
+      "bio": "Practitioner in architecture.",
+      "contactEmail": "speaker.16@example.test",
+      "active": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000716",
+      "name": "Chi Hoang",
+      "bio": "Practitioner in field research.",
+      "contactEmail": "speaker.17@example.test",
+      "active": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000717",
+      "name": "Tu Bui",
+      "bio": "Practitioner in journalism.",
+      "contactEmail": "speaker.18@example.test",
+      "active": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000718",
+      "name": "Tien Le",
+      "bio": "Practitioner in sustainable materials.",
+      "contactEmail": "speaker.19@example.test",
+      "active": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000719",
+      "name": "Mia Tran",
+      "bio": "Practitioner in project delivery.",
+      "contactEmail": "speaker.20@example.test",
       "active": true
     }
   ],
@@ -423,6 +1255,1176 @@
       "reservationOpensAt": null,
       "reservationClosesAt": null,
       "publicAt": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000900",
+      "eventId": "00000000-0000-4000-8000-000000000800",
+      "title": "Design a Safer Crossing",
+      "description": "Prototype safer streets using neighborhood travel observations.",
+      "status": "SCHEDULED",
+      "mode": "RESERVATION_REQUIRED",
+      "capacity": 12,
+      "roomId": "00000000-0000-4000-8000-000000000660",
+      "startsAt": "2026-12-09T04:10:00.000Z",
+      "endsAt": "2026-12-09T05:25:00.000Z",
+      "speakerIds": [
+        "00000000-0000-4000-8000-000000000700"
+      ],
+      "reservationOpensAt": "2026-11-12T03:10:00.000Z",
+      "reservationClosesAt": "2026-12-09T03:40:00.000Z",
+      "publicAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000901",
+      "eventId": "00000000-0000-4000-8000-000000000800",
+      "title": "Street Data Studio",
+      "description": "Bring your questions and compare approaches with the group.",
+      "status": "SCHEDULED",
+      "mode": "RESERVATION_REQUIRED",
+      "capacity": 12,
+      "roomId": "00000000-0000-4000-8000-000000000661",
+      "startsAt": "2026-12-09T05:55:00.000Z",
+      "endsAt": "2026-12-09T07:10:00.000Z",
+      "speakerIds": [
+        "00000000-0000-4000-8000-000000000701"
+      ],
+      "reservationOpensAt": "2026-11-12T03:10:00.000Z",
+      "reservationClosesAt": "2026-12-09T05:25:00.000Z",
+      "publicAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000902",
+      "eventId": "00000000-0000-4000-8000-000000000800",
+      "title": "Neighborhood Walkthrough",
+      "description": "Bring your questions and compare approaches with the group.",
+      "status": "SCHEDULED",
+      "mode": "RESERVATION_REQUIRED",
+      "capacity": 1,
+      "roomId": "00000000-0000-4000-8000-000000000662",
+      "startsAt": "2026-12-09T07:40:00.000Z",
+      "endsAt": "2026-12-09T08:55:00.000Z",
+      "speakerIds": [
+        "00000000-0000-4000-8000-000000000702"
+      ],
+      "reservationOpensAt": "2026-11-12T03:10:00.000Z",
+      "reservationClosesAt": "2026-12-09T07:10:00.000Z",
+      "publicAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000903",
+      "eventId": "00000000-0000-4000-8000-000000000801",
+      "title": "Field methods",
+      "description": "Compare adaptation projects led by river communities.",
+      "status": "SCHEDULED",
+      "mode": "OPEN",
+      "capacity": 12,
+      "roomId": "00000000-0000-4000-8000-000000000663",
+      "startsAt": "2026-12-11T04:10:00.000Z",
+      "endsAt": "2026-12-11T05:25:00.000Z",
+      "speakerIds": [
+        "00000000-0000-4000-8000-000000000703"
+      ],
+      "reservationOpensAt": null,
+      "reservationClosesAt": null,
+      "publicAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000904",
+      "eventId": "00000000-0000-4000-8000-000000000801",
+      "title": "Practical discussion",
+      "description": "Bring your questions and compare approaches with the group.",
+      "status": "SCHEDULED",
+      "mode": "RESERVATION_REQUIRED",
+      "capacity": 12,
+      "roomId": "00000000-0000-4000-8000-000000000664",
+      "startsAt": "2026-12-11T05:55:00.000Z",
+      "endsAt": "2026-12-11T07:10:00.000Z",
+      "speakerIds": [
+        "00000000-0000-4000-8000-000000000704"
+      ],
+      "reservationOpensAt": "2026-11-12T03:10:00.000Z",
+      "reservationClosesAt": "2026-12-11T05:25:00.000Z",
+      "publicAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000906",
+      "eventId": "00000000-0000-4000-8000-000000000802",
+      "title": "Project examples",
+      "description": "Practice testing digital services with assistive technology.",
+      "status": "SCHEDULED",
+      "mode": "OPEN",
+      "capacity": 12,
+      "roomId": "00000000-0000-4000-8000-000000000666",
+      "startsAt": "2026-12-13T04:10:00.000Z",
+      "endsAt": "2026-12-13T05:25:00.000Z",
+      "speakerIds": [
+        "00000000-0000-4000-8000-000000000706"
+      ],
+      "reservationOpensAt": null,
+      "reservationClosesAt": null,
+      "publicAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000907",
+      "eventId": "00000000-0000-4000-8000-000000000802",
+      "title": "Practical discussion",
+      "description": "Bring your questions and compare approaches with the group.",
+      "status": "SCHEDULED",
+      "mode": "RESERVATION_REQUIRED",
+      "capacity": 12,
+      "roomId": "00000000-0000-4000-8000-000000000667",
+      "startsAt": "2026-12-13T05:55:00.000Z",
+      "endsAt": "2026-12-13T07:10:00.000Z",
+      "speakerIds": [
+        "00000000-0000-4000-8000-000000000707"
+      ],
+      "reservationOpensAt": "2026-11-12T03:10:00.000Z",
+      "reservationClosesAt": "2026-12-13T05:25:00.000Z",
+      "publicAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000909",
+      "eventId": "00000000-0000-4000-8000-000000000803",
+      "title": "Practical planning",
+      "description": "Share programme ideas for neighborhood libraries.",
+      "status": "SCHEDULED",
+      "mode": "OPEN",
+      "capacity": 12,
+      "roomId": "00000000-0000-4000-8000-000000000669",
+      "startsAt": "2026-12-15T04:10:00.000Z",
+      "endsAt": "2026-12-15T05:25:00.000Z",
+      "speakerIds": [
+        "00000000-0000-4000-8000-000000000709"
+      ],
+      "reservationOpensAt": null,
+      "reservationClosesAt": null,
+      "publicAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000910",
+      "eventId": "00000000-0000-4000-8000-000000000803",
+      "title": "Practical discussion",
+      "description": "Bring your questions and compare approaches with the group.",
+      "status": "SCHEDULED",
+      "mode": "RESERVATION_REQUIRED",
+      "capacity": 12,
+      "roomId": "00000000-0000-4000-8000-000000000670",
+      "startsAt": "2026-12-15T05:55:00.000Z",
+      "endsAt": "2026-12-15T07:10:00.000Z",
+      "speakerIds": [
+        "00000000-0000-4000-8000-000000000710"
+      ],
+      "reservationOpensAt": "2026-11-12T03:10:00.000Z",
+      "reservationClosesAt": "2026-12-15T05:25:00.000Z",
+      "publicAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000912",
+      "eventId": "00000000-0000-4000-8000-000000000804",
+      "title": "Climate briefs",
+      "description": "Discuss place names, local knowledge and field mapping.",
+      "status": "SCHEDULED",
+      "mode": "OPEN",
+      "capacity": 12,
+      "roomId": "00000000-0000-4000-8000-000000000660",
+      "startsAt": "2026-12-17T04:10:00.000Z",
+      "endsAt": "2026-12-17T05:25:00.000Z",
+      "speakerIds": [
+        "00000000-0000-4000-8000-000000000712"
+      ],
+      "reservationOpensAt": null,
+      "reservationClosesAt": null,
+      "publicAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000913",
+      "eventId": "00000000-0000-4000-8000-000000000804",
+      "title": "Practical discussion",
+      "description": "Bring your questions and compare approaches with the group.",
+      "status": "SCHEDULED",
+      "mode": "RESERVATION_REQUIRED",
+      "capacity": 12,
+      "roomId": "00000000-0000-4000-8000-000000000661",
+      "startsAt": "2026-12-17T05:55:00.000Z",
+      "endsAt": "2026-12-17T07:10:00.000Z",
+      "speakerIds": [
+        "00000000-0000-4000-8000-000000000713"
+      ],
+      "reservationOpensAt": "2026-11-12T03:10:00.000Z",
+      "reservationClosesAt": "2026-12-17T05:25:00.000Z",
+      "publicAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000915",
+      "eventId": "00000000-0000-4000-8000-000000000805",
+      "title": "Field methods",
+      "description": "Meet editors, printers and illustrators working on small-run publications.",
+      "status": "SCHEDULED",
+      "mode": "OPEN",
+      "capacity": 12,
+      "roomId": "00000000-0000-4000-8000-000000000663",
+      "startsAt": "2026-12-19T04:10:00.000Z",
+      "endsAt": "2026-12-19T05:25:00.000Z",
+      "speakerIds": [
+        "00000000-0000-4000-8000-000000000715"
+      ],
+      "reservationOpensAt": null,
+      "reservationClosesAt": null,
+      "publicAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000916",
+      "eventId": "00000000-0000-4000-8000-000000000805",
+      "title": "Practical discussion",
+      "description": "Bring your questions and compare approaches with the group.",
+      "status": "SCHEDULED",
+      "mode": "RESERVATION_REQUIRED",
+      "capacity": 12,
+      "roomId": "00000000-0000-4000-8000-000000000664",
+      "startsAt": "2026-12-19T05:55:00.000Z",
+      "endsAt": "2026-12-19T07:10:00.000Z",
+      "speakerIds": [
+        "00000000-0000-4000-8000-000000000716"
+      ],
+      "reservationOpensAt": "2026-11-12T03:10:00.000Z",
+      "reservationClosesAt": "2026-12-19T05:25:00.000Z",
+      "publicAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000918",
+      "eventId": "00000000-0000-4000-8000-000000000806",
+      "title": "Project examples",
+      "description": "Compare methods for reporting shoreline change.",
+      "status": "SCHEDULED",
+      "mode": "OPEN",
+      "capacity": 12,
+      "roomId": "00000000-0000-4000-8000-000000000666",
+      "startsAt": "2026-12-21T04:10:00.000Z",
+      "endsAt": "2026-12-21T05:25:00.000Z",
+      "speakerIds": [
+        "00000000-0000-4000-8000-000000000718"
+      ],
+      "reservationOpensAt": null,
+      "reservationClosesAt": null,
+      "publicAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000919",
+      "eventId": "00000000-0000-4000-8000-000000000806",
+      "title": "Practical discussion",
+      "description": "Bring your questions and compare approaches with the group.",
+      "status": "SCHEDULED",
+      "mode": "RESERVATION_REQUIRED",
+      "capacity": 12,
+      "roomId": "00000000-0000-4000-8000-000000000667",
+      "startsAt": "2026-12-21T05:55:00.000Z",
+      "endsAt": "2026-12-21T07:10:00.000Z",
+      "speakerIds": [
+        "00000000-0000-4000-8000-000000000719"
+      ],
+      "reservationOpensAt": "2026-11-12T03:10:00.000Z",
+      "reservationClosesAt": "2026-12-21T05:25:00.000Z",
+      "publicAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000921",
+      "eventId": "00000000-0000-4000-8000-000000000807",
+      "title": "Practical planning",
+      "description": "Evaluate sample materials for refurbishment projects.",
+      "status": "SCHEDULED",
+      "mode": "OPEN",
+      "capacity": 12,
+      "roomId": "00000000-0000-4000-8000-000000000669",
+      "startsAt": "2026-12-23T04:10:00.000Z",
+      "endsAt": "2026-12-23T05:25:00.000Z",
+      "speakerIds": [
+        "00000000-0000-4000-8000-000000000701"
+      ],
+      "reservationOpensAt": null,
+      "reservationClosesAt": null,
+      "publicAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000922",
+      "eventId": "00000000-0000-4000-8000-000000000807",
+      "title": "Practical discussion",
+      "description": "Bring your questions and compare approaches with the group.",
+      "status": "SCHEDULED",
+      "mode": "RESERVATION_REQUIRED",
+      "capacity": 12,
+      "roomId": "00000000-0000-4000-8000-000000000670",
+      "startsAt": "2026-12-23T05:55:00.000Z",
+      "endsAt": "2026-12-23T07:10:00.000Z",
+      "speakerIds": [
+        "00000000-0000-4000-8000-000000000702"
+      ],
+      "reservationOpensAt": "2026-11-12T03:10:00.000Z",
+      "reservationClosesAt": "2026-12-23T05:25:00.000Z",
+      "publicAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000924",
+      "eventId": "00000000-0000-4000-8000-000000000808",
+      "title": "Climate briefs",
+      "description": "Discuss consent and context in recorded interviews.",
+      "status": "SCHEDULED",
+      "mode": "RESERVATION_REQUIRED",
+      "capacity": 12,
+      "roomId": "00000000-0000-4000-8000-000000000660",
+      "startsAt": "2026-12-25T04:10:00.000Z",
+      "endsAt": "2026-12-25T05:25:00.000Z",
+      "speakerIds": [
+        "00000000-0000-4000-8000-000000000704"
+      ],
+      "reservationOpensAt": "2026-11-12T03:10:00.000Z",
+      "reservationClosesAt": "2026-12-25T03:40:00.000Z",
+      "publicAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000925",
+      "eventId": "00000000-0000-4000-8000-000000000808",
+      "title": "Practical discussion",
+      "description": "Bring your questions and compare approaches with the group.",
+      "status": "SCHEDULED",
+      "mode": "RESERVATION_REQUIRED",
+      "capacity": 12,
+      "roomId": "00000000-0000-4000-8000-000000000661",
+      "startsAt": "2026-12-25T05:55:00.000Z",
+      "endsAt": "2026-12-25T07:10:00.000Z",
+      "speakerIds": [
+        "00000000-0000-4000-8000-000000000705"
+      ],
+      "reservationOpensAt": "2026-11-12T03:10:00.000Z",
+      "reservationClosesAt": "2026-12-25T05:25:00.000Z",
+      "publicAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000927",
+      "eventId": "00000000-0000-4000-8000-000000000809",
+      "title": "Field methods",
+      "description": "Work through data ownership decisions in public-interest projects.",
+      "status": "SCHEDULED",
+      "mode": "OPEN",
+      "capacity": 12,
+      "roomId": "00000000-0000-4000-8000-000000000663",
+      "startsAt": "2026-12-27T04:10:00.000Z",
+      "endsAt": "2026-12-27T05:25:00.000Z",
+      "speakerIds": [
+        "00000000-0000-4000-8000-000000000707"
+      ],
+      "reservationOpensAt": null,
+      "reservationClosesAt": null,
+      "publicAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000928",
+      "eventId": "00000000-0000-4000-8000-000000000809",
+      "title": "Practical discussion",
+      "description": "Bring your questions and compare approaches with the group.",
+      "status": "SCHEDULED",
+      "mode": "RESERVATION_REQUIRED",
+      "capacity": 12,
+      "roomId": "00000000-0000-4000-8000-000000000664",
+      "startsAt": "2026-12-27T05:55:00.000Z",
+      "endsAt": "2026-12-27T07:10:00.000Z",
+      "speakerIds": [
+        "00000000-0000-4000-8000-000000000708"
+      ],
+      "reservationOpensAt": "2026-11-12T03:10:00.000Z",
+      "reservationClosesAt": "2026-12-27T05:25:00.000Z",
+      "publicAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000930",
+      "eventId": "00000000-0000-4000-8000-000000000810",
+      "title": "Project examples",
+      "description": "Explore how local markets connect producers and consumers.",
+      "status": "SCHEDULED",
+      "mode": "OPEN",
+      "capacity": 12,
+      "roomId": "00000000-0000-4000-8000-000000000666",
+      "startsAt": "2026-12-29T04:10:00.000Z",
+      "endsAt": "2026-12-29T05:25:00.000Z",
+      "speakerIds": [
+        "00000000-0000-4000-8000-000000000710"
+      ],
+      "reservationOpensAt": null,
+      "reservationClosesAt": null,
+      "publicAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000931",
+      "eventId": "00000000-0000-4000-8000-000000000810",
+      "title": "Practical discussion",
+      "description": "Bring your questions and compare approaches with the group.",
+      "status": "SCHEDULED",
+      "mode": "RESERVATION_REQUIRED",
+      "capacity": 12,
+      "roomId": "00000000-0000-4000-8000-000000000667",
+      "startsAt": "2026-12-29T05:55:00.000Z",
+      "endsAt": "2026-12-29T07:10:00.000Z",
+      "speakerIds": [
+        "00000000-0000-4000-8000-000000000711"
+      ],
+      "reservationOpensAt": "2026-11-12T03:10:00.000Z",
+      "reservationClosesAt": "2026-12-29T05:25:00.000Z",
+      "publicAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000933",
+      "eventId": "00000000-0000-4000-8000-000000000811",
+      "title": "Practical planning",
+      "description": "Model shade patterns across a typical neighborhood block.",
+      "status": "SCHEDULED",
+      "mode": "OPEN",
+      "capacity": 12,
+      "roomId": "00000000-0000-4000-8000-000000000669",
+      "startsAt": "2026-12-31T04:10:00.000Z",
+      "endsAt": "2026-12-31T05:25:00.000Z",
+      "speakerIds": [
+        "00000000-0000-4000-8000-000000000713"
+      ],
+      "reservationOpensAt": null,
+      "reservationClosesAt": null,
+      "publicAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000934",
+      "eventId": "00000000-0000-4000-8000-000000000811",
+      "title": "Practical discussion",
+      "description": "Bring your questions and compare approaches with the group.",
+      "status": "SCHEDULED",
+      "mode": "RESERVATION_REQUIRED",
+      "capacity": 12,
+      "roomId": "00000000-0000-4000-8000-000000000670",
+      "startsAt": "2026-12-31T05:55:00.000Z",
+      "endsAt": "2026-12-31T07:10:00.000Z",
+      "speakerIds": [
+        "00000000-0000-4000-8000-000000000714"
+      ],
+      "reservationOpensAt": "2026-11-12T03:10:00.000Z",
+      "reservationClosesAt": "2026-12-31T05:25:00.000Z",
+      "publicAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000936",
+      "eventId": "00000000-0000-4000-8000-000000000812",
+      "title": "Climate briefs",
+      "description": "Adapt open teaching materials for classrooms and community programmes.",
+      "status": "SCHEDULED",
+      "mode": "OPEN",
+      "capacity": 12,
+      "roomId": "00000000-0000-4000-8000-000000000660",
+      "startsAt": "2027-01-02T04:10:00.000Z",
+      "endsAt": "2027-01-02T05:25:00.000Z",
+      "speakerIds": [
+        "00000000-0000-4000-8000-000000000716"
+      ],
+      "reservationOpensAt": null,
+      "reservationClosesAt": null,
+      "publicAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000937",
+      "eventId": "00000000-0000-4000-8000-000000000812",
+      "title": "Practical discussion",
+      "description": "Bring your questions and compare approaches with the group.",
+      "status": "SCHEDULED",
+      "mode": "RESERVATION_REQUIRED",
+      "capacity": 12,
+      "roomId": "00000000-0000-4000-8000-000000000661",
+      "startsAt": "2027-01-02T05:55:00.000Z",
+      "endsAt": "2027-01-02T07:10:00.000Z",
+      "speakerIds": [
+        "00000000-0000-4000-8000-000000000717"
+      ],
+      "reservationOpensAt": "2026-11-12T03:10:00.000Z",
+      "reservationClosesAt": "2027-01-02T05:25:00.000Z",
+      "publicAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000939",
+      "eventId": "00000000-0000-4000-8000-000000000813",
+      "title": "Field methods",
+      "description": "Present research on waterways, trade and neighborhood heritage.",
+      "status": "SCHEDULED",
+      "mode": "OPEN",
+      "capacity": 12,
+      "roomId": "00000000-0000-4000-8000-000000000663",
+      "startsAt": "2027-01-04T04:10:00.000Z",
+      "endsAt": "2027-01-04T05:25:00.000Z",
+      "speakerIds": [
+        "00000000-0000-4000-8000-000000000719"
+      ],
+      "reservationOpensAt": null,
+      "reservationClosesAt": null,
+      "publicAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000940",
+      "eventId": "00000000-0000-4000-8000-000000000813",
+      "title": "Practical discussion",
+      "description": "Bring your questions and compare approaches with the group.",
+      "status": "SCHEDULED",
+      "mode": "RESERVATION_REQUIRED",
+      "capacity": 12,
+      "roomId": "00000000-0000-4000-8000-000000000664",
+      "startsAt": "2027-01-04T05:55:00.000Z",
+      "endsAt": "2027-01-04T07:10:00.000Z",
+      "speakerIds": [
+        "00000000-0000-4000-8000-000000000700"
+      ],
+      "reservationOpensAt": "2026-11-12T03:10:00.000Z",
+      "reservationClosesAt": "2027-01-04T05:25:00.000Z",
+      "publicAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000942",
+      "eventId": "00000000-0000-4000-8000-000000000814",
+      "title": "Project examples",
+      "description": "Plan short interviews and record a pilot community segment.",
+      "status": "SCHEDULED",
+      "mode": "OPEN",
+      "capacity": 12,
+      "roomId": "00000000-0000-4000-8000-000000000666",
+      "startsAt": "2027-01-06T04:10:00.000Z",
+      "endsAt": "2027-01-06T05:25:00.000Z",
+      "speakerIds": [
+        "00000000-0000-4000-8000-000000000702"
+      ],
+      "reservationOpensAt": null,
+      "reservationClosesAt": null,
+      "publicAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000943",
+      "eventId": "00000000-0000-4000-8000-000000000814",
+      "title": "Practical discussion",
+      "description": "Bring your questions and compare approaches with the group.",
+      "status": "SCHEDULED",
+      "mode": "RESERVATION_REQUIRED",
+      "capacity": 12,
+      "roomId": "00000000-0000-4000-8000-000000000667",
+      "startsAt": "2027-01-06T05:55:00.000Z",
+      "endsAt": "2027-01-06T07:10:00.000Z",
+      "speakerIds": [
+        "00000000-0000-4000-8000-000000000703"
+      ],
+      "reservationOpensAt": "2026-11-12T03:10:00.000Z",
+      "reservationClosesAt": "2027-01-06T05:25:00.000Z",
+      "publicAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000945",
+      "eventId": "00000000-0000-4000-8000-000000000815",
+      "title": "Practical planning",
+      "description": "Share practical approaches to making exhibitions accessible.",
+      "status": "SCHEDULED",
+      "mode": "OPEN",
+      "capacity": 12,
+      "roomId": "00000000-0000-4000-8000-000000000669",
+      "startsAt": "2027-01-08T04:10:00.000Z",
+      "endsAt": "2027-01-08T05:25:00.000Z",
+      "speakerIds": [
+        "00000000-0000-4000-8000-000000000705"
+      ],
+      "reservationOpensAt": null,
+      "reservationClosesAt": null,
+      "publicAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000946",
+      "eventId": "00000000-0000-4000-8000-000000000815",
+      "title": "Practical discussion",
+      "description": "Bring your questions and compare approaches with the group.",
+      "status": "SCHEDULED",
+      "mode": "RESERVATION_REQUIRED",
+      "capacity": 12,
+      "roomId": "00000000-0000-4000-8000-000000000670",
+      "startsAt": "2027-01-08T05:55:00.000Z",
+      "endsAt": "2027-01-08T07:10:00.000Z",
+      "speakerIds": [
+        "00000000-0000-4000-8000-000000000706"
+      ],
+      "reservationOpensAt": "2026-11-12T03:10:00.000Z",
+      "reservationClosesAt": "2027-01-08T05:25:00.000Z",
+      "publicAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000948",
+      "eventId": "00000000-0000-4000-8000-000000000816",
+      "title": "Climate briefs",
+      "description": "Review wayfinding in stations, parks and public buildings.",
+      "status": "SCHEDULED",
+      "mode": "OPEN",
+      "capacity": 12,
+      "roomId": "00000000-0000-4000-8000-000000000660",
+      "startsAt": "2027-01-10T04:10:00.000Z",
+      "endsAt": "2027-01-10T05:25:00.000Z",
+      "speakerIds": [
+        "00000000-0000-4000-8000-000000000708"
+      ],
+      "reservationOpensAt": null,
+      "reservationClosesAt": null,
+      "publicAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000949",
+      "eventId": "00000000-0000-4000-8000-000000000816",
+      "title": "Practical discussion",
+      "description": "Bring your questions and compare approaches with the group.",
+      "status": "SCHEDULED",
+      "mode": "RESERVATION_REQUIRED",
+      "capacity": 12,
+      "roomId": "00000000-0000-4000-8000-000000000661",
+      "startsAt": "2027-01-10T05:55:00.000Z",
+      "endsAt": "2027-01-10T07:10:00.000Z",
+      "speakerIds": [
+        "00000000-0000-4000-8000-000000000709"
+      ],
+      "reservationOpensAt": "2026-11-12T03:10:00.000Z",
+      "reservationClosesAt": "2027-01-10T05:25:00.000Z",
+      "publicAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000951",
+      "eventId": "00000000-0000-4000-8000-000000000817",
+      "title": "Field methods",
+      "description": "Compare verification and field-reporting practices.",
+      "status": "SCHEDULED",
+      "mode": "OPEN",
+      "capacity": 12,
+      "roomId": "00000000-0000-4000-8000-000000000663",
+      "startsAt": "2027-01-12T04:10:00.000Z",
+      "endsAt": "2027-01-12T05:25:00.000Z",
+      "speakerIds": [
+        "00000000-0000-4000-8000-000000000711"
+      ],
+      "reservationOpensAt": null,
+      "reservationClosesAt": null,
+      "publicAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000952",
+      "eventId": "00000000-0000-4000-8000-000000000817",
+      "title": "Practical discussion",
+      "description": "Bring your questions and compare approaches with the group.",
+      "status": "SCHEDULED",
+      "mode": "RESERVATION_REQUIRED",
+      "capacity": 12,
+      "roomId": "00000000-0000-4000-8000-000000000664",
+      "startsAt": "2027-01-12T05:55:00.000Z",
+      "endsAt": "2027-01-12T07:10:00.000Z",
+      "speakerIds": [
+        "00000000-0000-4000-8000-000000000712"
+      ],
+      "reservationOpensAt": "2026-11-12T03:10:00.000Z",
+      "reservationClosesAt": "2027-01-12T05:25:00.000Z",
+      "publicAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000954",
+      "eventId": "00000000-0000-4000-8000-000000000818",
+      "title": "Project examples",
+      "description": "Share repair techniques for small household appliances.",
+      "status": "SCHEDULED",
+      "mode": "OPEN",
+      "capacity": 12,
+      "roomId": "00000000-0000-4000-8000-000000000666",
+      "startsAt": "2027-01-14T04:10:00.000Z",
+      "endsAt": "2027-01-14T05:25:00.000Z",
+      "speakerIds": [
+        "00000000-0000-4000-8000-000000000714"
+      ],
+      "reservationOpensAt": null,
+      "reservationClosesAt": null,
+      "publicAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000955",
+      "eventId": "00000000-0000-4000-8000-000000000818",
+      "title": "Practical discussion",
+      "description": "Bring your questions and compare approaches with the group.",
+      "status": "SCHEDULED",
+      "mode": "RESERVATION_REQUIRED",
+      "capacity": 12,
+      "roomId": "00000000-0000-4000-8000-000000000667",
+      "startsAt": "2027-01-14T05:55:00.000Z",
+      "endsAt": "2027-01-14T07:10:00.000Z",
+      "speakerIds": [
+        "00000000-0000-4000-8000-000000000715"
+      ],
+      "reservationOpensAt": "2026-11-12T03:10:00.000Z",
+      "reservationClosesAt": "2027-01-14T05:25:00.000Z",
+      "publicAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000957",
+      "eventId": "00000000-0000-4000-8000-000000000819",
+      "title": "Practical planning",
+      "description": "Review findings from neighborhood biodiversity surveys.",
+      "status": "SCHEDULED",
+      "mode": "OPEN",
+      "capacity": 12,
+      "roomId": "00000000-0000-4000-8000-000000000669",
+      "startsAt": "2027-01-16T04:10:00.000Z",
+      "endsAt": "2027-01-16T05:25:00.000Z",
+      "speakerIds": [
+        "00000000-0000-4000-8000-000000000717"
+      ],
+      "reservationOpensAt": null,
+      "reservationClosesAt": null,
+      "publicAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000958",
+      "eventId": "00000000-0000-4000-8000-000000000819",
+      "title": "Practical discussion",
+      "description": "Bring your questions and compare approaches with the group.",
+      "status": "SCHEDULED",
+      "mode": "RESERVATION_REQUIRED",
+      "capacity": 12,
+      "roomId": "00000000-0000-4000-8000-000000000670",
+      "startsAt": "2027-01-16T05:55:00.000Z",
+      "endsAt": "2027-01-16T07:10:00.000Z",
+      "speakerIds": [
+        "00000000-0000-4000-8000-000000000718"
+      ],
+      "reservationOpensAt": "2026-11-12T03:10:00.000Z",
+      "reservationClosesAt": "2027-01-16T05:25:00.000Z",
+      "publicAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000960",
+      "eventId": "00000000-0000-4000-8000-000000000820",
+      "title": "Climate briefs",
+      "description": "Compare city archive sources and document descriptions.",
+      "status": "SCHEDULED",
+      "mode": "OPEN",
+      "capacity": 12,
+      "roomId": "00000000-0000-4000-8000-000000000660",
+      "startsAt": "2027-01-18T04:10:00.000Z",
+      "endsAt": "2027-01-18T05:25:00.000Z",
+      "speakerIds": [
+        "00000000-0000-4000-8000-000000000700"
+      ],
+      "reservationOpensAt": null,
+      "reservationClosesAt": null,
+      "publicAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000961",
+      "eventId": "00000000-0000-4000-8000-000000000820",
+      "title": "Practical discussion",
+      "description": "Bring your questions and compare approaches with the group.",
+      "status": "SCHEDULED",
+      "mode": "RESERVATION_REQUIRED",
+      "capacity": 12,
+      "roomId": "00000000-0000-4000-8000-000000000661",
+      "startsAt": "2027-01-18T05:55:00.000Z",
+      "endsAt": "2027-01-18T07:10:00.000Z",
+      "speakerIds": [
+        "00000000-0000-4000-8000-000000000701"
+      ],
+      "reservationOpensAt": "2026-11-12T03:10:00.000Z",
+      "reservationClosesAt": "2027-01-18T05:25:00.000Z",
+      "publicAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000963",
+      "eventId": "00000000-0000-4000-8000-000000000821",
+      "title": "Field methods",
+      "description": "Use clear data and examples when explaining public health.",
+      "status": "SCHEDULED",
+      "mode": "OPEN",
+      "capacity": 12,
+      "roomId": "00000000-0000-4000-8000-000000000663",
+      "startsAt": "2027-01-20T04:10:00.000Z",
+      "endsAt": "2027-01-20T05:25:00.000Z",
+      "speakerIds": [
+        "00000000-0000-4000-8000-000000000703"
+      ],
+      "reservationOpensAt": null,
+      "reservationClosesAt": null,
+      "publicAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000964",
+      "eventId": "00000000-0000-4000-8000-000000000821",
+      "title": "Practical discussion",
+      "description": "Bring your questions and compare approaches with the group.",
+      "status": "SCHEDULED",
+      "mode": "RESERVATION_REQUIRED",
+      "capacity": 12,
+      "roomId": "00000000-0000-4000-8000-000000000664",
+      "startsAt": "2027-01-20T05:55:00.000Z",
+      "endsAt": "2027-01-20T07:10:00.000Z",
+      "speakerIds": [
+        "00000000-0000-4000-8000-000000000704"
+      ],
+      "reservationOpensAt": "2026-11-12T03:10:00.000Z",
+      "reservationClosesAt": "2027-01-20T05:25:00.000Z",
+      "publicAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000966",
+      "eventId": "00000000-0000-4000-8000-000000000822",
+      "title": "Project examples",
+      "description": "Discuss soil health, shared plots and volunteer schedules.",
+      "status": "SCHEDULED",
+      "mode": "OPEN",
+      "capacity": 12,
+      "roomId": "00000000-0000-4000-8000-000000000666",
+      "startsAt": "2027-01-22T04:10:00.000Z",
+      "endsAt": "2027-01-22T05:25:00.000Z",
+      "speakerIds": [
+        "00000000-0000-4000-8000-000000000706"
+      ],
+      "reservationOpensAt": null,
+      "reservationClosesAt": null,
+      "publicAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000967",
+      "eventId": "00000000-0000-4000-8000-000000000822",
+      "title": "Practical discussion",
+      "description": "Bring your questions and compare approaches with the group.",
+      "status": "SCHEDULED",
+      "mode": "RESERVATION_REQUIRED",
+      "capacity": 12,
+      "roomId": "00000000-0000-4000-8000-000000000667",
+      "startsAt": "2027-01-22T05:55:00.000Z",
+      "endsAt": "2027-01-22T07:10:00.000Z",
+      "speakerIds": [
+        "00000000-0000-4000-8000-000000000707"
+      ],
+      "reservationOpensAt": "2026-11-12T03:10:00.000Z",
+      "reservationClosesAt": "2027-01-22T05:25:00.000Z",
+      "publicAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000969",
+      "eventId": "00000000-0000-4000-8000-000000000823",
+      "title": "Practical planning",
+      "description": "Prototype an improvement to a public service.",
+      "status": "SCHEDULED",
+      "mode": "OPEN",
+      "capacity": 12,
+      "roomId": "00000000-0000-4000-8000-000000000669",
+      "startsAt": "2027-01-24T04:10:00.000Z",
+      "endsAt": "2027-01-24T05:25:00.000Z",
+      "speakerIds": [
+        "00000000-0000-4000-8000-000000000709"
+      ],
+      "reservationOpensAt": null,
+      "reservationClosesAt": null,
+      "publicAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000970",
+      "eventId": "00000000-0000-4000-8000-000000000823",
+      "title": "Practical discussion",
+      "description": "Bring your questions and compare approaches with the group.",
+      "status": "SCHEDULED",
+      "mode": "RESERVATION_REQUIRED",
+      "capacity": 12,
+      "roomId": "00000000-0000-4000-8000-000000000670",
+      "startsAt": "2027-01-24T05:55:00.000Z",
+      "endsAt": "2027-01-24T07:10:00.000Z",
+      "speakerIds": [
+        "00000000-0000-4000-8000-000000000710"
+      ],
+      "reservationOpensAt": "2026-11-12T03:10:00.000Z",
+      "reservationClosesAt": "2027-01-24T05:25:00.000Z",
+      "publicAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000972",
+      "eventId": "00000000-0000-4000-8000-000000000824",
+      "title": "Climate briefs",
+      "description": "Compare approaches to recording and preserving community sound.",
+      "status": "SCHEDULED",
+      "mode": "OPEN",
+      "capacity": 12,
+      "roomId": "00000000-0000-4000-8000-000000000660",
+      "startsAt": "2027-01-26T04:10:00.000Z",
+      "endsAt": "2027-01-26T05:25:00.000Z",
+      "speakerIds": [
+        "00000000-0000-4000-8000-000000000712"
+      ],
+      "reservationOpensAt": null,
+      "reservationClosesAt": null,
+      "publicAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000973",
+      "eventId": "00000000-0000-4000-8000-000000000824",
+      "title": "Practical discussion",
+      "description": "Bring your questions and compare approaches with the group.",
+      "status": "SCHEDULED",
+      "mode": "RESERVATION_REQUIRED",
+      "capacity": 12,
+      "roomId": "00000000-0000-4000-8000-000000000661",
+      "startsAt": "2027-01-26T05:55:00.000Z",
+      "endsAt": "2027-01-26T07:10:00.000Z",
+      "speakerIds": [
+        "00000000-0000-4000-8000-000000000713"
+      ],
+      "reservationOpensAt": "2026-11-12T03:10:00.000Z",
+      "reservationClosesAt": "2027-01-26T05:25:00.000Z",
+      "publicAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000975",
+      "eventId": "00000000-0000-4000-8000-000000000825",
+      "title": "Field methods",
+      "description": "Test short activities for a community learning programme.",
+      "status": "SCHEDULED",
+      "mode": "OPEN",
+      "capacity": 12,
+      "roomId": "00000000-0000-4000-8000-000000000663",
+      "startsAt": "2027-01-28T04:10:00.000Z",
+      "endsAt": "2027-01-28T05:25:00.000Z",
+      "speakerIds": [
+        "00000000-0000-4000-8000-000000000715"
+      ],
+      "reservationOpensAt": null,
+      "reservationClosesAt": null,
+      "publicAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000976",
+      "eventId": "00000000-0000-4000-8000-000000000825",
+      "title": "Practical discussion",
+      "description": "Bring your questions and compare approaches with the group.",
+      "status": "SCHEDULED",
+      "mode": "RESERVATION_REQUIRED",
+      "capacity": 12,
+      "roomId": "00000000-0000-4000-8000-000000000664",
+      "startsAt": "2027-01-28T05:55:00.000Z",
+      "endsAt": "2027-01-28T07:10:00.000Z",
+      "speakerIds": [
+        "00000000-0000-4000-8000-000000000716"
+      ],
+      "reservationOpensAt": "2026-11-12T03:10:00.000Z",
+      "reservationClosesAt": "2027-01-28T05:25:00.000Z",
+      "publicAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000978",
+      "eventId": "00000000-0000-4000-8000-000000000826",
+      "title": "Project examples",
+      "description": "Review progress on local water quality partnerships.",
+      "status": "SCHEDULED",
+      "mode": "OPEN",
+      "capacity": 12,
+      "roomId": "00000000-0000-4000-8000-000000000666",
+      "startsAt": "2026-12-01T04:10:00.000Z",
+      "endsAt": "2026-12-01T05:25:00.000Z",
+      "speakerIds": [
+        "00000000-0000-4000-8000-000000000718"
+      ],
+      "reservationOpensAt": null,
+      "reservationClosesAt": null,
+      "publicAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000979",
+      "eventId": "00000000-0000-4000-8000-000000000826",
+      "title": "Practical discussion",
+      "description": "Bring your questions and compare approaches with the group.",
+      "status": "SCHEDULED",
+      "mode": "RESERVATION_REQUIRED",
+      "capacity": 12,
+      "roomId": "00000000-0000-4000-8000-000000000667",
+      "startsAt": "2026-12-01T05:55:00.000Z",
+      "endsAt": "2026-12-01T07:10:00.000Z",
+      "speakerIds": [
+        "00000000-0000-4000-8000-000000000719"
+      ],
+      "reservationOpensAt": "2026-11-12T03:10:00.000Z",
+      "reservationClosesAt": "2026-12-01T05:25:00.000Z",
+      "publicAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000981",
+      "eventId": "00000000-0000-4000-8000-000000000827",
+      "title": "Practical planning",
+      "description": "Evaluate small public-space improvements with community partners.",
+      "status": "SCHEDULED",
+      "mode": "OPEN",
+      "capacity": 12,
+      "roomId": "00000000-0000-4000-8000-000000000669",
+      "startsAt": "2026-11-25T04:10:00.000Z",
+      "endsAt": "2026-11-25T05:25:00.000Z",
+      "speakerIds": [
+        "00000000-0000-4000-8000-000000000701"
+      ],
+      "reservationOpensAt": null,
+      "reservationClosesAt": null,
+      "publicAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000982",
+      "eventId": "00000000-0000-4000-8000-000000000827",
+      "title": "Practical discussion",
+      "description": "Bring your questions and compare approaches with the group.",
+      "status": "SCHEDULED",
+      "mode": "RESERVATION_REQUIRED",
+      "capacity": 12,
+      "roomId": "00000000-0000-4000-8000-000000000670",
+      "startsAt": "2026-11-25T05:55:00.000Z",
+      "endsAt": "2026-11-25T07:10:00.000Z",
+      "speakerIds": [
+        "00000000-0000-4000-8000-000000000702"
+      ],
+      "reservationOpensAt": "2026-11-12T03:10:00.000Z",
+      "reservationClosesAt": "2026-11-25T05:25:00.000Z",
+      "publicAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000984",
+      "eventId": "00000000-0000-4000-8000-000000000828",
+      "title": "Climate briefs",
+      "description": "Compare tools for managing small cultural collections.",
+      "status": "SCHEDULED",
+      "mode": "OPEN",
+      "capacity": 12,
+      "roomId": "00000000-0000-4000-8000-000000000660",
+      "startsAt": "2026-11-22T04:10:00.000Z",
+      "endsAt": "2026-11-22T05:25:00.000Z",
+      "speakerIds": [
+        "00000000-0000-4000-8000-000000000704"
+      ],
+      "reservationOpensAt": null,
+      "reservationClosesAt": null,
+      "publicAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000985",
+      "eventId": "00000000-0000-4000-8000-000000000828",
+      "title": "Practical discussion",
+      "description": "Bring your questions and compare approaches with the group.",
+      "status": "SCHEDULED",
+      "mode": "RESERVATION_REQUIRED",
+      "capacity": 12,
+      "roomId": "00000000-0000-4000-8000-000000000661",
+      "startsAt": "2026-11-22T05:55:00.000Z",
+      "endsAt": "2026-11-22T07:10:00.000Z",
+      "speakerIds": [
+        "00000000-0000-4000-8000-000000000705"
+      ],
+      "reservationOpensAt": "2026-11-12T03:10:00.000Z",
+      "reservationClosesAt": "2026-11-22T05:25:00.000Z",
+      "publicAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000987",
+      "eventId": "00000000-0000-4000-8000-000000000829",
+      "title": "Field methods",
+      "description": "Explore reuse options for common construction materials.",
+      "status": "CANCELLED",
+      "mode": "OPEN",
+      "capacity": 12,
+      "roomId": "00000000-0000-4000-8000-000000000663",
+      "startsAt": "2027-01-24T04:10:00.000Z",
+      "endsAt": "2027-01-24T05:25:00.000Z",
+      "speakerIds": [
+        "00000000-0000-4000-8000-000000000707"
+      ],
+      "reservationOpensAt": null,
+      "reservationClosesAt": null,
+      "publicAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000988",
+      "eventId": "00000000-0000-4000-8000-000000000829",
+      "title": "Practical discussion",
+      "description": "Bring your questions and compare approaches with the group.",
+      "status": "CANCELLED",
+      "mode": "RESERVATION_REQUIRED",
+      "capacity": 12,
+      "roomId": "00000000-0000-4000-8000-000000000664",
+      "startsAt": "2027-01-24T05:55:00.000Z",
+      "endsAt": "2027-01-24T07:10:00.000Z",
+      "speakerIds": [
+        "00000000-0000-4000-8000-000000000708"
+      ],
+      "reservationOpensAt": "2026-11-12T03:10:00.000Z",
+      "reservationClosesAt": "2027-01-24T05:25:00.000Z",
+      "publicAt": "2026-11-05T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000990",
+      "eventId": "00000000-0000-4000-8000-000000000830",
+      "title": "Project examples",
+      "description": "Share practical lessons from local outreach teams.",
+      "status": "SCHEDULED",
+      "mode": "OPEN",
+      "capacity": 12,
+      "roomId": "00000000-0000-4000-8000-000000000666",
+      "startsAt": "2027-02-07T04:10:00.000Z",
+      "endsAt": "2027-02-07T05:25:00.000Z",
+      "speakerIds": [
+        "00000000-0000-4000-8000-000000000710"
+      ],
+      "reservationOpensAt": null,
+      "reservationClosesAt": null,
+      "publicAt": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000991",
+      "eventId": "00000000-0000-4000-8000-000000000830",
+      "title": "Practical discussion",
+      "description": "Bring your questions and compare approaches with the group.",
+      "status": "SCHEDULED",
+      "mode": "RESERVATION_REQUIRED",
+      "capacity": 12,
+      "roomId": "00000000-0000-4000-8000-000000000667",
+      "startsAt": "2027-02-07T05:55:00.000Z",
+      "endsAt": "2027-02-07T07:10:00.000Z",
+      "speakerIds": [
+        "00000000-0000-4000-8000-000000000711"
+      ],
+      "reservationOpensAt": "2026-11-12T03:10:00.000Z",
+      "reservationClosesAt": "2027-02-07T05:25:00.000Z",
+      "publicAt": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000993",
+      "eventId": "00000000-0000-4000-8000-000000000831",
+      "title": "Practical planning",
+      "description": "Plan observations that local volunteers can collect.",
+      "status": "SCHEDULED",
+      "mode": "OPEN",
+      "capacity": 12,
+      "roomId": "00000000-0000-4000-8000-000000000669",
+      "startsAt": "2027-02-09T04:10:00.000Z",
+      "endsAt": "2027-02-09T05:25:00.000Z",
+      "speakerIds": [
+        "00000000-0000-4000-8000-000000000713"
+      ],
+      "reservationOpensAt": null,
+      "reservationClosesAt": null,
+      "publicAt": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000994",
+      "eventId": "00000000-0000-4000-8000-000000000831",
+      "title": "Practical discussion",
+      "description": "Bring your questions and compare approaches with the group.",
+      "status": "SCHEDULED",
+      "mode": "RESERVATION_REQUIRED",
+      "capacity": 12,
+      "roomId": "00000000-0000-4000-8000-000000000670",
+      "startsAt": "2027-02-09T05:55:00.000Z",
+      "endsAt": "2027-02-09T07:10:00.000Z",
+      "speakerIds": [
+        "00000000-0000-4000-8000-000000000714"
+      ],
+      "reservationOpensAt": "2026-11-12T03:10:00.000Z",
+      "reservationClosesAt": "2027-02-09T05:25:00.000Z",
+      "publicAt": null
     }
   ],
   "registrations": [
@@ -478,6 +2480,546 @@
       "registeredAt": "2026-11-28T03:00:00.000Z",
       "cancelledAt": "2026-11-29T03:00:00.000Z",
       "attendance": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001100",
+      "eventId": "00000000-0000-4000-8000-000000000800",
+      "attendeeId": "00000000-0000-4000-8000-000000000007",
+      "code": "DEMO-01100",
+      "status": "CONFIRMED",
+      "registeredAt": "2026-11-28T03:10:00.000Z",
+      "cancelledAt": null,
+      "attendance": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001101",
+      "eventId": "00000000-0000-4000-8000-000000000800",
+      "attendeeId": "00000000-0000-4000-8000-000000000008",
+      "code": "DEMO-01101",
+      "status": "CONFIRMED",
+      "registeredAt": "2026-11-28T03:10:00.000Z",
+      "cancelledAt": null,
+      "attendance": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001102",
+      "eventId": "00000000-0000-4000-8000-000000000801",
+      "attendeeId": "00000000-0000-4000-8000-000000000007",
+      "code": "DEMO-01102",
+      "status": "CANCELLED",
+      "registeredAt": "2026-11-18T03:10:00.000Z",
+      "cancelledAt": "2026-11-30T03:10:00.000Z",
+      "attendance": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001103",
+      "eventId": "00000000-0000-4000-8000-000000000801",
+      "attendeeId": "00000000-0000-4000-8000-000000000605",
+      "code": "DEMO-01103",
+      "status": "CONFIRMED",
+      "registeredAt": "2026-11-18T03:10:00.000Z",
+      "cancelledAt": null,
+      "attendance": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001104",
+      "eventId": "00000000-0000-4000-8000-000000000802",
+      "attendeeId": "00000000-0000-4000-8000-000000000008",
+      "code": "DEMO-01104",
+      "status": "CONFIRMED",
+      "registeredAt": "2026-11-18T03:10:00.000Z",
+      "cancelledAt": null,
+      "attendance": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001105",
+      "eventId": "00000000-0000-4000-8000-000000000802",
+      "attendeeId": "00000000-0000-4000-8000-000000000606",
+      "code": "DEMO-01105",
+      "status": "CONFIRMED",
+      "registeredAt": "2026-11-18T03:10:00.000Z",
+      "cancelledAt": null,
+      "attendance": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001108",
+      "eventId": "00000000-0000-4000-8000-000000000804",
+      "attendeeId": "00000000-0000-4000-8000-000000000605",
+      "code": "DEMO-01108",
+      "status": "CONFIRMED",
+      "registeredAt": "2026-11-18T03:10:00.000Z",
+      "cancelledAt": null,
+      "attendance": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001109",
+      "eventId": "00000000-0000-4000-8000-000000000804",
+      "attendeeId": "00000000-0000-4000-8000-000000000608",
+      "code": "DEMO-01109",
+      "status": "CONFIRMED",
+      "registeredAt": "2026-11-18T03:10:00.000Z",
+      "cancelledAt": null,
+      "attendance": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001110",
+      "eventId": "00000000-0000-4000-8000-000000000805",
+      "attendeeId": "00000000-0000-4000-8000-000000000606",
+      "code": "DEMO-01110",
+      "status": "CONFIRMED",
+      "registeredAt": "2026-11-18T03:10:00.000Z",
+      "cancelledAt": null,
+      "attendance": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001111",
+      "eventId": "00000000-0000-4000-8000-000000000805",
+      "attendeeId": "00000000-0000-4000-8000-000000000006",
+      "code": "DEMO-01111",
+      "status": "CONFIRMED",
+      "registeredAt": "2026-11-18T03:10:00.000Z",
+      "cancelledAt": null,
+      "attendance": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001112",
+      "eventId": "00000000-0000-4000-8000-000000000806",
+      "attendeeId": "00000000-0000-4000-8000-000000000607",
+      "code": "DEMO-01112",
+      "status": "CONFIRMED",
+      "registeredAt": "2026-11-18T03:10:00.000Z",
+      "cancelledAt": null,
+      "attendance": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001113",
+      "eventId": "00000000-0000-4000-8000-000000000806",
+      "attendeeId": "00000000-0000-4000-8000-000000000007",
+      "code": "DEMO-01113",
+      "status": "CONFIRMED",
+      "registeredAt": "2026-11-18T03:10:00.000Z",
+      "cancelledAt": null,
+      "attendance": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001114",
+      "eventId": "00000000-0000-4000-8000-000000000807",
+      "attendeeId": "00000000-0000-4000-8000-000000000608",
+      "code": "DEMO-01114",
+      "status": "CANCELLED",
+      "registeredAt": "2026-11-18T03:10:00.000Z",
+      "cancelledAt": "2026-11-30T03:10:00.000Z",
+      "attendance": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001115",
+      "eventId": "00000000-0000-4000-8000-000000000807",
+      "attendeeId": "00000000-0000-4000-8000-000000000008",
+      "code": "DEMO-01115",
+      "status": "CONFIRMED",
+      "registeredAt": "2026-11-18T03:10:00.000Z",
+      "cancelledAt": null,
+      "attendance": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001116",
+      "eventId": "00000000-0000-4000-8000-000000000808",
+      "attendeeId": "00000000-0000-4000-8000-000000000006",
+      "code": "DEMO-01116",
+      "status": "CONFIRMED",
+      "registeredAt": "2026-11-18T03:10:00.000Z",
+      "cancelledAt": null,
+      "attendance": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001117",
+      "eventId": "00000000-0000-4000-8000-000000000808",
+      "attendeeId": "00000000-0000-4000-8000-000000000604",
+      "code": "DEMO-01117",
+      "status": "CONFIRMED",
+      "registeredAt": "2026-11-18T03:10:00.000Z",
+      "cancelledAt": null,
+      "attendance": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001118",
+      "eventId": "00000000-0000-4000-8000-000000000809",
+      "attendeeId": "00000000-0000-4000-8000-000000000007",
+      "code": "DEMO-01118",
+      "status": "CONFIRMED",
+      "registeredAt": "2026-11-18T03:10:00.000Z",
+      "cancelledAt": null,
+      "attendance": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001119",
+      "eventId": "00000000-0000-4000-8000-000000000809",
+      "attendeeId": "00000000-0000-4000-8000-000000000605",
+      "code": "DEMO-01119",
+      "status": "CONFIRMED",
+      "registeredAt": "2026-11-18T03:10:00.000Z",
+      "cancelledAt": null,
+      "attendance": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001120",
+      "eventId": "00000000-0000-4000-8000-000000000810",
+      "attendeeId": "00000000-0000-4000-8000-000000000008",
+      "code": "DEMO-01120",
+      "status": "CONFIRMED",
+      "registeredAt": "2026-11-18T03:10:00.000Z",
+      "cancelledAt": null,
+      "attendance": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001121",
+      "eventId": "00000000-0000-4000-8000-000000000810",
+      "attendeeId": "00000000-0000-4000-8000-000000000606",
+      "code": "DEMO-01121",
+      "status": "CONFIRMED",
+      "registeredAt": "2026-11-18T03:10:00.000Z",
+      "cancelledAt": null,
+      "attendance": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001124",
+      "eventId": "00000000-0000-4000-8000-000000000812",
+      "attendeeId": "00000000-0000-4000-8000-000000000605",
+      "code": "DEMO-01124",
+      "status": "CONFIRMED",
+      "registeredAt": "2026-11-18T03:10:00.000Z",
+      "cancelledAt": null,
+      "attendance": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001125",
+      "eventId": "00000000-0000-4000-8000-000000000812",
+      "attendeeId": "00000000-0000-4000-8000-000000000608",
+      "code": "DEMO-01125",
+      "status": "CONFIRMED",
+      "registeredAt": "2026-11-18T03:10:00.000Z",
+      "cancelledAt": null,
+      "attendance": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001126",
+      "eventId": "00000000-0000-4000-8000-000000000813",
+      "attendeeId": "00000000-0000-4000-8000-000000000606",
+      "code": "DEMO-01126",
+      "status": "CANCELLED",
+      "registeredAt": "2026-11-18T03:10:00.000Z",
+      "cancelledAt": "2026-11-30T03:10:00.000Z",
+      "attendance": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001127",
+      "eventId": "00000000-0000-4000-8000-000000000813",
+      "attendeeId": "00000000-0000-4000-8000-000000000006",
+      "code": "DEMO-01127",
+      "status": "CONFIRMED",
+      "registeredAt": "2026-11-18T03:10:00.000Z",
+      "cancelledAt": null,
+      "attendance": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001128",
+      "eventId": "00000000-0000-4000-8000-000000000814",
+      "attendeeId": "00000000-0000-4000-8000-000000000607",
+      "code": "DEMO-01128",
+      "status": "CONFIRMED",
+      "registeredAt": "2026-11-18T03:10:00.000Z",
+      "cancelledAt": null,
+      "attendance": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001129",
+      "eventId": "00000000-0000-4000-8000-000000000814",
+      "attendeeId": "00000000-0000-4000-8000-000000000007",
+      "code": "DEMO-01129",
+      "status": "CONFIRMED",
+      "registeredAt": "2026-11-18T03:10:00.000Z",
+      "cancelledAt": null,
+      "attendance": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001130",
+      "eventId": "00000000-0000-4000-8000-000000000815",
+      "attendeeId": "00000000-0000-4000-8000-000000000608",
+      "code": "DEMO-01130",
+      "status": "CONFIRMED",
+      "registeredAt": "2026-11-18T03:10:00.000Z",
+      "cancelledAt": null,
+      "attendance": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001131",
+      "eventId": "00000000-0000-4000-8000-000000000815",
+      "attendeeId": "00000000-0000-4000-8000-000000000008",
+      "code": "DEMO-01131",
+      "status": "CONFIRMED",
+      "registeredAt": "2026-11-18T03:10:00.000Z",
+      "cancelledAt": null,
+      "attendance": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001132",
+      "eventId": "00000000-0000-4000-8000-000000000816",
+      "attendeeId": "00000000-0000-4000-8000-000000000006",
+      "code": "DEMO-01132",
+      "status": "CONFIRMED",
+      "registeredAt": "2026-11-18T03:10:00.000Z",
+      "cancelledAt": null,
+      "attendance": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001133",
+      "eventId": "00000000-0000-4000-8000-000000000816",
+      "attendeeId": "00000000-0000-4000-8000-000000000604",
+      "code": "DEMO-01133",
+      "status": "CONFIRMED",
+      "registeredAt": "2026-11-18T03:10:00.000Z",
+      "cancelledAt": null,
+      "attendance": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001134",
+      "eventId": "00000000-0000-4000-8000-000000000817",
+      "attendeeId": "00000000-0000-4000-8000-000000000007",
+      "code": "DEMO-01134",
+      "status": "CONFIRMED",
+      "registeredAt": "2026-11-18T03:10:00.000Z",
+      "cancelledAt": null,
+      "attendance": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001135",
+      "eventId": "00000000-0000-4000-8000-000000000817",
+      "attendeeId": "00000000-0000-4000-8000-000000000605",
+      "code": "DEMO-01135",
+      "status": "CONFIRMED",
+      "registeredAt": "2026-11-18T03:10:00.000Z",
+      "cancelledAt": null,
+      "attendance": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001136",
+      "eventId": "00000000-0000-4000-8000-000000000818",
+      "attendeeId": "00000000-0000-4000-8000-000000000008",
+      "code": "DEMO-01136",
+      "status": "CONFIRMED",
+      "registeredAt": "2026-11-18T03:10:00.000Z",
+      "cancelledAt": null,
+      "attendance": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001137",
+      "eventId": "00000000-0000-4000-8000-000000000818",
+      "attendeeId": "00000000-0000-4000-8000-000000000606",
+      "code": "DEMO-01137",
+      "status": "CONFIRMED",
+      "registeredAt": "2026-11-18T03:10:00.000Z",
+      "cancelledAt": null,
+      "attendance": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001140",
+      "eventId": "00000000-0000-4000-8000-000000000820",
+      "attendeeId": "00000000-0000-4000-8000-000000000605",
+      "code": "DEMO-01140",
+      "status": "CONFIRMED",
+      "registeredAt": "2026-11-18T03:10:00.000Z",
+      "cancelledAt": null,
+      "attendance": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001141",
+      "eventId": "00000000-0000-4000-8000-000000000820",
+      "attendeeId": "00000000-0000-4000-8000-000000000608",
+      "code": "DEMO-01141",
+      "status": "CONFIRMED",
+      "registeredAt": "2026-11-18T03:10:00.000Z",
+      "cancelledAt": null,
+      "attendance": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001142",
+      "eventId": "00000000-0000-4000-8000-000000000821",
+      "attendeeId": "00000000-0000-4000-8000-000000000606",
+      "code": "DEMO-01142",
+      "status": "CONFIRMED",
+      "registeredAt": "2026-11-18T03:10:00.000Z",
+      "cancelledAt": null,
+      "attendance": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001143",
+      "eventId": "00000000-0000-4000-8000-000000000821",
+      "attendeeId": "00000000-0000-4000-8000-000000000006",
+      "code": "DEMO-01143",
+      "status": "CONFIRMED",
+      "registeredAt": "2026-11-18T03:10:00.000Z",
+      "cancelledAt": null,
+      "attendance": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001144",
+      "eventId": "00000000-0000-4000-8000-000000000822",
+      "attendeeId": "00000000-0000-4000-8000-000000000607",
+      "code": "DEMO-01144",
+      "status": "CONFIRMED",
+      "registeredAt": "2026-11-18T03:10:00.000Z",
+      "cancelledAt": null,
+      "attendance": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001145",
+      "eventId": "00000000-0000-4000-8000-000000000822",
+      "attendeeId": "00000000-0000-4000-8000-000000000007",
+      "code": "DEMO-01145",
+      "status": "CONFIRMED",
+      "registeredAt": "2026-11-18T03:10:00.000Z",
+      "cancelledAt": null,
+      "attendance": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001146",
+      "eventId": "00000000-0000-4000-8000-000000000823",
+      "attendeeId": "00000000-0000-4000-8000-000000000608",
+      "code": "DEMO-01146",
+      "status": "CONFIRMED",
+      "registeredAt": "2026-11-18T03:10:00.000Z",
+      "cancelledAt": null,
+      "attendance": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001147",
+      "eventId": "00000000-0000-4000-8000-000000000823",
+      "attendeeId": "00000000-0000-4000-8000-000000000008",
+      "code": "DEMO-01147",
+      "status": "CONFIRMED",
+      "registeredAt": "2026-11-18T03:10:00.000Z",
+      "cancelledAt": null,
+      "attendance": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001148",
+      "eventId": "00000000-0000-4000-8000-000000000824",
+      "attendeeId": "00000000-0000-4000-8000-000000000006",
+      "code": "DEMO-01148",
+      "status": "CONFIRMED",
+      "registeredAt": "2026-11-18T03:10:00.000Z",
+      "cancelledAt": null,
+      "attendance": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001149",
+      "eventId": "00000000-0000-4000-8000-000000000824",
+      "attendeeId": "00000000-0000-4000-8000-000000000604",
+      "code": "DEMO-01149",
+      "status": "CONFIRMED",
+      "registeredAt": "2026-11-18T03:10:00.000Z",
+      "cancelledAt": null,
+      "attendance": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001150",
+      "eventId": "00000000-0000-4000-8000-000000000825",
+      "attendeeId": "00000000-0000-4000-8000-000000000007",
+      "code": "DEMO-01150",
+      "status": "CANCELLED",
+      "registeredAt": "2026-11-18T03:10:00.000Z",
+      "cancelledAt": "2026-11-30T03:10:00.000Z",
+      "attendance": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001151",
+      "eventId": "00000000-0000-4000-8000-000000000825",
+      "attendeeId": "00000000-0000-4000-8000-000000000605",
+      "code": "DEMO-01151",
+      "status": "CONFIRMED",
+      "registeredAt": "2026-11-18T03:10:00.000Z",
+      "cancelledAt": null,
+      "attendance": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001152",
+      "eventId": "00000000-0000-4000-8000-000000000826",
+      "attendeeId": "00000000-0000-4000-8000-000000000008",
+      "code": "DEMO-01152",
+      "status": "CONFIRMED",
+      "registeredAt": "2026-11-18T03:10:00.000Z",
+      "cancelledAt": null,
+      "attendance": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001153",
+      "eventId": "00000000-0000-4000-8000-000000000826",
+      "attendeeId": "00000000-0000-4000-8000-000000000606",
+      "code": "DEMO-01153",
+      "status": "CONFIRMED",
+      "registeredAt": "2026-11-18T03:10:00.000Z",
+      "cancelledAt": null,
+      "attendance": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001154",
+      "eventId": "00000000-0000-4000-8000-000000000827",
+      "attendeeId": "00000000-0000-4000-8000-000000000604",
+      "code": "DEMO-01154",
+      "status": "CONFIRMED",
+      "registeredAt": "2026-11-18T03:10:00.000Z",
+      "cancelledAt": null,
+      "attendance": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001155",
+      "eventId": "00000000-0000-4000-8000-000000000827",
+      "attendeeId": "00000000-0000-4000-8000-000000000607",
+      "code": "DEMO-01155",
+      "status": "CONFIRMED",
+      "registeredAt": "2026-11-18T03:10:00.000Z",
+      "cancelledAt": null,
+      "attendance": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001156",
+      "eventId": "00000000-0000-4000-8000-000000000828",
+      "attendeeId": "00000000-0000-4000-8000-000000000605",
+      "code": "DEMO-01156",
+      "status": "CONFIRMED",
+      "registeredAt": "2026-11-18T03:10:00.000Z",
+      "cancelledAt": null,
+      "attendance": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001157",
+      "eventId": "00000000-0000-4000-8000-000000000828",
+      "attendeeId": "00000000-0000-4000-8000-000000000608",
+      "code": "DEMO-01157",
+      "status": "CONFIRMED",
+      "registeredAt": "2026-11-18T03:10:00.000Z",
+      "cancelledAt": null,
+      "attendance": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001158",
+      "eventId": "00000000-0000-4000-8000-000000000829",
+      "attendeeId": "00000000-0000-4000-8000-000000000606",
+      "code": "DEMO-01158",
+      "status": "CANCELLED",
+      "registeredAt": "2026-11-18T03:10:00.000Z",
+      "cancelledAt": "2026-11-30T03:10:00.000Z",
+      "attendance": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001159",
+      "eventId": "00000000-0000-4000-8000-000000000829",
+      "attendeeId": "00000000-0000-4000-8000-000000000006",
+      "code": "DEMO-01159",
+      "status": "CANCELLED",
+      "registeredAt": "2026-11-18T03:10:00.000Z",
+      "cancelledAt": "2026-11-30T03:10:00.000Z",
+      "attendance": null
     }
   ],
   "reservations": [
@@ -500,25 +3042,648 @@
       "reservedAt": "2026-11-29T04:00:00.000Z",
       "cancelledAt": null,
       "attendance": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001303",
+      "eventId": "00000000-0000-4000-8000-000000000800",
+      "registrationId": "00000000-0000-4000-8000-000000001101",
+      "sessionId": "00000000-0000-4000-8000-000000000902",
+      "status": "CONFIRMED",
+      "reservedAt": "2026-11-21T03:10:00.000Z",
+      "cancelledAt": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001316",
+      "eventId": "00000000-0000-4000-8000-000000000804",
+      "registrationId": "00000000-0000-4000-8000-000000001108",
+      "sessionId": "00000000-0000-4000-8000-000000000913",
+      "status": "CONFIRMED",
+      "reservedAt": "2026-11-21T03:10:00.000Z",
+      "cancelledAt": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001318",
+      "eventId": "00000000-0000-4000-8000-000000000804",
+      "registrationId": "00000000-0000-4000-8000-000000001109",
+      "sessionId": "00000000-0000-4000-8000-000000000913",
+      "status": "CONFIRMED",
+      "reservedAt": "2026-11-21T03:10:00.000Z",
+      "cancelledAt": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001332",
+      "eventId": "00000000-0000-4000-8000-000000000808",
+      "registrationId": "00000000-0000-4000-8000-000000001116",
+      "sessionId": "00000000-0000-4000-8000-000000000925",
+      "status": "CONFIRMED",
+      "reservedAt": "2026-11-21T03:10:00.000Z",
+      "cancelledAt": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001334",
+      "eventId": "00000000-0000-4000-8000-000000000808",
+      "registrationId": "00000000-0000-4000-8000-000000001117",
+      "sessionId": "00000000-0000-4000-8000-000000000925",
+      "status": "CONFIRMED",
+      "reservedAt": "2026-11-21T03:10:00.000Z",
+      "cancelledAt": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001348",
+      "eventId": "00000000-0000-4000-8000-000000000812",
+      "registrationId": "00000000-0000-4000-8000-000000001124",
+      "sessionId": "00000000-0000-4000-8000-000000000937",
+      "status": "CONFIRMED",
+      "reservedAt": "2026-11-21T03:10:00.000Z",
+      "cancelledAt": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001350",
+      "eventId": "00000000-0000-4000-8000-000000000812",
+      "registrationId": "00000000-0000-4000-8000-000000001125",
+      "sessionId": "00000000-0000-4000-8000-000000000937",
+      "status": "CONFIRMED",
+      "reservedAt": "2026-11-21T03:10:00.000Z",
+      "cancelledAt": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001364",
+      "eventId": "00000000-0000-4000-8000-000000000816",
+      "registrationId": "00000000-0000-4000-8000-000000001132",
+      "sessionId": "00000000-0000-4000-8000-000000000949",
+      "status": "CONFIRMED",
+      "reservedAt": "2026-11-21T03:10:00.000Z",
+      "cancelledAt": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001366",
+      "eventId": "00000000-0000-4000-8000-000000000816",
+      "registrationId": "00000000-0000-4000-8000-000000001133",
+      "sessionId": "00000000-0000-4000-8000-000000000949",
+      "status": "CONFIRMED",
+      "reservedAt": "2026-11-21T03:10:00.000Z",
+      "cancelledAt": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001380",
+      "eventId": "00000000-0000-4000-8000-000000000820",
+      "registrationId": "00000000-0000-4000-8000-000000001140",
+      "sessionId": "00000000-0000-4000-8000-000000000961",
+      "status": "CONFIRMED",
+      "reservedAt": "2026-11-21T03:10:00.000Z",
+      "cancelledAt": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001382",
+      "eventId": "00000000-0000-4000-8000-000000000820",
+      "registrationId": "00000000-0000-4000-8000-000000001141",
+      "sessionId": "00000000-0000-4000-8000-000000000961",
+      "status": "CONFIRMED",
+      "reservedAt": "2026-11-21T03:10:00.000Z",
+      "cancelledAt": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001396",
+      "eventId": "00000000-0000-4000-8000-000000000824",
+      "registrationId": "00000000-0000-4000-8000-000000001148",
+      "sessionId": "00000000-0000-4000-8000-000000000973",
+      "status": "CONFIRMED",
+      "reservedAt": "2026-11-21T03:10:00.000Z",
+      "cancelledAt": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001398",
+      "eventId": "00000000-0000-4000-8000-000000000824",
+      "registrationId": "00000000-0000-4000-8000-000000001149",
+      "sessionId": "00000000-0000-4000-8000-000000000973",
+      "status": "CONFIRMED",
+      "reservedAt": "2026-11-21T03:10:00.000Z",
+      "cancelledAt": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001408",
+      "eventId": "00000000-0000-4000-8000-000000000827",
+      "registrationId": "00000000-0000-4000-8000-000000001154",
+      "sessionId": "00000000-0000-4000-8000-000000000982",
+      "status": "CONFIRMED",
+      "reservedAt": "2026-11-21T03:10:00.000Z",
+      "cancelledAt": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001410",
+      "eventId": "00000000-0000-4000-8000-000000000827",
+      "registrationId": "00000000-0000-4000-8000-000000001155",
+      "sessionId": "00000000-0000-4000-8000-000000000982",
+      "status": "CONFIRMED",
+      "reservedAt": "2026-11-21T03:10:00.000Z",
+      "cancelledAt": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001412",
+      "eventId": "00000000-0000-4000-8000-000000000828",
+      "registrationId": "00000000-0000-4000-8000-000000001156",
+      "sessionId": "00000000-0000-4000-8000-000000000985",
+      "status": "CONFIRMED",
+      "reservedAt": "2026-11-19T03:10:00.000Z",
+      "cancelledAt": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001414",
+      "eventId": "00000000-0000-4000-8000-000000000828",
+      "registrationId": "00000000-0000-4000-8000-000000001157",
+      "sessionId": "00000000-0000-4000-8000-000000000985",
+      "status": "CONFIRMED",
+      "reservedAt": "2026-11-19T03:10:00.000Z",
+      "cancelledAt": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001416",
+      "eventId": "00000000-0000-4000-8000-000000000829",
+      "registrationId": "00000000-0000-4000-8000-000000001158",
+      "sessionId": "00000000-0000-4000-8000-000000000988",
+      "status": "CANCELLED",
+      "reservedAt": "2026-11-21T03:10:00.000Z",
+      "cancelledAt": "2026-11-30T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000001418",
+      "eventId": "00000000-0000-4000-8000-000000000829",
+      "registrationId": "00000000-0000-4000-8000-000000001159",
+      "sessionId": "00000000-0000-4000-8000-000000000988",
+      "status": "CANCELLED",
+      "reservedAt": "2026-11-21T03:10:00.000Z",
+      "cancelledAt": "2026-11-30T03:10:00.000Z"
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000009001",
+      "eventId": "00000000-0000-4000-8000-000000000808",
+      "registrationId": "00000000-0000-4000-8000-000000001116",
+      "sessionId": "00000000-0000-4000-8000-000000000924",
+      "status": "CONFIRMED",
+      "reservedAt": "2026-11-21T03:10:00.000Z",
+      "cancelledAt": null
     }
   ],
   "assignments": [
     {
       "eventId": "00000000-0000-4000-8000-000000000102",
       "userId": "00000000-0000-4000-8000-000000000004"
+    },
+    {
+      "eventId": "00000000-0000-4000-8000-000000000800",
+      "userId": "00000000-0000-4000-8000-000000000603"
+    },
+    {
+      "eventId": "00000000-0000-4000-8000-000000000801",
+      "userId": "00000000-0000-4000-8000-000000000602"
+    },
+    {
+      "eventId": "00000000-0000-4000-8000-000000000802",
+      "userId": "00000000-0000-4000-8000-000000000603"
+    },
+    {
+      "eventId": "00000000-0000-4000-8000-000000000803",
+      "userId": "00000000-0000-4000-8000-000000000602"
+    },
+    {
+      "eventId": "00000000-0000-4000-8000-000000000804",
+      "userId": "00000000-0000-4000-8000-000000000603"
+    },
+    {
+      "eventId": "00000000-0000-4000-8000-000000000805",
+      "userId": "00000000-0000-4000-8000-000000000602"
+    },
+    {
+      "eventId": "00000000-0000-4000-8000-000000000806",
+      "userId": "00000000-0000-4000-8000-000000000603"
+    },
+    {
+      "eventId": "00000000-0000-4000-8000-000000000807",
+      "userId": "00000000-0000-4000-8000-000000000602"
+    },
+    {
+      "eventId": "00000000-0000-4000-8000-000000000808",
+      "userId": "00000000-0000-4000-8000-000000000603"
+    },
+    {
+      "eventId": "00000000-0000-4000-8000-000000000809",
+      "userId": "00000000-0000-4000-8000-000000000602"
+    },
+    {
+      "eventId": "00000000-0000-4000-8000-000000000810",
+      "userId": "00000000-0000-4000-8000-000000000603"
+    },
+    {
+      "eventId": "00000000-0000-4000-8000-000000000811",
+      "userId": "00000000-0000-4000-8000-000000000602"
+    },
+    {
+      "eventId": "00000000-0000-4000-8000-000000000812",
+      "userId": "00000000-0000-4000-8000-000000000603"
+    },
+    {
+      "eventId": "00000000-0000-4000-8000-000000000813",
+      "userId": "00000000-0000-4000-8000-000000000602"
+    },
+    {
+      "eventId": "00000000-0000-4000-8000-000000000814",
+      "userId": "00000000-0000-4000-8000-000000000603"
+    },
+    {
+      "eventId": "00000000-0000-4000-8000-000000000815",
+      "userId": "00000000-0000-4000-8000-000000000602"
+    },
+    {
+      "eventId": "00000000-0000-4000-8000-000000000816",
+      "userId": "00000000-0000-4000-8000-000000000603"
+    },
+    {
+      "eventId": "00000000-0000-4000-8000-000000000817",
+      "userId": "00000000-0000-4000-8000-000000000602"
+    },
+    {
+      "eventId": "00000000-0000-4000-8000-000000000818",
+      "userId": "00000000-0000-4000-8000-000000000603"
+    },
+    {
+      "eventId": "00000000-0000-4000-8000-000000000819",
+      "userId": "00000000-0000-4000-8000-000000000602"
+    },
+    {
+      "eventId": "00000000-0000-4000-8000-000000000820",
+      "userId": "00000000-0000-4000-8000-000000000603"
+    },
+    {
+      "eventId": "00000000-0000-4000-8000-000000000821",
+      "userId": "00000000-0000-4000-8000-000000000602"
+    },
+    {
+      "eventId": "00000000-0000-4000-8000-000000000822",
+      "userId": "00000000-0000-4000-8000-000000000603"
+    },
+    {
+      "eventId": "00000000-0000-4000-8000-000000000823",
+      "userId": "00000000-0000-4000-8000-000000000602"
+    },
+    {
+      "eventId": "00000000-0000-4000-8000-000000000824",
+      "userId": "00000000-0000-4000-8000-000000000603"
+    },
+    {
+      "eventId": "00000000-0000-4000-8000-000000000825",
+      "userId": "00000000-0000-4000-8000-000000000602"
+    },
+    {
+      "eventId": "00000000-0000-4000-8000-000000000826",
+      "userId": "00000000-0000-4000-8000-000000000603"
+    },
+    {
+      "eventId": "00000000-0000-4000-8000-000000000827",
+      "userId": "00000000-0000-4000-8000-000000000602"
+    },
+    {
+      "eventId": "00000000-0000-4000-8000-000000000828",
+      "userId": "00000000-0000-4000-8000-000000000603"
+    },
+    {
+      "eventId": "00000000-0000-4000-8000-000000000829",
+      "userId": "00000000-0000-4000-8000-000000000602"
     }
   ],
   "bookmarks": [],
-  "notices": [
+  "subscriptions": [
     {
-      "id": "00000000-0000-4000-8000-000000000501",
       "userId": "00000000-0000-4000-8000-000000000006",
+      "eventId": "00000000-0000-4000-8000-000000000800",
+      "subscribedAt": "2026-11-27T03:10:00.000Z"
+    },
+    {
+      "userId": "00000000-0000-4000-8000-000000000007",
+      "eventId": "00000000-0000-4000-8000-000000000800",
+      "subscribedAt": "2026-11-26T03:10:00.000Z"
+    },
+    {
+      "userId": "00000000-0000-4000-8000-000000000606",
+      "eventId": "00000000-0000-4000-8000-000000000801",
+      "subscribedAt": "2026-11-27T03:10:00.000Z"
+    },
+    {
+      "userId": "00000000-0000-4000-8000-000000000607",
+      "eventId": "00000000-0000-4000-8000-000000000802",
+      "subscribedAt": "2026-11-27T03:10:00.000Z"
+    },
+    {
+      "userId": "00000000-0000-4000-8000-000000000608",
+      "eventId": "00000000-0000-4000-8000-000000000803",
+      "subscribedAt": "2026-11-27T03:10:00.000Z"
+    },
+    {
+      "userId": "00000000-0000-4000-8000-000000000006",
+      "eventId": "00000000-0000-4000-8000-000000000804",
+      "subscribedAt": "2026-11-27T03:10:00.000Z"
+    },
+    {
+      "userId": "00000000-0000-4000-8000-000000000007",
+      "eventId": "00000000-0000-4000-8000-000000000805",
+      "subscribedAt": "2026-11-27T03:10:00.000Z"
+    },
+    {
+      "userId": "00000000-0000-4000-8000-000000000008",
+      "eventId": "00000000-0000-4000-8000-000000000806",
+      "subscribedAt": "2026-11-27T03:10:00.000Z"
+    },
+    {
+      "userId": "00000000-0000-4000-8000-000000000604",
+      "eventId": "00000000-0000-4000-8000-000000000807",
+      "subscribedAt": "2026-11-27T03:10:00.000Z"
+    },
+    {
+      "userId": "00000000-0000-4000-8000-000000000608",
+      "eventId": "00000000-0000-4000-8000-000000000807",
+      "subscribedAt": "2026-11-26T03:10:00.000Z"
+    },
+    {
+      "userId": "00000000-0000-4000-8000-000000000605",
+      "eventId": "00000000-0000-4000-8000-000000000808",
+      "subscribedAt": "2026-11-27T03:10:00.000Z"
+    },
+    {
+      "userId": "00000000-0000-4000-8000-000000000606",
+      "eventId": "00000000-0000-4000-8000-000000000809",
+      "subscribedAt": "2026-11-27T03:10:00.000Z"
+    },
+    {
+      "userId": "00000000-0000-4000-8000-000000000607",
+      "eventId": "00000000-0000-4000-8000-000000000810",
+      "subscribedAt": "2026-11-27T03:10:00.000Z"
+    },
+    {
+      "userId": "00000000-0000-4000-8000-000000000608",
+      "eventId": "00000000-0000-4000-8000-000000000811",
+      "subscribedAt": "2026-11-27T03:10:00.000Z"
+    },
+    {
+      "userId": "00000000-0000-4000-8000-000000000006",
+      "eventId": "00000000-0000-4000-8000-000000000812",
+      "subscribedAt": "2026-11-27T03:10:00.000Z"
+    },
+    {
+      "userId": "00000000-0000-4000-8000-000000000007",
+      "eventId": "00000000-0000-4000-8000-000000000813",
+      "subscribedAt": "2026-11-27T03:10:00.000Z"
+    },
+    {
+      "userId": "00000000-0000-4000-8000-000000000008",
+      "eventId": "00000000-0000-4000-8000-000000000814",
+      "subscribedAt": "2026-11-27T03:10:00.000Z"
+    },
+    {
+      "userId": "00000000-0000-4000-8000-000000000607",
+      "eventId": "00000000-0000-4000-8000-000000000814",
+      "subscribedAt": "2026-11-26T03:10:00.000Z"
+    },
+    {
+      "userId": "00000000-0000-4000-8000-000000000604",
+      "eventId": "00000000-0000-4000-8000-000000000815",
+      "subscribedAt": "2026-11-27T03:10:00.000Z"
+    },
+    {
+      "userId": "00000000-0000-4000-8000-000000000605",
+      "eventId": "00000000-0000-4000-8000-000000000816",
+      "subscribedAt": "2026-11-27T03:10:00.000Z"
+    },
+    {
+      "userId": "00000000-0000-4000-8000-000000000606",
+      "eventId": "00000000-0000-4000-8000-000000000817",
+      "subscribedAt": "2026-11-27T03:10:00.000Z"
+    },
+    {
+      "userId": "00000000-0000-4000-8000-000000000607",
+      "eventId": "00000000-0000-4000-8000-000000000818",
+      "subscribedAt": "2026-11-27T03:10:00.000Z"
+    },
+    {
+      "userId": "00000000-0000-4000-8000-000000000608",
+      "eventId": "00000000-0000-4000-8000-000000000819",
+      "subscribedAt": "2026-11-27T03:10:00.000Z"
+    },
+    {
+      "userId": "00000000-0000-4000-8000-000000000006",
+      "eventId": "00000000-0000-4000-8000-000000000820",
+      "subscribedAt": "2026-11-27T03:10:00.000Z"
+    },
+    {
+      "userId": "00000000-0000-4000-8000-000000000007",
+      "eventId": "00000000-0000-4000-8000-000000000821",
+      "subscribedAt": "2026-11-27T03:10:00.000Z"
+    },
+    {
+      "userId": "00000000-0000-4000-8000-000000000606",
+      "eventId": "00000000-0000-4000-8000-000000000821",
+      "subscribedAt": "2026-11-26T03:10:00.000Z"
+    },
+    {
+      "userId": "00000000-0000-4000-8000-000000000008",
+      "eventId": "00000000-0000-4000-8000-000000000822",
+      "subscribedAt": "2026-11-27T03:10:00.000Z"
+    },
+    {
+      "userId": "00000000-0000-4000-8000-000000000604",
+      "eventId": "00000000-0000-4000-8000-000000000823",
+      "subscribedAt": "2026-11-27T03:10:00.000Z"
+    },
+    {
+      "userId": "00000000-0000-4000-8000-000000000605",
+      "eventId": "00000000-0000-4000-8000-000000000824",
+      "subscribedAt": "2026-11-27T03:10:00.000Z"
+    },
+    {
+      "userId": "00000000-0000-4000-8000-000000000606",
+      "eventId": "00000000-0000-4000-8000-000000000825",
+      "subscribedAt": "2026-11-27T03:10:00.000Z"
+    },
+    {
+      "userId": "00000000-0000-4000-8000-000000000607",
+      "eventId": "00000000-0000-4000-8000-000000000826",
+      "subscribedAt": "2026-11-27T03:10:00.000Z"
+    },
+    {
+      "userId": "00000000-0000-4000-8000-000000000608",
+      "eventId": "00000000-0000-4000-8000-000000000827",
+      "subscribedAt": "2026-11-27T03:10:00.000Z"
+    },
+    {
+      "userId": "00000000-0000-4000-8000-000000000006",
+      "eventId": "00000000-0000-4000-8000-000000000828",
+      "subscribedAt": "2026-11-27T03:10:00.000Z"
+    },
+    {
+      "userId": "00000000-0000-4000-8000-000000000605",
+      "eventId": "00000000-0000-4000-8000-000000000828",
+      "subscribedAt": "2026-11-26T03:10:00.000Z"
+    },
+    {
+      "userId": "00000000-0000-4000-8000-000000000007",
+      "eventId": "00000000-0000-4000-8000-000000000829",
+      "subscribedAt": "2026-11-27T03:10:00.000Z"
+    }
+  ],
+  "covers": [
+    {
+      "eventId": "00000000-0000-4000-8000-000000000800",
+      "asset": "community"
+    },
+    {
+      "eventId": "00000000-0000-4000-8000-000000000801",
+      "asset": "conference"
+    },
+    {
+      "eventId": "00000000-0000-4000-8000-000000000802",
+      "asset": "community"
+    },
+    {
+      "eventId": "00000000-0000-4000-8000-000000000803",
+      "asset": "meeting"
+    },
+    {
+      "eventId": "00000000-0000-4000-8000-000000000804",
+      "asset": "workshop"
+    },
+    {
+      "eventId": "00000000-0000-4000-8000-000000000805",
+      "asset": "conference"
+    },
+    {
+      "eventId": "00000000-0000-4000-8000-000000000806",
+      "asset": "conference"
+    },
+    {
+      "eventId": "00000000-0000-4000-8000-000000000807",
+      "asset": "community"
+    },
+    {
+      "eventId": "00000000-0000-4000-8000-000000000808",
+      "asset": "meeting"
+    },
+    {
+      "eventId": "00000000-0000-4000-8000-000000000809",
+      "asset": "workshop"
+    },
+    {
+      "eventId": "00000000-0000-4000-8000-000000000810",
+      "asset": "conference"
+    },
+    {
+      "eventId": "00000000-0000-4000-8000-000000000811",
+      "asset": "community"
+    },
+    {
+      "eventId": "00000000-0000-4000-8000-000000000812",
+      "asset": "community"
+    },
+    {
+      "eventId": "00000000-0000-4000-8000-000000000813",
+      "asset": "conference"
+    },
+    {
+      "eventId": "00000000-0000-4000-8000-000000000814",
+      "asset": "community"
+    },
+    {
+      "eventId": "00000000-0000-4000-8000-000000000815",
+      "asset": "meeting"
+    },
+    {
+      "eventId": "00000000-0000-4000-8000-000000000816",
+      "asset": "workshop"
+    },
+    {
+      "eventId": "00000000-0000-4000-8000-000000000817",
+      "asset": "conference"
+    },
+    {
+      "eventId": "00000000-0000-4000-8000-000000000818",
+      "asset": "community"
+    },
+    {
+      "eventId": "00000000-0000-4000-8000-000000000819",
+      "asset": "conference"
+    },
+    {
+      "eventId": "00000000-0000-4000-8000-000000000820",
+      "asset": "meeting"
+    },
+    {
+      "eventId": "00000000-0000-4000-8000-000000000821",
+      "asset": "workshop"
+    },
+    {
+      "eventId": "00000000-0000-4000-8000-000000000822",
+      "asset": "meeting"
+    },
+    {
+      "eventId": "00000000-0000-4000-8000-000000000823",
+      "asset": "community"
+    },
+    {
+      "eventId": "00000000-0000-4000-8000-000000000824",
+      "asset": "workshop"
+    },
+    {
+      "eventId": "00000000-0000-4000-8000-000000000825",
+      "asset": "community"
+    },
+    {
+      "eventId": "00000000-0000-4000-8000-000000000826",
+      "asset": "meeting"
+    },
+    {
+      "eventId": "00000000-0000-4000-8000-000000000827",
+      "asset": "conference"
+    },
+    {
+      "eventId": "00000000-0000-4000-8000-000000000828",
+      "asset": "conference"
+    },
+    {
+      "eventId": "00000000-0000-4000-8000-000000000829",
+      "asset": "community"
+    },
+    {
+      "eventId": "00000000-0000-4000-8000-000000000830",
+      "asset": "conference"
+    },
+    {
+      "eventId": "00000000-0000-4000-8000-000000000831",
+      "asset": "workshop"
+    },
+    {
+      "eventId": "00000000-0000-4000-8000-000000000101",
+      "asset": "conference"
+    },
+    {
       "eventId": "00000000-0000-4000-8000-000000000102",
-      "sessionId": null,
-      "title": "You’re registered",
-      "message": "Your place at Design Practice Day is confirmed. Your registration code is ready.",
-      "createdAt": "2026-11-28T03:00:00.000Z",
-      "readAt": null
+      "asset": "conference"
+    },
+    {
+      "eventId": "00000000-0000-4000-8000-000000000103",
+      "asset": "conference"
+    },
+    {
+      "eventId": "00000000-0000-4000-8000-000000000104",
+      "asset": "conference"
+    },
+    {
+      "eventId": "00000000-0000-4000-8000-000000000105",
+      "asset": "conference"
+    },
+    {
+      "eventId": "00000000-0000-4000-8000-000000000106",
+      "asset": "community"
+    },
+    {
+      "eventId": "00000000-0000-4000-8000-000000000107",
+      "asset": "workshop"
     }
   ]
 }

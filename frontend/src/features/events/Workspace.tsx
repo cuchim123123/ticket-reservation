@@ -3,6 +3,7 @@ import { CalendarDays, MapPin, Users } from "lucide-react";
 import { useAction, useRead } from "../../app/state";
 import type { Workspace } from "../../api/contracts/types";
 import {
+  BackLink,
   Confirm,
   ErrorMessage,
   PageTitle,
@@ -25,9 +26,11 @@ export function WorkspacePage() {
     <QueryState pending={q.isPending} error={q.error} retry={q.refetch}>
       {q.data && (
         <>
-          <Link className="breadcrumb" to="/organizer/events">
-            My events
-          </Link>
+          <BackLink
+            label="Back to my events"
+            fallback="/organizer/events"
+            from={["/organizer/events", "/organizer/calendar"]}
+          />
           <PageTitle
             eyebrow={
               date(q.data.event.startsAt, q.data.event.timezone) +
@@ -52,6 +55,7 @@ export function WorkspacePage() {
               <NavLink
                 key={path}
                 end={!path}
+                state={location.state}
                 to={root + (path ? "/" + path : "")}
               >
                 {text}

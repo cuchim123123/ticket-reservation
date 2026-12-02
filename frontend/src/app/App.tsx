@@ -15,7 +15,6 @@ import {
   Mic2,
   Ticket,
   ListChecks,
-  Bell,
   LayoutGrid,
   LogOut,
   RefreshCcw,
@@ -32,11 +31,12 @@ import { Login, UsersPage } from "../features/access/Access";
 import { ResourcesPage } from "../features/resources/Resources";
 import { EventList, EventEditor, EventDetail } from "../features/events/Events";
 import { WorkspacePage } from "../features/events/Workspace";
+import { MyParticipation } from "../features/participation/Personal";
 import {
-  MyParticipation,
-  PersonalAgenda,
+  NotificationFeed,
+  NotificationBell,
   Notices,
-} from "../features/participation/Personal";
+} from "../features/participation/Inbox";
 import { ProfilePage } from "../features/access/Profile";
 import { OrganizerCalendarPage } from "../features/calendar/OrganizerCalendar";
 import { StaffPage } from "../features/operations/Staff";
@@ -68,6 +68,14 @@ function Guard({ roles }: { roles: Role[] }) {
   return <Outlet />;
 }
 function Shell() {
+  const { user } = useApp();
+  return (
+    <NotificationFeed key={user?.id ?? "guest"}>
+      <ShellContent />
+    </NotificationFeed>
+  );
+}
+function ShellContent() {
   const { user, announce } = useApp(),
     logout = useAction("logout", "Signed out"),
     nav = useNavigate();
@@ -95,14 +103,9 @@ function Shell() {
                       icon: Ticket,
                     },
                     {
-                      to: "/me/agenda",
-                      text: "Personal agenda",
+                      to: "/me/subscriptions",
+                      text: "Subscribed events",
                       icon: LayoutGrid,
-                    },
-                    {
-                      to: "/me/notifications",
-                      text: "Notifications",
-                      icon: Bell,
                     },
                   ]
                 : []),
@@ -224,13 +227,23 @@ function Shell() {
             <PanelLeft size={21} />
           </button>
           <span>Event & Conference Management</span>
-          <div>
-            {isDemo ? (
+          <div className="topbar-actions">
+            {user && (
+              <>
+                <Link
+                  className="icon-button"
+                  aria-label="Account profile"
+                  to="/profile"
+                >
+                  <UserRound size={19} />
+                </Link>
+                <NotificationBell />
+              </>
+            )}
+            {isDemo && (
               <Link to="/login" className="switch-link">
                 <RefreshCcw size={14} /> Switch demo account
               </Link>
-            ) : (
-              <span className="muted">Connected API</span>
             )}
           </div>
         </header>
@@ -240,7 +253,6 @@ function Shell() {
         </main>
         <footer className="app-footer">
           <span>ECMS · A space for shared ideas</span>
-          <span>{isDemo ? "Mock API · shared browser data" : "HTTP API"}</span>
         </footer>
       </div>
     </div>
@@ -260,6 +272,7 @@ export function App() {
           }
         >
           <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/me/notifications" element={<Notices />} />
         </Route>
         <Route element={<Guard roles={["ADMIN"]} />}>
           <Route path="/admin/users/*" element={<UsersPage />} />
@@ -298,9 +311,18 @@ export function App() {
         </Route>
         <Route element={<Guard roles={["ATTENDEE"]} />}>
           <Route path="/me/registrations/*" element={<MyParticipation />} />
-          <Route path="/me/reservations" element={<MyParticipation />} />
-          <Route path="/me/agenda" element={<PersonalAgenda />} />
-          <Route path="/me/notifications" element={<Notices />} />
+          <Route
+            path="/me/reservations"
+            element={<Navigate to="/me/registrations" replace />}
+          />
+          <Route
+            path="/me/agenda"
+            element={<Navigate to="/me/subscriptions" replace />}
+          />
+          <Route
+            path="/me/subscriptions"
+            element={<EventList audience="subscribed" />}
+          />
         </Route>
         <Route
           path="*"

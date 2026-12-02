@@ -91,8 +91,26 @@ export function query<K extends keyof Reads>(
           : p.audience === "staff"
             ? "assigned"
             : "events";
-      const rows = query(s, user, scope).filter(
-        ({ event: e, venues, confirmed }) => {
+      const follows = (id: string) =>
+        !!s.subscriptions?.some(
+          (x) => x.userId === user?.id && x.eventId === id,
+        );
+      const candidates =
+        p.audience === "subscribed"
+          ? s.events
+              .filter((e) => follows(e.id))
+              .map((e) => ({
+                event: e,
+                venues: agenda(s, e, false).venues.map((v) => v.name),
+                confirmed: countEvent(s, e.id),
+              }))
+          : query(s, user, scope);
+      const rows = candidates
+        .map((row) => ({
+          ...row,
+          event: { ...row.event, subscribed: follows(row.event.id) },
+        }))
+        .filter(({ event: e, venues, confirmed }) => {
           const registration =
             e.status === "PUBLISHED" &&
             e.registrationOpensAt <= now &&
@@ -120,8 +138,7 @@ export function query<K extends keyof Reads>(
               Date.parse(e.endsAt) > dayBounds(p.from, e.timezone)[0]) &&
             (!p.to || day(e.startsAt, e.timezone) <= p.to)
           );
-        },
-      );
+        });
       const start = (p.page ?? 0) * (p.pageSize ?? 10);
       rows.sort((a, b) => {
         if (p.sort === "title")
@@ -209,7 +226,6 @@ export function query<K extends keyof Reads>(
       break;
     }
     case "usersPage":
-    case "noticesPage":
     case "resourcePage": {
       const match = (v: string) =>
         v.toLowerCase().includes((p.q ?? "").toLowerCase());
@@ -221,12 +237,10 @@ export function query<K extends keyof Reads>(
                 (!p.role || u.role === p.role) &&
                 (!p.active || String(u.active) === p.active),
             )
-          : key === "resourcePage"
-            ? query(s, user, "resources")[p.kind!].filter(
-                (r) =>
-                  match(r.name) && (!p.active || String(r.active) === p.active),
-              )
-            : query(s, user, "notices").filter((n) => !p.unread || !n.readAt);
+          : query(s, user, "resources")[p.kind!].filter(
+              (r) =>
+                match(r.name) && (!p.active || String(r.active) === p.active),
+            );
       const start = (p.page ?? 0) * (p.pageSize ?? 10);
       result = {
         items: rows.slice(start, start + (p.pageSize ?? 10)),
@@ -272,8 +286,21 @@ export function query<K extends keyof Reads>(
     }
     case "event": {
       const e = find(s.events, p.id);
-      ensure(publicEvent(e), "NOT_FOUND", "This event is unavailable.", 404);
-      result = agenda(s, e, false);
+      const subscribed = !!s.subscriptions?.some(
+        (x) => x.userId === user?.id && x.eventId === e.id,
+      );
+      ensure(
+        publicEvent(e) ||
+          (e.status === "CANCELLED" &&
+            (subscribed ||
+              s.registrations.some(
+                (x) => x.eventId === e.id && x.attendeeId === user?.id,
+              ))),
+        "NOT_FOUND",
+        "This event is unavailable.",
+        404,
+      );
+      result = { ...agenda(s, e, false), event: { ...e, subscribed } };
       break;
     }
     case "workspace": {
@@ -292,6 +319,112 @@ export function query<K extends keyof Reads>(
         eligibleStaff: s.users
           .filter((u) => u.active && u.role === "STAFF")
           .map(publicUser),
+      };
+      break;
+    }
+    case "unreadNotices":
+    case "inbox": {
+      const own = s.notices
+        .filter((n) => n.userId === user?.id && n.type)
+        .sort(
+          (a, b) =>
+            b.createdAt.localeCompare(a.createdAt) || b.id.localeCompare(a.id),
+        );
+      const unreadCount = own.filter((n) => !n.readAt).length;
+      if (key === "unreadNotices") {
+        result = { unreadCount };
+        break;
+      }
+      const start = p.cursor ? own.findIndex((n) => n.id === p.cursor) + 1 : 0;
+      const items = own
+        .slice(start)
+        .filter((n) => !p.unread || !n.readAt)
+        .slice(0, 21);
+      const hasMore = items.length > 20;
+      const page = items
+        .slice(0, 20)
+        .map((n) => ({
+          id: n.id,
+          eventId: n.eventId,
+          type: n.type!,
+          title: n.title,
+          message: n.message,
+          createdAt: n.createdAt,
+          readAt: n.readAt,
+        }));
+      result = {
+        items: page,
+        unreadCount,
+        hasMore,
+        nextCursor: hasMore ? page[19]!.id : null,
+      };
+      break;
+    }
+    case "registrationGroupsPage": {
+      const data = query(s, user, "my");
+      const current = (r: (typeof data.registrations)[number]) =>
+        r.status === "CONFIRMED" &&
+        data.events.some(
+          (e) =>
+            e.id === r.eventId &&
+            ["PUBLISHED", "ONGOING"].includes(e.status) &&
+            e.endsAt > s.meta.now,
+        );
+      const groups = data.events
+        .flatMap((e) => {
+          const registrations = data.registrations
+            .filter((r) => r.eventId === e.id && current(r) !== !!p.history)
+            .map((r) => ({ ...r, attended: !!r.attendance }));
+          const reservations = data.reservations
+            .filter((r) => r.eventId === e.id)
+            .flatMap((r) => {
+              const parent = data.registrations.find(
+                (x) => x.id === r.registrationId,
+              );
+              const session = data.sessions.find((x) => x.id === r.sessionId);
+              if (!parent || !session) return [];
+              const active =
+                current(parent) &&
+                r.status === "CONFIRMED" &&
+                session.status === "SCHEDULED" &&
+                (session.endsAt ?? "") > s.meta.now;
+              return active === !!p.history
+                ? []
+                : [
+                    {
+                      ...r,
+                      title: session.title,
+                      room:
+                        data.rooms.find((x) => x.id === session.roomId)?.name ??
+                        null,
+                      startsAt: session.startsAt,
+                      endsAt: session.endsAt,
+                      attended: !!r.attendance,
+                    },
+                  ];
+            });
+          return registrations.length || reservations.length
+            ? [
+                {
+                  ...e,
+                  coverKey: e.coverKey ?? null,
+                  venues: agenda(s, e, false).venues.map((v) => v.name),
+                  registrations,
+                  reservations,
+                },
+              ]
+            : [];
+        })
+        .sort((a, b) =>
+          p.history
+            ? b.startsAt.localeCompare(a.startsAt)
+            : a.startsAt.localeCompare(b.startsAt),
+        );
+      const size = p.pageSize ?? 10;
+      const start = (p.page ?? 0) * size;
+      result = {
+        items: groups.slice(start, start + size),
+        total: groups.length,
       };
       break;
     }
@@ -415,12 +548,6 @@ export function query<K extends keyof Reads>(
       result = report;
       break;
     }
-    case "notices":
-      requireRole(user, "ATTENDEE");
-      result = s.notices
-        .filter((n) => n.userId === user.id)
-        .sort((a, b) => b.id.localeCompare(a.id));
-      break;
     default:
       throw new Error("Unknown read operation");
   }

@@ -1,9 +1,9 @@
-import { useEffect, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
-import { Bookmark, CalendarDays, CheckCircle2, Ticket } from "lucide-react";
+import { useEffect } from "react";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { useAction, useRead } from "../../app/state";
 import type { MyData, Registration } from "../../api/contracts/types";
 import {
+  BackLink,
   Confirm,
   Empty,
   ErrorMessage,
@@ -15,118 +15,153 @@ import {
 import { date, time } from "../../shared/time";
 import { SessionActions } from "./Actions";
 import { RegistrationPass } from "./RegistrationPass";
-import { PersonalWaitlist } from "./Waitlist";
+import { EventCover } from "../events/EventCover";
+const GROUPS_PAGE_SIZE = 10;
+
 export function MyParticipation() {
-  const q = useRead("my"),
-    location = useLocation(),
-    [filter, setFilter] = useState(""),
-    [page, setPage] = useState(0);
-  const selected = location.pathname.startsWith("/me/registrations/")
-    ? location.pathname.split("/")[3]
-    : undefined;
-  const reservationView = location.pathname === "/me/reservations";
-  const rows =
-    q.data?.registrations
-      .filter((x) => !filter || x.status === filter)
-      .sort((a, b) => b.id.localeCompare(a.id)) ?? [];
-  const detail = q.data?.registrations.find((x) => x.id === selected);
+  const location = useLocation();
+  const [, , , detailId] = location.pathname.split("/");
+  const detail = detailId && detailId !== "history" ? detailId : undefined;
+  const history = detailId === "history";
+  const [params, setParams] = useSearchParams();
+  const page = Math.max(0, Number.parseInt(params.get("page") ?? "0", 10) || 0);
+  const data = useRead("my", {}, !!detail);
+  const groups = useRead(
+    "registrationGroupsPage",
+    { history, page, pageSize: GROUPS_PAGE_SIZE },
+    !detail,
+  );
+  if (detail) {
+    const registration = data.data?.registrations.find((r) => r.id === detail);
+    return (
+      <>
+        <BackLink
+          fallback="/me/registrations"
+          label="Back to registrations"
+          from={["/me/registrations", "/me/registrations/history", "/profile"]}
+        />
+        <PageTitle title="Your registration" />
+        <QueryState
+          pending={data.isPending}
+          error={data.error}
+          retry={data.refetch}
+        >
+          {registration && data.data ? (
+            <RegistrationDetail registration={registration} data={data.data} />
+          ) : (
+            <Empty title="Registration unavailable" />
+          )}
+        </QueryState>
+      </>
+    );
+  }
   return (
     <>
-      <PageTitle
-        eyebrow="Your event space"
-        title={selected ? "Your registration" : "My registrations"}
-        description={
-          selected ? undefined : "Your places, codes and session reservations."
-        }
-      >
-        <Link className="button secondary" to="/events">
-          Explore events
+      <PageTitle title="My registrations">
+        <Link className="button secondary" to="/profile#waitlists">
+          Manage waitlists
         </Link>
       </PageTitle>
-      <QueryState pending={q.isPending} error={q.error} retry={q.refetch}>
-        {q.data &&
-          (selected ? (
-            detail ? (
-              <RegistrationDetail registration={detail} data={q.data} />
-            ) : (
-              <Empty title="Registration unavailable" />
-            )
-          ) : (
-            <>
-              <div className="tabs">
-                <Link
-                  className={!reservationView ? "active" : ""}
-                  to="/me/registrations"
-                >
-                  Event registrations
-                </Link>
-                <Link
-                  className={reservationView ? "active" : ""}
-                  to="/me/reservations"
-                >
-                  Session reservations
-                </Link>
+      <nav className="tabs" aria-label="My registrations">
+        <Link className={!history ? "active" : ""} to="/me/registrations">
+          Current reservations
+        </Link>
+        <Link
+          className={history ? "active" : ""}
+          to="/me/registrations/history"
+        >
+          History
+        </Link>
+      </nav>
+      <QueryState
+        pending={groups.isPending}
+        error={groups.error}
+        retry={groups.refetch}
+      >
+        <div className="registration-groups">
+          {groups.data?.items.map((group) => (
+            <article className="surface registration-group" key={group.id}>
+              <div className="registration-group-header">
+                <EventCover event={group} className="registration-cover" />
+                <div>
+                  <h2>
+                    <Link to={"/events/" + group.id}>{group.title}</Link>
+                  </h2>
+                  <p>
+                    {date(group.startsAt, group.timezone)} ·{" "}
+                    {time(group.startsAt, group.timezone)}
+                    {group.venues.length ? " · " + group.venues.join(", ") : ""}
+                  </p>
+                </div>
               </div>
-              {!reservationView ? (
-                <>
-                  <div className="filters">
-                    <select
-                      aria-label="Registration status"
-                      value={filter}
-                      onChange={(e) => {
-                        setFilter(e.target.value);
-                        setPage(0);
-                      }}
+              {group.registrations.map((r) => (
+                <div className="booking-line" key={r.id}>
+                  <div>
+                    {history
+                      ? "Registered " + date(r.registeredAt, group.timezone)
+                      : "Event registration"}
+                    {r.attended ? " · Checked in" : ""}
+                    {r.status === "CANCELLED" ? " · Cancelled" : ""}
+                  </div>
+                  <Link
+                    className="button secondary"
+                    state={{ back: location.pathname + location.search }}
+                    to={"/me/registrations/" + r.id}
+                  >
+                    {r.status === "CANCELLED" || history
+                      ? "Registration details"
+                      : "View registration pass"}
+                  </Link>
+                </div>
+              ))}
+              {group.reservations.map((r) => (
+                <div className="booking-line" key={r.id}>
+                  <div>
+                    <Link
+                      to={"/events/" + group.id + "#session-" + r.sessionId}
                     >
-                      <option value="">All registrations</option>
-                      <option>CONFIRMED</option>
-                      <option>CANCELLED</option>
-                    </select>
+                      {r.title}
+                    </Link>
+                    <small>
+                      {r.startsAt
+                        ? date(r.startsAt, group.timezone) +
+                          " · " +
+                          time(r.startsAt, group.timezone)
+                        : ""}
+                      {r.room ? " · " + r.room : ""}
+                      {r.attended ? " · Checked in" : ""}
+                      {r.status === "CANCELLED" ? " · Cancelled" : ""}
+                    </small>
                   </div>
-                  <div className="participation-list">
-                    {rows.slice(page * 10, page * 10 + 10).map((r) => {
-                      const e = q.data.events.find((e) => e.id === r.eventId);
-                      return (
-                        <Link
-                          className="participation-row"
-                          key={r.id}
-                          to={"/me/registrations/" + r.id}
-                        >
-                          <span className="resource-icon">
-                            <Ticket size={23} />
-                          </span>
-                          <div>
-                            <strong>{e?.title}</strong>
-                            <p>
-                              {e && date(e.startsAt, e.timezone)} ·{" "}
-                              {r.attendance
-                                ? "Checked in"
-                                : "Event registration"}
-                            </p>
-                          </div>
-                          <Status value={r.status} />
-                          <span className="text-link">View details</span>
-                        </Link>
-                      );
-                    })}
-                  </div>
-                  <PersonalWaitlist entries={q.data.waitlist ?? []} />
-                  {!rows.length && !q.data.waitlist?.length && (
-                    <Empty title="No registrations yet">
-                      <Link to="/events">Find an event</Link>
-                    </Empty>
-                  )}
-                  <Pagination
-                    total={rows.length}
-                    page={page}
-                    onPage={setPage}
-                  />
-                </>
-              ) : (
-                <ReservationList data={q.data} />
-              )}
-            </>
+                  <Link
+                    to={
+                      "/me/registrations/" +
+                      r.registrationId +
+                      "#reservation-" +
+                      r.id
+                    }
+                    state={{ back: location.pathname + location.search }}
+                  >
+                    Reservation details
+                  </Link>
+                </div>
+              ))}
+            </article>
           ))}
+        </div>
+        {!groups.data?.items.length && (
+          <Empty
+            title={
+              history ? "No participation history" : "No current reservations"
+            }
+          />
+        )}
+        <Pagination
+          total={groups.data?.total ?? 0}
+          page={page}
+          size={GROUPS_PAGE_SIZE}
+          onPage={(next) => setParams(next ? { page: String(next) } : {})}
+        />
       </QueryState>
     </>
   );
@@ -304,188 +339,5 @@ function ReservationList({
         </Empty>
       )}
     </div>
-  );
-}
-export function PersonalAgenda() {
-  const q = useRead("my"),
-    [eventId, setEvent] = useState("");
-  const active =
-    q.data?.registrations.filter((r) => r.status === "CONFIRMED") ?? [];
-  const entries =
-    q.data?.sessions
-      .filter(
-        (s) =>
-          (!eventId || s.eventId === eventId) &&
-          active.some(
-            (r) =>
-              r.eventId === s.eventId &&
-              (q.data.reservations.some(
-                (x) =>
-                  x.registrationId === r.id &&
-                  x.sessionId === s.id &&
-                  x.status === "CONFIRMED",
-              ) ||
-                q.data.bookmarks.some(
-                  (x) => x.registrationId === r.id && x.sessionId === s.id,
-                )),
-          ),
-      )
-      .sort((a, b) => (a.startsAt ?? "").localeCompare(b.startsAt ?? "")) ?? [];
-  return (
-    <>
-      <PageTitle
-        eyebrow="Your event space"
-        title="Personal agenda"
-        description="Your reserved places and saved sessions, together."
-      />
-      <QueryState pending={q.isPending} error={q.error} retry={q.refetch}>
-        <div className="filters">
-          <select
-            aria-label="Agenda event"
-            value={eventId}
-            onChange={(e) => setEvent(e.target.value)}
-          >
-            <option value="">All events</option>
-            {q.data?.events
-              .filter((e) => active.some((r) => r.eventId === e.id))
-              .map((e) => (
-                <option value={e.id} key={e.id}>
-                  {e.title}
-                </option>
-              ))}
-          </select>
-        </div>
-        <div className="personal-agenda">
-          {entries.map((s) => {
-            const e = q.data!.events.find((x) => x.id === s.eventId)!,
-              reserved = q.data!.reservations.some(
-                (x) => x.sessionId === s.id && x.status === "CONFIRMED",
-              ),
-              bookmarked = q.data!.bookmarks.some((b) => b.sessionId === s.id);
-            return (
-              <article className="agenda-row" key={s.id}>
-                <div className="agenda-time">
-                  <CalendarDays size={20} />
-                  <span>{s.startsAt && date(s.startsAt, e.timezone)}</span>
-                  <strong>{time(s.startsAt, e.timezone)}</strong>
-                </div>
-                <div className="agenda-content">
-                  <div className="session-title-line">
-                    <h3>{s.title}</h3>
-                    <Status
-                      value={s.status === "CANCELLED" ? "UNAVAILABLE" : s.mode}
-                    />
-                  </div>
-                  <Link to={"/events/" + e.id}>{e.title}</Link>
-                  <p className="small muted">
-                    {q.data!.rooms.find((r) => r.id === s.roomId)?.name} ·{" "}
-                    {time(s.startsAt, e.timezone)}–{time(s.endsAt, e.timezone)}{" "}
-                    · {e.timezone}
-                  </p>
-                  <div className="agenda-source">
-                    {reserved && (
-                      <span>
-                        <CheckCircle2 size={14} />
-                        Reserved
-                      </span>
-                    )}
-                    {bookmarked && (
-                      <span>
-                        <Bookmark size={14} />
-                        Bookmarked
-                      </span>
-                    )}
-                  </div>
-                  <SessionActions session={s} event={e} />
-                </div>
-              </article>
-            );
-          })}
-        </div>
-        {!entries.length && (
-          <Empty title="Make room for your next idea">
-            <Link className="button primary" to="/events">
-              Explore event programmes
-            </Link>
-          </Empty>
-        )}
-      </QueryState>
-    </>
-  );
-}
-export function Notices() {
-  const [filter, setFilter] = useState(false),
-    [page, setPage] = useState(0);
-  const q = useRead("noticesPage", {
-      page,
-      pageSize: 10,
-      unread: filter ? "true" : "",
-      sort: "-createdAt",
-    }),
-    my = useRead("my"),
-    read = useAction("readNotice", "Marked as read");
-  const rows = q.data?.items ?? [];
-  return (
-    <>
-      <PageTitle
-        eyebrow="Your event space"
-        title="Notifications"
-        description="Updates about your events and reservations."
-      />
-      <label className="check">
-        <input
-          type="checkbox"
-          checked={filter}
-          onChange={(e) => {
-            setFilter(e.target.checked);
-            setPage(0);
-          }}
-        />
-        Unread only
-      </label>
-      <ErrorMessage error={read.error} />
-      <QueryState pending={q.isPending} error={q.error} retry={q.refetch}>
-        <div className="notification-list">
-          {rows.map((n) => {
-            const parent = my.data?.registrations.find(
-              (r) => r.eventId === n.eventId,
-            );
-            return (
-              <article
-                className={"notification-row " + (!n.readAt ? "unread" : "")}
-                key={n.id}
-              >
-                <span className="notification-dot" />
-                <div>
-                  <h3>{n.title}</h3>
-                  <p>{n.message}</p>
-                  <small>
-                    {date(n.createdAt)} · {time(n.createdAt)}
-                  </small>
-                  {parent && (
-                    <Link to={"/me/registrations/" + parent.id}>
-                      View registration
-                    </Link>
-                  )}
-                </div>
-                {!n.readAt && (
-                  <button
-                    className="button secondary small-button"
-                    disabled={read.isPending}
-                    onClick={() => void read.run({ id: n.id })}
-                  >
-                    Mark as read
-                  </button>
-                )}
-              </article>
-            );
-          })}
-        </div>
-        {!rows.length && (
-          <Empty title={filter ? "You’re all caught up" : "No notifications"} />
-        )}
-        <Pagination page={page} total={q.data?.total ?? 0} onPage={setPage} />
-      </QueryState>
-    </>
   );
 }

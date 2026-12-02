@@ -1,8 +1,6 @@
 package ecms.participation.application.ports.dao;
 
-import ecms.participation.application.readmodel.AgendaEntryView;
 import ecms.participation.application.readmodel.MyDataView;
-import ecms.participation.application.readmodel.NoticeView;
 import ecms.participation.application.readmodel.RegistrationDetailView;
 import ecms.participation.application.readmodel.ReservationDetailView;
 import ecms.shared.Page;
@@ -19,8 +17,4 @@ public interface PersonalDao {
   RegistrationDetailView myRegistration(Principal actor, UUID rid);
 
   Page<ReservationDetailView> myReservations(Principal actor, ReadOptions options);
-
-  Page<AgendaEntryView> myAgenda(Principal actor, ReadOptions options);
-
-  Page<NoticeView> myNotifications(Principal actor, ReadOptions options);
 }

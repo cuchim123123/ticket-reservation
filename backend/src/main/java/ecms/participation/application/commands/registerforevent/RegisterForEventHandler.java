@@ -5,7 +5,6 @@ import static ecms.shared.BusinessFailure.*;
 import ecms.participation.application.ActorAccess;
 import ecms.participation.application.PlanningFacts;
 import ecms.participation.application.model.RegistrationCreated;
-import ecms.participation.application.ports.repositories.PersonalRepository;
 import ecms.participation.application.ports.repositories.RegistrationRepository;
 import ecms.participation.application.ports.repositories.WaitlistRepository;
 import ecms.participation.domain.entities.Registration;
@@ -17,7 +16,6 @@ import java.util.function.Supplier;
 
 public final class RegisterForEventHandler {
   private final RegistrationRepository registrations;
-  private final PersonalRepository personalRecords;
   private final PlanningFacts planning;
   private final ActorAccess actors;
   private final TransactionRunner tx;
@@ -27,7 +25,6 @@ public final class RegisterForEventHandler {
 
   public RegisterForEventHandler(
       RegistrationRepository registrations,
-      PersonalRepository personalRecords,
       PlanningFacts planning,
       ActorAccess actors,
       TransactionRunner tx,
@@ -35,7 +32,6 @@ public final class RegisterForEventHandler {
       Supplier<String> codes,
       WaitlistRepository waitlists) {
     this.registrations = registrations;
-    this.personalRecords = personalRecords;
     this.planning = planning;
     this.actors = actors;
     this.tx = tx;
@@ -60,14 +56,6 @@ public final class RegisterForEventHandler {
               "This event has reached capacity.");
           var r = allocateCode(event.id(), input.actor().id(), now);
           waitlists.clearForAttendee(event.id(), input.actor().id());
-          personalRecords.notice(
-              input.actor().id(),
-              input.eventId(),
-              null,
-              "REGISTRATION_CONFIRMED",
-              "You’re registered",
-              "Your event place is confirmed. Your code is available in My registrations.",
-              now);
           return new RegistrationCreated(r.id(), r.code());
         });
   }

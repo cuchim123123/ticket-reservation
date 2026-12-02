@@ -1,3 +1,4 @@
+import { Link, useLocation } from "react-router-dom";
 import {
   Children,
   cloneElement,
@@ -8,7 +9,6 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { Link } from "react-router-dom";
 import {
   AlertCircle,
   Check,
@@ -323,5 +323,28 @@ export function Pagination({
         <ChevronRight size={18} />
       </button>
     </div>
+  );
+}
+
+export function BackLink({
+  fallback,
+  label = "Back",
+  from = [],
+}: {
+  fallback: string;
+  label?: string;
+  from?: string[];
+}) {
+  const location = useLocation();
+  const candidate: unknown = location.state?.back;
+  const target =
+    typeof candidate === "string" &&
+    from.includes(candidate.split("?")[0] ?? "")
+      ? candidate
+      : fallback;
+  return (
+    <Link className="button secondary back-link" to={target}>
+      ← {label}
+    </Link>
   );
 }

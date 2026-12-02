@@ -5,7 +5,6 @@ import static ecms.shared.BusinessFailure.*;
 import ecms.participation.application.ActorAccess;
 import ecms.participation.application.PlanningFacts;
 import ecms.participation.application.ports.repositories.AttendanceRepository;
-import ecms.participation.application.ports.repositories.PersonalRepository;
 import ecms.participation.application.ports.repositories.RegistrationRepository;
 import ecms.participation.application.ports.repositories.ReservationRepository;
 import ecms.shared.Role;
@@ -17,7 +16,6 @@ public final class CancelReservationHandler {
   private final RegistrationRepository registrations;
   private final ReservationRepository reservations;
   private final AttendanceRepository attendanceRecords;
-  private final PersonalRepository personalRecords;
   private final PlanningFacts planning;
   private final ActorAccess actors;
   private final TransactionRunner tx;
@@ -27,7 +25,6 @@ public final class CancelReservationHandler {
       RegistrationRepository registrations,
       ReservationRepository reservations,
       AttendanceRepository attendanceRecords,
-      PersonalRepository personalRecords,
       PlanningFacts planning,
       ActorAccess actors,
       TransactionRunner tx,
@@ -35,7 +32,6 @@ public final class CancelReservationHandler {
     this.registrations = registrations;
     this.reservations = reservations;
     this.attendanceRecords = attendanceRecords;
-    this.personalRecords = personalRecords;
     this.planning = planning;
     this.actors = actors;
     this.tx = tx;
@@ -61,14 +57,6 @@ public final class CancelReservationHandler {
                   s.start(),
                   attendanceRecords.sessionAttendance(input.reservationId()) != null,
                   now));
-          personalRecords.notice(
-              input.actor().id(),
-              eid,
-              r.sessionId(),
-              "RESERVATION_CANCELLED",
-              "Reservation cancelled",
-              "Your session reservation is cancelled.",
-              now);
           return input.reservationId();
         });
   }

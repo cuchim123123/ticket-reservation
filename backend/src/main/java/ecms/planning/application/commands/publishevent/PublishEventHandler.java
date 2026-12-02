@@ -1,6 +1,9 @@
 package ecms.planning.application.commands.publishevent;
 
+import static ecms.planning.application.EventLifecycleObserver.Kind.*;
+
 import ecms.planning.application.ActorAccess;
+import ecms.planning.application.EventLifecycleObserver;
 import ecms.planning.application.ports.repositories.PlanningStore;
 import ecms.planning.domain.policies.SchedulingPolicy;
 import ecms.shared.SessionStatus;
@@ -13,6 +16,7 @@ public final class PublishEventHandler {
   private final ActorAccess actors;
   private final TransactionRunner tx;
   private final Clock clock;
+  private final EventLifecycleObserver observer;
   private final SchedulingPolicy policy;
 
   public PublishEventHandler(
@@ -20,11 +24,13 @@ public final class PublishEventHandler {
       ActorAccess actors,
       TransactionRunner tx,
       Clock clock,
-      SchedulingPolicy policy) {
+      SchedulingPolicy policy,
+      EventLifecycleObserver observer) {
     this.store = store;
     this.actors = actors;
     this.tx = tx;
     this.clock = clock;
+    this.observer = observer;
     this.policy = policy;
   }
 
@@ -50,6 +56,8 @@ public final class PublishEventHandler {
             store.save(s);
           }
           store.save(e);
+          observer.accept(
+              new EventLifecycleObserver.Change(SCHEDULED, e.id(), e.details().startsAt(), now));
           return input.id();
         });
   }

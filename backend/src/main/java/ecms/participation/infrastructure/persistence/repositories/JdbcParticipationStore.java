@@ -233,61 +233,11 @@ where r.id=? and r.event_id=w.event_id and r.attendee_id=w.attendee_id and w.ses
         sid);
   }
 
-  public void notice(
-      UUID user, UUID e, UUID s, String type, String title, String message, Instant now) {
-    jdbc.update(
-        "insert into notifications values(?,?,?,?,?,?,?,?,null)",
-        UUID.randomUUID(),
-        user,
-        e,
-        s,
-        type,
-        title,
-        message,
-        time(now));
-  }
-
-  public void noticeEvent(UUID e, UUID s, String type, String title, String message, Instant now) {
-    jdbc.query(
-            "select distinct attendee_id from event_registrations where event_id=? and"
-                + " status='CONFIRMED'",
-            (r, n) -> uuid(r, "attendee_id"),
-            e)
-        .forEach(user -> notice(user, e, s, type, title, message, now));
-  }
-
   public boolean activeReferences(UUID u) {
     return jdbc.queryForObject(
         "select exists(select 1 from event_registrations r join events e on e.id=r.event_id where"
             + " r.attendee_id=? and r.status='CONFIRMED' and e.status in ('PUBLISHED','ONGOING'))",
         Boolean.class,
         u);
-  }
-
-  public void addBookmark(UUID registrationId, UUID eventId, UUID sessionId, Instant now) {
-    jdbc.update(
-        "insert into agenda_items(registration_id,session_id,event_id,created_at) values(?,?,?,?)"
-            + " on conflict do nothing",
-        registrationId,
-        sessionId,
-        eventId,
-        time(now));
-  }
-
-  public void removeBookmark(UUID registrationId, UUID sessionId) {
-    jdbc.update(
-        "delete from agenda_items where registration_id=? and session_id=?",
-        registrationId,
-        sessionId);
-  }
-
-  public UUID readNotice(UUID id, UUID owner, Instant now) {
-    if (jdbc.update(
-            "update notifications set read_at=coalesce(read_at,?) where id=? and user_id=?",
-            time(now),
-            id,
-            owner)
-        != 1) throw BusinessFailure.missing();
-    return id;
   }
 }

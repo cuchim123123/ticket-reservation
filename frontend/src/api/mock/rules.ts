@@ -259,34 +259,35 @@ export function checkWindow(
 ) {
   ensure(open <= now && now < close, code, message);
 }
-export function notice(
-  s: State,
-  userId: string,
-  eventId: string,
-  title: string,
-  message: string,
-  sessionId: string | null = null,
-) {
-  s.notices.push({
-    id: nextId(s),
-    userId,
-    eventId,
-    sessionId,
-    title,
-    message,
-    createdAt: s.meta.now,
-    readAt: null,
-  });
-}
 export function notifyEvent(
   s: State,
-  e: Event,
-  title: string,
-  message: string,
-  sessionId: string | null = null,
+  event: Event,
+  type: "EVENT_STARTED" | "EVENT_CANCELLED",
 ) {
-  for (const r of confirmed(s.registrations).filter((r) => r.eventId === e.id))
-    notice(s, r.attendeeId, e.id, title, message, sessionId);
+  if (!event.publishedAt) return;
+  const recipients = new Set([
+    ...confirmed(s.registrations)
+      .filter((row) => row.eventId === event.id)
+      .map((row) => row.attendeeId),
+    ...(s.subscriptions ?? [])
+      .filter((row) => row.eventId === event.id)
+      .map((row) => row.userId),
+  ]);
+  for (const userId of recipients)
+    s.notices.push({
+      id: nextId(s),
+      userId,
+      eventId: event.id,
+      sessionId: null,
+      type,
+      title: event.title,
+      message:
+        type === "EVENT_STARTED"
+          ? "The event has started."
+          : "The event has been cancelled.",
+      createdAt: s.meta.now,
+      readAt: null,
+    });
 }
 export function nextId(s: State) {
   return `00000000-0000-4000-8000-${String(++s.sequence).padStart(12, "0")}`;

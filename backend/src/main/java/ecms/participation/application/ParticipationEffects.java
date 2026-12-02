@@ -29,35 +29,10 @@ public final class ParticipationEffects implements ParticipationAccess {
   }
 
   public void cancelEvent(UUID e, Instant now) {
-    store.noticeEvent(
-        e,
-        null,
-        "EVENT_CANCELLED",
-        "Event cancelled",
-        "Your event registration and active reservations are cancelled.",
-        now);
     store.cancelEvent(e, now);
   }
 
   public void cancelSession(UUID e, UUID s, boolean pub, Instant now) {
-    if (pub)
-      store.noticeEvent(
-          e,
-          s,
-          "SESSION_CANCELLED",
-          "Session cancelled",
-          "A session has been cancelled. Review your agenda.",
-          now);
     store.cancelSession(s, now);
-  }
-
-  public void scheduleChanged(UUID e, UUID s, Instant now) {
-    store.noticeEvent(
-        e,
-        s,
-        "SCHEDULE_CHANGED",
-        "Schedule updated",
-        "The programme has changed. Review the updated agenda.",
-        now);
   }
 }

@@ -64,8 +64,9 @@ class PlanningUseCases {
       ecms.planning.application.ActorAccess actors,
       TransactionRunner tx,
       Clock clock,
-      SchedulingPolicy policy) {
-    return new PublishEventHandler(store, actors, tx, clock, policy);
+      SchedulingPolicy policy,
+      ecms.planning.application.EventLifecycleObserver observer) {
+    return new PublishEventHandler(store, actors, tx, clock, policy, observer);
   }
 
   @Bean
@@ -73,8 +74,9 @@ class PlanningUseCases {
       PlanningStore store,
       ecms.planning.application.ActorAccess actors,
       TransactionRunner tx,
-      Clock clock) {
-    return new StartEventHandler(store, actors, tx, clock);
+      Clock clock,
+      ecms.planning.application.EventLifecycleObserver observer) {
+    return new StartEventHandler(store, actors, tx, clock, observer);
   }
 
   @Bean
@@ -92,8 +94,9 @@ class PlanningUseCases {
       ecms.planning.application.ActorAccess actors,
       ParticipationImpact impact,
       TransactionRunner tx,
-      Clock clock) {
-    return new CancelEventHandler(store, actors, impact, tx, clock);
+      Clock clock,
+      ecms.planning.application.EventLifecycleObserver observer) {
+    return new CancelEventHandler(store, actors, impact, tx, clock, observer);
   }
 
   @Bean
@@ -108,8 +111,9 @@ class PlanningUseCases {
       ecms.planning.application.ActorAccess actors,
       ParticipationImpact impact,
       TransactionRunner tx,
-      Clock clock) {
-    return new UpdateEventHandler(store, actors, impact, tx, clock);
+      Clock clock,
+      ecms.planning.application.EventLifecycleObserver observer) {
+    return new UpdateEventHandler(store, actors, impact, tx, clock, observer);
   }
 
   @Bean

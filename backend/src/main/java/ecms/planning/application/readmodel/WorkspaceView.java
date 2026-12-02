@@ -1,5 +1,6 @@
 package ecms.planning.application.readmodel;
 
+import ecms.shared.EventView;
 import java.util.List;
 import java.util.Map;
 

@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useApp, useAction, useRead } from "../../app/state";
 import type {
   Event,
@@ -191,6 +191,11 @@ function AttendeeProfile({ now }: { now: string }) {
   );
 }
 function AttendeeDetails({ data, now }: { data: MyData; now: string }) {
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (hash === "#waitlists")
+      document.getElementById("waitlists")?.scrollIntoView();
+  }, [hash]);
   const [filter, setFilter] = useState("all"),
     [page, setPage] = useState(0);
   const events = new Map(data.events.map((e) => [e.id, e]));
@@ -379,7 +384,7 @@ function AttendeeDetails({ data, now }: { data: MyData; now: string }) {
       </section>
       {!!data.waitlist?.length && (
         <section className="profile-section">
-          <h2>Waitlists</h2>
+          <h2 id="waitlists">Waitlists</h2>
           <div className="profile-records">
             {data.waitlist.map((w) => (
               <article

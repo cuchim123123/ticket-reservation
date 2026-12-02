@@ -5,7 +5,6 @@ import static ecms.shared.BusinessFailure.*;
 import ecms.participation.application.ActorAccess;
 import ecms.participation.application.PlanningFacts;
 import ecms.participation.application.SessionAdmissionFacts;
-import ecms.participation.application.ports.repositories.PersonalRepository;
 import ecms.participation.application.ports.repositories.ReservationRepository;
 import ecms.participation.application.ports.repositories.WaitlistRepository;
 import ecms.participation.domain.entities.Reservation;
@@ -20,7 +19,6 @@ public final class ReserveSessionHandler {
   private final SessionAdmissionFacts admissionFacts;
   private final WaitlistRepository waitlists;
   private final ReservationRepository reservations;
-  private final PersonalRepository personalRecords;
   private final PlanningFacts planning;
   private final ActorAccess actors;
   private final TransactionRunner tx;
@@ -30,7 +28,6 @@ public final class ReserveSessionHandler {
       SessionAdmissionFacts admissionFacts,
       WaitlistRepository waitlists,
       ReservationRepository reservations,
-      PersonalRepository personalRecords,
       PlanningFacts planning,
       ActorAccess actors,
       TransactionRunner tx,
@@ -38,7 +35,6 @@ public final class ReserveSessionHandler {
     this.admissionFacts = admissionFacts;
     this.waitlists = waitlists;
     this.reservations = reservations;
-    this.personalRecords = personalRecords;
     this.planning = planning;
     this.actors = actors;
     this.tx = tx;
@@ -63,14 +59,6 @@ public final class ReserveSessionHandler {
                   input.eventId(), admission.registration().id(), input.sessionId(), now);
           reservations.save(r);
           waitlists.leave(e.id(), s.id(), input.actor().id());
-          personalRecords.notice(
-              input.actor().id(),
-              input.eventId(),
-              input.sessionId(),
-              "RESERVATION_CONFIRMED",
-              "Session reserved",
-              "Your session place is confirmed.",
-              now);
           return r.id();
         });
   }

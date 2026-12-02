@@ -2,6 +2,7 @@ import { useState } from "react";
 import {
   Link,
   useNavigate,
+  useLocation,
   useParams,
   useSearchParams,
 } from "react-router-dom";
@@ -13,6 +14,7 @@ import {
   type EventInput,
 } from "../../api/contracts/types";
 import {
+  BackLink,
   Empty,
   ErrorMessage,
   Field,
@@ -33,19 +35,47 @@ import {
 import { Agenda } from "../schedule/Agenda";
 import { EventParticipation } from "../participation/Actions";
 import { CoverEditor, CoverPicker, EventCover } from "./EventCover";
+import { useDebouncedSearch } from "../../shared/debounce";
 import { DiscoveryFilters, defaultFilters } from "./DiscoveryFilters";
+const EVENT_PAGE_SIZE = 9;
+
 export function EventList({
   audience,
 }: {
-  audience: "public" | "owner" | "staff";
+  audience: "public" | "subscribed" | "owner" | "staff";
 }) {
-  const [filters, setFilters] = useState(defaultFilters),
-    [page, setPage] = useState(0);
+  const [params, setParams] = useSearchParams();
+  const location = useLocation();
+  const { user } = useApp();
+  const defaults = {
+    ...defaultFilters,
+    registration: audience === "public" ? "open" : "",
+  };
+  const filters = { ...defaults };
+  for (const key of Object.keys(defaults) as (keyof typeof defaults)[])
+    filters[key] = params.get(key) ?? defaults[key];
+  const page = Math.max(0, Number.parseInt(params.get("page") ?? "0", 10) || 0);
+  const search = useDebouncedSearch(filters.q.trim());
+  const venue = useDebouncedSearch(filters.venue.trim());
+  function setFilters(next: typeof filters) {
+    const updated = new URLSearchParams();
+    for (const key of Object.keys(defaults) as (keyof typeof defaults)[])
+      if (next[key] !== defaults[key]) updated.set(key, next[key]);
+    setParams(updated, { replace: true });
+  }
+  function setPage(next: number) {
+    const updated = new URLSearchParams(params);
+    if (next) updated.set("page", String(next));
+    else updated.delete("page");
+    setParams(updated, { replace: true });
+  }
   const q = useRead("eventsPage", {
     audience,
     page,
-    pageSize: 9,
+    pageSize: EVENT_PAGE_SIZE,
     ...filters,
+    q: search,
+    venue,
     ...(audience === "staff"
       ? { phase: "", registration: "", venue: "", from: "", to: "", space: "" }
       : {}),
@@ -55,18 +85,20 @@ export function EventList({
     <>
       <PageTitle
         eyebrow={
-          audience === "public"
+          audience === "public" || audience === "subscribed"
             ? undefined
             : audience === "owner"
               ? "Organizer workspace"
               : "Event operations"
         }
         title={
-          audience === "public"
-            ? "Explore events"
-            : audience === "owner"
-              ? "Your events"
-              : "Assigned events"
+          audience === "subscribed"
+            ? "Subscribed events"
+            : audience === "public"
+              ? "Explore events"
+              : audience === "owner"
+                ? "Your events"
+                : "Assigned events"
         }
         description={
           audience === "public"
@@ -87,10 +119,7 @@ export function EventList({
         filters={filters}
         audience={audience}
         total={q.data?.total ?? 0}
-        onChange={(next) => {
-          setFilters(next);
-          setPage(0);
-        }}
+        onChange={setFilters}
       />
       <QueryState pending={q.isPending} error={q.error} retry={q.refetch}>
         <div
@@ -99,45 +128,53 @@ export function EventList({
           }
         >
           {rows.map(({ event: e, venues, confirmed }) => (
-            <Link
-              className="event-card"
-              key={e.id}
-              to={
-                audience === "owner"
-                  ? "/organizer/events/" + e.id
-                  : audience === "staff"
-                    ? "/staff/events/" + e.id
-                    : "/events/" + e.id
-              }
-            >
-              <div className={"event-card-top theme-" + e.type.toLowerCase()}>
-                <span className="event-type">{pretty(e.type)}</span>
-                <Status value={e.status} />
-                <EventCover event={e} className="card-cover" />
-              </div>
-              <div className="event-card-body">
-                <p className="event-date">
-                  {date(e.startsAt, e.timezone)} ·{" "}
-                  {time(e.startsAt, e.timezone)}
-                </p>
-                <h2>{e.title}</h2>
-                <p className="location-line">
-                  <MapPin size={15} />
-                  {venues.length ? venues.join(" + ") : "No rooms scheduled"}
-                </p>
-                <div className="event-card-footer">
-                  <span>
-                    <Users size={15} />
-                    {audience === "owner"
-                      ? `${confirmed} / ${e.capacity} registered`
-                      : confirmed >= e.capacity
-                        ? "Full"
-                        : e.capacity - confirmed + " places left"}
-                  </span>
-                  <span className="text-link">Open event</span>
+            <article className="event-card" key={e.id}>
+              <Link
+                className="event-card-link"
+                state={{ back: location.pathname + location.search }}
+                to={
+                  audience === "owner"
+                    ? "/organizer/events/" + e.id
+                    : audience === "staff"
+                      ? "/staff/events/" + e.id
+                      : "/events/" + e.id
+                }
+              >
+                <div className={"event-card-top theme-" + e.type.toLowerCase()}>
+                  <span className="event-type">{pretty(e.type)}</span>
+                  <Status value={e.status} />
+                  <EventCover event={e} className="card-cover" />
                 </div>
-              </div>
-            </Link>
+                <div className="event-card-body">
+                  <p className="event-date">
+                    {date(e.startsAt, e.timezone)} ·{" "}
+                    {time(e.startsAt, e.timezone)}
+                  </p>
+                  <h2>{e.title}</h2>
+                  <p className="location-line">
+                    <MapPin size={15} />
+                    {venues.length ? venues.join(" + ") : "No rooms scheduled"}
+                  </p>
+                  <div className="event-card-footer">
+                    <span>
+                      <Users size={15} />
+                      {audience === "owner"
+                        ? `${confirmed} / ${e.capacity} registered`
+                        : confirmed >= e.capacity
+                          ? "Full"
+                          : e.capacity - confirmed + " places left"}
+                    </span>
+                    <span className="text-link">Open event</span>
+                  </div>
+                </div>
+              </Link>
+              {user?.role === "ATTENDEE" &&
+                (audience === "public" || audience === "subscribed") && (
+                  <div className="event-card-action">
+                    <SubscriptionButton event={e} />
+                  </div>
+                )}
+            </article>
           ))}
         </div>
         {!rows.length && (
@@ -152,11 +189,10 @@ export function EventList({
               <button
                 className="button secondary"
                 onClick={() => {
-                  setFilters(defaultFilters);
-                  setPage(0);
+                  setFilters(defaults);
                 }}
               >
-                Clear filters
+                Reset filters
               </button>
             ) : audience === "owner" ? (
               <Link to="/organizer/events/new">Create your first event</Link>
@@ -173,7 +209,7 @@ export function EventList({
           total={q.data?.total ?? 0}
           page={page}
           onPage={setPage}
-          size={9}
+          size={EVENT_PAGE_SIZE}
         />
       </QueryState>
     </>
@@ -185,6 +221,9 @@ export function EventEditor() {
     meta = useRead("meta");
   return (
     <>
+      <BackLink
+        fallback={eid ? "/organizer/events/" + eid : "/organizer/events"}
+      />
       <PageTitle
         eyebrow="Organizer workspace"
         title={eid ? "Edit event" : "Create an event"}
@@ -441,9 +480,11 @@ export function EventDetail() {
     <QueryState pending={q.isPending} error={q.error} retry={q.refetch}>
       {q.data && (
         <>
-          <Link className="breadcrumb" to="/events">
-            Explore events
-          </Link>
+          <BackLink
+            fallback="/events"
+            label="Back to events"
+            from={["/events", "/me/subscriptions"]}
+          />
           <EventCover event={q.data.event} className="detail-cover" />
           <div className="event-detail-heading">
             <p className="eyebrow">
@@ -471,11 +512,14 @@ export function EventDetail() {
             <small className="muted">{q.data.event.timezone}</small>
           </div>
           {user?.role === "ATTENDEE" ? (
-            <EventParticipation
-              event={q.data.event}
-              venues={q.data.venues}
-              confirmed={q.data.confirmed}
-            />
+            <>
+              <SubscriptionButton event={q.data.event} />
+              <EventParticipation
+                event={q.data.event}
+                venues={q.data.venues}
+                confirmed={q.data.confirmed}
+              />
+            </>
           ) : !user ? (
             <div className="registration-strip">
               <span>Free registration · Sign in to reserve your place</span>
@@ -499,5 +543,32 @@ export function EventDetail() {
         </>
       )}
     </QueryState>
+  );
+}
+
+function SubscriptionButton({ event }: { event: Event }) {
+  const subscribed = !!event.subscribed;
+  const change = useAction("changeSubscription", ({ remove }) =>
+    remove ? "Unsubscribed" : "Subscribed",
+  );
+  if (event.status === "CANCELLED" && !subscribed) return null;
+  return (
+    <>
+      <button
+        type="button"
+        className={"button secondary" + (subscribed ? " subscribed" : "")}
+        aria-label={
+          (subscribed ? "Unsubscribe from " : "Subscribe to ") + event.title
+        }
+        aria-pressed={subscribed}
+        disabled={change.isPending}
+        onClick={() =>
+          void change.run({ eventId: event.id, remove: subscribed })
+        }
+      >
+        {subscribed ? "Subscribed" : "Subscribe"}
+      </button>
+      <ErrorMessage error={change.error} />
+    </>
   );
 }

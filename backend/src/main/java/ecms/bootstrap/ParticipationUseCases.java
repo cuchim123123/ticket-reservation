@@ -4,7 +4,6 @@ import ecms.infrastructure.ProjectionSql;
 import ecms.participation.application.ActorAccess;
 import ecms.participation.application.PlanningFacts;
 import ecms.participation.application.SessionAdmissionFacts;
-import ecms.participation.application.commands.addbookmark.AddBookmarkHandler;
 import ecms.participation.application.commands.cancelregistration.CancelRegistrationHandler;
 import ecms.participation.application.commands.cancelreservation.CancelReservationHandler;
 import ecms.participation.application.commands.checkinevent.CheckInEventHandler;
@@ -13,21 +12,16 @@ import ecms.participation.application.commands.joineventwaitlist.JoinEventWaitli
 import ecms.participation.application.commands.joinsessionwaitlist.JoinSessionWaitlistHandler;
 import ecms.participation.application.commands.leaveeventwaitlist.LeaveEventWaitlistHandler;
 import ecms.participation.application.commands.leavesessionwaitlist.LeaveSessionWaitlistHandler;
-import ecms.participation.application.commands.readnotification.ReadNotificationHandler;
 import ecms.participation.application.commands.registerforevent.RegisterForEventHandler;
-import ecms.participation.application.commands.removebookmark.RemoveBookmarkHandler;
 import ecms.participation.application.commands.reservesession.ReserveSessionHandler;
 import ecms.participation.application.ports.dao.WaitlistDao;
 import ecms.participation.application.ports.repositories.AttendanceRepository;
-import ecms.participation.application.ports.repositories.PersonalRepository;
 import ecms.participation.application.ports.repositories.RegistrationRepository;
 import ecms.participation.application.ports.repositories.ReservationRepository;
 import ecms.participation.application.ports.repositories.WaitlistRepository;
 import ecms.participation.application.queries.eventparticipants.EventParticipantsQueryHandler;
 import ecms.participation.application.queries.eventreport.EventReportQueryHandler;
 import ecms.participation.application.queries.eventwaitlistcounts.EventWaitlistCountsQueryHandler;
-import ecms.participation.application.queries.myagenda.MyAgendaQueryHandler;
-import ecms.participation.application.queries.mynotifications.MyNotificationsQueryHandler;
 import ecms.participation.application.queries.myparticipation.MyParticipationQueryHandler;
 import ecms.participation.application.queries.myregistration.MyRegistrationQueryHandler;
 import ecms.participation.application.queries.myregistrations.MyRegistrationsQueryHandler;
@@ -48,7 +42,6 @@ class ParticipationUseCases {
   @Bean
   RegisterForEventHandler registerForEventHandler(
       RegistrationRepository registrations,
-      PersonalRepository personals,
       PlanningFacts planning,
       ecms.participation.application.ActorAccess actors,
       TransactionRunner tx,
@@ -56,7 +49,7 @@ class ParticipationUseCases {
       Supplier<String> codes,
       WaitlistRepository waitlists) {
     return new RegisterForEventHandler(
-        registrations, personals, planning, actors, tx, clock, codes, waitlists);
+        registrations, planning, actors, tx, clock, codes, waitlists);
   }
 
   @Bean
@@ -64,13 +57,12 @@ class ParticipationUseCases {
       RegistrationRepository registrations,
       ReservationRepository reservations,
       AttendanceRepository attendances,
-      PersonalRepository personals,
       PlanningFacts planning,
       ecms.participation.application.ActorAccess actors,
       TransactionRunner tx,
       Clock clock) {
     return new CancelRegistrationHandler(
-        registrations, reservations, attendances, personals, planning, actors, tx, clock);
+        registrations, reservations, attendances, planning, actors, tx, clock);
   }
 
   @Bean
@@ -78,13 +70,12 @@ class ParticipationUseCases {
       SessionAdmissionFacts admissionFacts,
       WaitlistRepository waitlists,
       ReservationRepository reservations,
-      PersonalRepository personals,
       PlanningFacts planning,
       ecms.participation.application.ActorAccess actors,
       TransactionRunner tx,
       Clock clock) {
     return new ReserveSessionHandler(
-        admissionFacts, waitlists, reservations, personals, planning, actors, tx, clock);
+        admissionFacts, waitlists, reservations, planning, actors, tx, clock);
   }
 
   @Bean
@@ -92,13 +83,12 @@ class ParticipationUseCases {
       RegistrationRepository registrations,
       ReservationRepository reservations,
       AttendanceRepository attendances,
-      PersonalRepository personals,
       PlanningFacts planning,
       ecms.participation.application.ActorAccess actors,
       TransactionRunner tx,
       Clock clock) {
     return new CancelReservationHandler(
-        registrations, reservations, attendances, personals, planning, actors, tx, clock);
+        registrations, reservations, attendances, planning, actors, tx, clock);
   }
 
   @Bean
@@ -123,36 +113,6 @@ class ParticipationUseCases {
       Clock clock) {
     return new CheckInSessionHandler(
         registrations, reservations, attendances, planning, actors, tx, clock);
-  }
-
-  @Bean
-  AddBookmarkHandler addBookmarkHandler(
-      RegistrationRepository registrations,
-      PersonalRepository personals,
-      PlanningFacts planning,
-      ecms.participation.application.ActorAccess actors,
-      TransactionRunner tx,
-      Clock clock) {
-    return new AddBookmarkHandler(registrations, personals, planning, actors, tx, clock);
-  }
-
-  @Bean
-  RemoveBookmarkHandler removeBookmarkHandler(
-      RegistrationRepository registrations,
-      PersonalRepository personals,
-      PlanningFacts planning,
-      ecms.participation.application.ActorAccess actors,
-      TransactionRunner tx) {
-    return new RemoveBookmarkHandler(registrations, personals, planning, actors, tx);
-  }
-
-  @Bean
-  ReadNotificationHandler readNotificationHandler(
-      PersonalRepository personals,
-      ecms.participation.application.ActorAccess actors,
-      TransactionRunner tx,
-      Clock clock) {
-    return new ReadNotificationHandler(personals, actors, tx, clock);
   }
 
   @Bean
@@ -201,18 +161,6 @@ class ParticipationUseCases {
   MyReservationsQueryHandler myReservationsQueryHandler(
       ecms.participation.application.ports.dao.PersonalDao dao) {
     return new MyReservationsQueryHandler(dao);
-  }
-
-  @Bean
-  MyAgendaQueryHandler myAgendaQueryHandler(
-      ecms.participation.application.ports.dao.PersonalDao dao) {
-    return new MyAgendaQueryHandler(dao);
-  }
-
-  @Bean
-  MyNotificationsQueryHandler myNotificationsQueryHandler(
-      ecms.participation.application.ports.dao.PersonalDao dao) {
-    return new MyNotificationsQueryHandler(dao);
   }
 
   @Bean

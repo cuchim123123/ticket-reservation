@@ -3,10 +3,11 @@ package ecms.planning.presentation.http.queries;
 import ecms.infrastructure.web.WebInput;
 import ecms.planning.application.queries.browseevents.BrowseEventsQuery;
 import ecms.planning.application.queries.browseevents.BrowseEventsQueryHandler;
-import ecms.planning.application.readmodel.EventSummaryView;
+import ecms.shared.EventSummaryView;
 import ecms.shared.Page;
 import java.util.Map;
 import org.springframework.http.*;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -19,7 +20,9 @@ public class BrowseEventsController {
   }
 
   @GetMapping("/events")
-  public Page<EventSummaryView> execute(@RequestParam Map<String, String> filters) {
-    return handler.execute(new BrowseEventsQuery(WebInput.options(filters, "startsAt")));
+  public Page<EventSummaryView> execute(
+      Authentication auth, @RequestParam Map<String, String> filters) {
+    return handler.execute(
+        new BrowseEventsQuery(WebInput.principal(auth), WebInput.options(filters, "startsAt")));
   }
 }

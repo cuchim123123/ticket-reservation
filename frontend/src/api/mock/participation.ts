@@ -9,7 +9,6 @@ import {
   countEvent,
   countSession,
   checkWindow,
-  notice,
   cancelChildren,
   operator,
 } from "./rules";
@@ -64,13 +63,6 @@ export function register(s: State, user: User | null, eventId: string) {
     cancelledAt: null,
     attendance: null,
   });
-  notice(
-    s,
-    user.id,
-    eventId,
-    "You’re registered",
-    `Your place at ${e.title} is confirmed. Your registration code is ready.`,
-  );
   return { id, code };
 }
 export function reserve(
@@ -150,14 +142,6 @@ export function reserve(
     cancelledAt: null,
     attendance: null,
   });
-  notice(
-    s,
-    user.id,
-    eventId,
-    "Session reserved",
-    `Your place at ${session.title} is confirmed.`,
-    sessionId,
-  );
   return { id };
 }
 export function cancelRegistration(s: State, user: User | null, id: string) {
@@ -181,13 +165,6 @@ export function cancelRegistration(s: State, user: User | null, id: string) {
   r.status = "CANCELLED";
   r.cancelledAt = s.meta.now;
   cancelChildren(s, id);
-  notice(
-    s,
-    user.id,
-    r.eventId,
-    "Registration cancelled",
-    `Your registration and active reservations for ${e.title} are cancelled.`,
-  );
   return { id };
 }
 export function cancelReservation(s: State, user: User | null, id: string) {
@@ -209,40 +186,7 @@ export function cancelReservation(s: State, user: User | null, id: string) {
   );
   r.status = "CANCELLED";
   r.cancelledAt = s.meta.now;
-  notice(
-    s,
-    user.id,
-    r.eventId,
-    "Reservation cancelled",
-    `Your reservation for ${session.title} is cancelled.`,
-    session.id,
-  );
   return { id };
-}
-export function bookmark(
-  s: State,
-  user: User | null,
-  registrationId: string,
-  sessionId: string,
-  remove: boolean,
-) {
-  requireRole(user, "ATTENDEE");
-  const r = find(s.registrations, registrationId),
-    session = find(s.sessions, sessionId);
-  ensure(
-    r.attendeeId === user.id &&
-      r.status === "CONFIRMED" &&
-      r.eventId === session.eventId &&
-      session.publicAt,
-    "NOT_ELIGIBLE",
-    "Bookmark a public session using your confirmed event registration.",
-  );
-  s.bookmarks = s.bookmarks.filter(
-    (b) => b.registrationId !== registrationId || b.sessionId !== sessionId,
-  );
-  if (!remove)
-    s.bookmarks.push({ registrationId, sessionId, eventId: r.eventId });
-  return null;
 }
 export function checkIn(
   s: State,

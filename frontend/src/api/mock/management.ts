@@ -250,6 +250,7 @@ export function lifecycle(
       "Start a published event during its event interval.",
     );
     e.status = "ONGOING";
+    notifyEvent(s, e, "EVENT_STARTED");
   } else if (action === "complete") {
     ensure(
       ["PUBLISHED", "ONGOING"].includes(e.status) && now >= e.endsAt,
@@ -263,12 +264,7 @@ export function lifecycle(
       "INVALID_STATE",
       "Cancel a draft or a published event before it starts.",
     );
-    notifyEvent(
-      s,
-      e,
-      "Event cancelled",
-      `${e.title} has been cancelled. Your registration and active reservations are cancelled.`,
-    );
+    notifyEvent(s, e, "EVENT_CANCELLED");
     e.status = "CANCELLED";
     s.sessions
       .filter((x) => x.eventId === id && x.status !== "CANCELLED")
@@ -381,21 +377,9 @@ export function schedule(
   );
   const proposal = { ...session, ...data, status: "SCHEDULED" as const };
   validateSchedule(s, e, proposal);
-  const changed =
-    session.startsAt !== data.startsAt ||
-    session.endsAt !== data.endsAt ||
-    session.roomId !== data.roomId;
   Object.assign(session, proposal);
   if (e.publishedAt) {
     session.publicAt ??= s.meta.now;
-    if (changed)
-      notifyEvent(
-        s,
-        e,
-        "Schedule updated",
-        `${session.title} has a new time or room. Check the updated agenda.`,
-        id,
-      );
   }
   return { id };
 }
@@ -421,17 +405,7 @@ export function speakers(
   );
   if (session.status === "SCHEDULED")
     validateSchedule(s, e, { ...session, speakerIds: ids });
-  const changed =
-    [...session.speakerIds].sort().join() !== [...ids].sort().join();
   session.speakerIds = ids;
-  if (changed && session.publicAt)
-    notifyEvent(
-      s,
-      e,
-      "Speakers updated",
-      `The speakers for ${session.title} have changed.`,
-      id,
-    );
   return { id };
 }
 export function assignStaff(

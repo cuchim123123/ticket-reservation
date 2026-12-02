@@ -1,11 +1,22 @@
 param(
-    [int]$WebPort = 5173,
-    [int]$ApiPort = 8080,
-    [switch]$UseExistingDatabase
+    [int]$WebPort,
+    [int]$ApiPort,
+    [switch]$UseExistingDatabase,
+    [switch]$FixedDemo
 )
 
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
+$localEnv = Join-Path $root ".env"
+if (!(Test-Path -LiteralPath $localEnv)) { Copy-Item (Join-Path $root ".env.example") $localEnv }
+foreach ($line in Get-Content -LiteralPath $localEnv) {
+    if ($line -match "^\s*(ECMS_[A-Z_]+)=(.*)$" -and $null -eq [Environment]::GetEnvironmentVariable($Matches[1])) {
+        [Environment]::SetEnvironmentVariable($Matches[1], $Matches[2].Trim().Trim([char]34, [char]39), "Process")
+    }
+}
+if (!$WebPort) { $WebPort = if ($env:ECMS_WEB_PORT) { [int]$env:ECMS_WEB_PORT } else { 5173 } }
+if (!$ApiPort) { $ApiPort = if ($env:ECMS_API_PORT) { [int]$env:ECMS_API_PORT } else { 8080 } }
+$profiles = if ($FixedDemo) { "demo,fixed-demo" } else { "demo" }
 function Assert-PortAvailable([int]$port) {
     $listener = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Loopback, $port)
     try { $listener.Start() }
@@ -27,7 +38,7 @@ try {
     }
     Push-Location backend
     try {
-        & .\mvnw.cmd -DskipTests package
+        & .\mvnw.cmd '-DskipTests' package
         if ($LASTEXITCODE -ne 0) { throw 'Backend build failed.' }
     } finally { Pop-Location }
 
@@ -36,7 +47,7 @@ try {
     [void][System.IO.Directory]::CreateDirectory((Join-Path $root '.local'))
     $launch = @{
         FilePath = $java
-        ArgumentList = @('-jar','backend/target/backend-1.0.0.jar',"--server.port=$ApiPort",'--spring.profiles.active=demo')
+        ArgumentList = @('-jar','backend/target/backend-1.0.0.jar',"--server.port=$ApiPort","--spring.profiles.active=$profiles")
         WindowStyle = 'Hidden'
         PassThru = $true
         RedirectStandardOutput = '.local/dev-api.log'

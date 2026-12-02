@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Bookmark, Ticket } from "lucide-react";
+import { Ticket } from "lucide-react";
 import { ApiError } from "../../api/contracts/types";
 import type { Event, Session, Venue } from "../../api/contracts/types";
 import { useAction, useRead } from "../../app/state";
@@ -140,9 +140,8 @@ export function SessionActions({
 }) {
   const my = useRead("my"),
     meta = useRead("meta"),
-    reserve = useAction("reserve", ""),
-    cancel = useAction("cancelReservation", "Reservation cancelled"),
-    bookmark = useAction("bookmark", "Personal agenda updated");
+    reserve = useAction("reserve", "Session reserved"),
+    cancel = useAction("cancelReservation", "Reservation cancelled");
   const parent = my.data?.registrations.find(
     (r) => r.eventId === event.id && r.status === "CONFIRMED",
   );
@@ -158,9 +157,6 @@ export function SessionActions({
   const full = confirmed !== undefined && confirmed >= session.capacity;
   const justFilled =
     reserve.error instanceof ApiError && reserve.error.code === "SESSION_FULL";
-  const saved = my.data?.bookmarks.some(
-    (b) => b.registrationId === parent?.id && b.sessionId === session.id,
-  );
   const now = meta.data?.now ?? "",
     publicSession = session.status === "SCHEDULED";
   const eligible =
@@ -178,10 +174,7 @@ export function SessionActions({
         {!parent ? (
           <span className="muted small">
             Register for this event to{" "}
-            {session.mode === "OPEN"
-              ? "attend or save sessions"
-              : "reserve a place"}
-            .
+            {session.mode === "OPEN" ? "attend" : "reserve a place"}.
           </span>
         ) : (
           <>
@@ -191,11 +184,11 @@ export function SessionActions({
               </span>
             ) : reservation ? (
               <>
-                <span className="reserved-label" role="status">
-                  {reservation.attendance
-                    ? "Checked in"
-                    : "Reservation confirmed"}
-                </span>
+                {reservation.attendance && (
+                  <span className="reserved-label" role="status">
+                    Checked in
+                  </span>
+                )}
                 {!reservation.attendance &&
                   session.startsAt &&
                   now < session.startsAt && (
@@ -206,8 +199,7 @@ export function SessionActions({
                       title="Release your session place?"
                       onConfirm={() => cancel.run({ id: reservation.id })}
                     >
-                      Your event registration stays confirmed. An independent
-                      bookmark stays in your agenda.
+                      Your event registration stays confirmed.
                     </Confirm>
                   )}
               </>
@@ -231,7 +223,10 @@ export function SessionActions({
                       ? "Reserving…"
                       : eligible
                         ? "Reserve session"
-                        : "Reservations closed"}
+                        : session.reservationOpensAt &&
+                            now < session.reservationOpensAt
+                          ? "Reservations not yet open"
+                          : "Reservations closed"}
                   </button>
                 )}
                 <WaitlistControl
@@ -243,29 +238,10 @@ export function SessionActions({
                 />
               </>
             )}
-            {(publicSession || saved) && (
-              <button
-                aria-pressed={!!saved}
-                className={
-                  "button secondary small-button " + (saved ? "bookmarked" : "")
-                }
-                disabled={bookmark.isPending}
-                onClick={() =>
-                  void bookmark.run({
-                    registrationId: parent.id,
-                    sessionId: session.id,
-                    remove: !!saved,
-                  })
-                }
-              >
-                <Bookmark size={15} fill={saved ? "currentColor" : "none"} />
-                {saved ? "Saved to agenda" : "Save to agenda"}
-              </button>
-            )}
           </>
         )}
       </div>
-      <ErrorMessage error={reserve.error ?? cancel.error ?? bookmark.error} />
+      <ErrorMessage error={reserve.error ?? cancel.error} />
     </>
   );
 }

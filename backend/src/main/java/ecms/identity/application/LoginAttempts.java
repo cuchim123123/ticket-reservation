@@ -7,11 +7,22 @@ import java.util.function.LongSupplier;
 public final class LoginAttempts {
   private final LongSupplier nanos;
   private final Map<String, Integer> failures = new HashMap<>();
+  private final long windowNanos;
+  private final int globalLimit;
+  private final int accountLimit;
   private long window;
   private int total;
 
   public LoginAttempts(LongSupplier nanos) {
+    this(nanos, java.time.Duration.ofMinutes(1), 120, 8);
+  }
+
+  public LoginAttempts(
+      LongSupplier nanos, java.time.Duration duration, int globalLimit, int accountLimit) {
     this.nanos = nanos;
+    windowNanos = duration.toNanos();
+    this.globalLimit = globalLimit;
+    this.accountLimit = accountLimit;
     window = nanos.getAsLong();
   }
 
@@ -21,14 +32,14 @@ public final class LoginAttempts {
 
   public synchronized void claim(String email) {
     long now = nanos.getAsLong();
-    if (now - window >= 60_000_000_000L) {
+    if (now - window >= windowNanos) {
       window = now;
       total = 0;
       failures.clear();
     }
     var key = key(email);
     BusinessFailure.require(
-        total < 120 && failures.getOrDefault(key, 0) < 8,
+        total < globalLimit && failures.getOrDefault(key, 0) < accountLimit,
         "INVALID_CREDENTIALS",
         "Invalid email or password.");
     total++;

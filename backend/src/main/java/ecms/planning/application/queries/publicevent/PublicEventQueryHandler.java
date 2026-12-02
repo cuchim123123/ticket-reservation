@@ -1,7 +1,7 @@
 package ecms.planning.application.queries.publicevent;
 
 import ecms.planning.application.ports.dao.ProgrammeDao;
-import ecms.planning.application.readmodel.EventSummaryView;
+import ecms.shared.EventSummaryView;
 
 public final class PublicEventQueryHandler {
   private final ProgrammeDao dao;
@@ -11,6 +11,6 @@ public final class PublicEventQueryHandler {
   }
 
   public EventSummaryView execute(PublicEventQuery input) {
-    return dao.publicEvent(input.eid());
+    return dao.publicEvent(input.viewer(), input.eid());
   }
 }

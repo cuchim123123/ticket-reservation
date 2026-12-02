@@ -63,11 +63,11 @@ export function SessionEditor({
       <div className="section-heading">
         <h2>{session ? "Session editor" : "New session"}</h2>
         <button
-          className="icon-button"
+          className="button secondary"
           aria-label="Close session editor"
           onClick={close}
         >
-          <X size={19} />
+          <X size={19} /> Back to schedule
         </button>
       </div>
       {session && <Status value={session.status} />}

@@ -62,8 +62,6 @@ public final class AssignSessionSpeakersHandler {
           var previous = List.copyOf(session.speakers());
           boolean changed = session.replaceSpeakers(input.speakerIds(), event, now);
           if (changed) store.updateSpeakers(session.id(), previous, session.speakers());
-          if (changed && session.publicAt() != null)
-            impact.scheduleChanged(input.eventId(), input.sessionId(), now);
           return input.sessionId();
         });
   }

@@ -13,6 +13,4 @@ public interface ParticipationImpact {
   void cancelEvent(UUID eid, Instant now);
 
   void cancelSession(UUID eid, UUID sid, boolean publiclyKnown, Instant now);
-
-  void scheduleChanged(UUID eid, UUID sid, Instant now);
 }

@@ -1,6 +1,9 @@
 package ecms.planning.application.commands.cancelevent;
 
+import static ecms.planning.application.EventLifecycleObserver.Kind.*;
+
 import ecms.planning.application.ActorAccess;
+import ecms.planning.application.EventLifecycleObserver;
 import ecms.planning.application.ParticipationImpact;
 import ecms.planning.application.ports.repositories.PlanningStore;
 import ecms.shared.TransactionRunner;
@@ -13,18 +16,21 @@ public final class CancelEventHandler {
   private final ParticipationImpact impact;
   private final TransactionRunner tx;
   private final Clock clock;
+  private final EventLifecycleObserver observer;
 
   public CancelEventHandler(
       PlanningStore store,
       ActorAccess actors,
       ParticipationImpact impact,
       TransactionRunner tx,
-      Clock clock) {
+      Clock clock,
+      EventLifecycleObserver observer) {
     this.store = store;
     this.actors = actors;
     this.impact = impact;
     this.tx = tx;
     this.clock = clock;
+    this.observer = observer;
   }
 
   public UUID execute(CancelEventCommand input) {
@@ -45,6 +51,10 @@ public final class CancelEventHandler {
               s.cancelByEvent();
               store.save(s);
             }
+            if (e.publishedAt() != null)
+              observer.accept(
+                  new EventLifecycleObserver.Change(
+                      CANCELLED, e.id(), e.details().startsAt(), now));
             impact.cancelEvent(input.id(), now);
           }
           store.save(e);

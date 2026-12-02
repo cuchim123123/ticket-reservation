@@ -220,12 +220,36 @@ export function createHttpApi(): Api {
             ? "/organizer/events"
             : p.audience === "staff"
               ? "/operations/events"
-              : "/events";
+              : p.audience === "subscribed"
+                ? "/me/subscriptions"
+                : "/events";
         result = await request(route + "?" + params);
         break;
       }
+      case "registrationGroupsPage": {
+        const params = new URLSearchParams({
+          page: String(p.page ?? 0),
+          pageSize: String(p.pageSize ?? 10),
+        });
+        result = await request(
+          "/me/registrations/groups/" +
+            (p.history ? "history" : "current") +
+            "?" +
+            params,
+        );
+        break;
+      }
+      case "inbox": {
+        const params = new URLSearchParams();
+        if (p.cursor) params.set("cursor", p.cursor);
+        if (p.unread) params.set("unread", p.unread);
+        result = await request("/me/notifications?" + params);
+        break;
+      }
+      case "unreadNotices":
+        result = await request("/me/notifications/unread-count");
+        break;
       case "usersPage":
-      case "noticesPage":
       case "resourcePage": {
         const params = new URLSearchParams({
           page: String(p.page ?? 0),
@@ -235,12 +259,7 @@ export function createHttpApi(): Api {
           const value = p[key]?.trim();
           if (value) params.set(key, value);
         }
-        const route =
-          key === "resourcePage"
-            ? "/" + p.kind
-            : key === "noticesPage"
-              ? "/me/notifications"
-              : "/users";
+        const route = key === "resourcePage" ? "/" + p.kind : "/users";
         result = await request(route + "?" + params);
         break;
       }
@@ -341,9 +360,6 @@ export function createHttpApi(): Api {
         break;
       case "report":
         result = await request("/organizer/events/" + p.id + "/report");
-        break;
-      case "notices":
-        result = await all("/me/notifications");
         break;
     }
     return result as Reads[K];
@@ -499,13 +515,6 @@ export function createHttpApi(): Api {
         path = `/me/reservations/${(input as Commands["cancelReservation"]).id}/cancel`;
         body = undefined;
         break;
-      case "bookmark": {
-        const p = input as Commands["bookmark"];
-        path = `/me/registrations/${p.registrationId}/bookmarks/${p.sessionId}`;
-        method = p.remove ? "DELETE" : "PUT";
-        body = undefined;
-        break;
-      }
       case "checkIn": {
         const p = input as Commands["checkIn"];
         path =
@@ -515,11 +524,17 @@ export function createHttpApi(): Api {
         body = { code: p.code };
         break;
       }
-      case "readNotice":
-        path = "/me/notifications/" + (input as Commands["readNotice"]).id;
-        method = "PATCH";
-        body = { read: true };
-        break;
+      case "changeSubscription": {
+        const p = input as Commands["changeSubscription"];
+        return request(
+          "/me/subscriptions/" + p.eventId,
+          p.remove ? "DELETE" : "PUT",
+        );
+      }
+      case "readNotices":
+        return request("/me/notifications/read", "PATCH", input);
+      case "readAllNotices":
+        return request("/me/notifications/read-all", "PATCH");
       default:
         throw new ApiError(
           "UNSUPPORTED",

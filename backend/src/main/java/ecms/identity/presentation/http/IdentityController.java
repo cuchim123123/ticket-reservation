@@ -6,8 +6,11 @@ import ecms.identity.application.queries.currentuser.CurrentUserQuery;
 import ecms.identity.application.queries.currentuser.CurrentUserQueryHandler;
 import ecms.identity.application.readmodel.UserView;
 import ecms.infrastructure.web.WebInput;
+import ecms.shared.BusinessFailure;
 import jakarta.servlet.http.*;
 import java.util.*;
+import org.springframework.boot.availability.ApplicationAvailability;
+import org.springframework.boot.availability.ReadinessState;
 import org.springframework.http.*;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -19,6 +22,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/v1")
 public class IdentityController {
+  private final ApplicationAvailability availability;
   private final LoginHandler login;
   private final CurrentUserQueryHandler currentUser;
   private final HttpSessionSecurityContextRepository contexts;
@@ -28,17 +32,23 @@ public class IdentityController {
       LoginHandler login,
       CurrentUserQueryHandler currentUser,
       HttpSessionSecurityContextRepository contexts,
-      HttpSessionCsrfTokenRepository csrf) {
+      HttpSessionCsrfTokenRepository csrf,
+      ApplicationAvailability availability) {
     this.login = login;
     this.currentUser = currentUser;
     this.contexts = contexts;
     this.csrf = csrf;
+    this.availability = availability;
   }
 
   public record Login(String email, String password) {}
 
   @GetMapping("/auth/csrf")
   public Map<String, Object> csrf(CsrfToken token) {
+    BusinessFailure.require(
+        availability.getReadinessState() == ReadinessState.ACCEPTING_TRAFFIC,
+        "TEMPORARILY_UNAVAILABLE",
+        "ECMS is starting. Try again shortly.");
     return Map.of("token", token.getToken(), "headerName", token.getHeaderName());
   }
 

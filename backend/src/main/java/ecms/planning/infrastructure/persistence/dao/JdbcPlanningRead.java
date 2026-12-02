@@ -5,7 +5,6 @@ import ecms.infrastructure.ProjectionSql;
 import ecms.planning.application.ports.dao.CatalogueDao;
 import ecms.planning.application.ports.dao.ProgrammeDao;
 import ecms.planning.application.readmodel.EventDataView;
-import ecms.planning.application.readmodel.EventSummaryView;
 import ecms.planning.application.readmodel.OwnerSessionView;
 import ecms.planning.application.readmodel.RoomView;
 import ecms.planning.application.readmodel.SpeakerView;
@@ -15,6 +14,7 @@ import ecms.planning.application.readmodel.WorkspaceView;
 import ecms.planning.domain.policies.EventAvailability;
 import ecms.shared.BusinessFailure;
 import ecms.shared.EventStatus;
+import ecms.shared.EventSummaryView;
 import ecms.shared.Page;
 import ecms.shared.Principal;
 import ecms.shared.ReadOptions;
@@ -37,6 +37,9 @@ public final class JdbcPlanningRead implements CatalogueDao, ProgrammeDao {
     this.clock = clock;
   }
 
+  private static final String FOLLOWING =
+      "exists (select 1 from event_subscriptions f where f.event_id=e.id and f.user_id=?)";
+
   private record Scope(String predicate, List<Object> arguments) {}
 
   private Scope scope(Principal p, String audience) {
@@ -51,17 +54,35 @@ public final class JdbcPlanningRead implements CatalogueDao, ProgrammeDao {
             "exists(select 1 from event_staff_assignments a where a.event_id=e.id and a.user_id=?)",
             List.of(p.id()));
       }
-      default -> new Scope("status in ('PUBLISHED','ONGOING','COMPLETED')", List.of());
+      case "subscribed" -> {
+        sql.role(p, Set.of("ATTENDEE"));
+        yield new Scope("e.published_at is not null and " + FOLLOWING, List.of(p.id()));
+      }
+      case "public-detail", "summary" ->
+          p == null
+              ? new Scope("e.status in ('PUBLISHED','ONGOING','COMPLETED')", List.of())
+              : new Scope(
+                  "(e.status in ('PUBLISHED','ONGOING','COMPLETED') or (e.status='CANCELLED' and"
+                      + " e.published_at is not null and ("
+                      + FOLLOWING
+                      + " or exists (select 1 from notifications n where n.event_id=e.id and"
+                      + " n.user_id=? and n.type='EVENT_CANCELLED') or exists (select 1 from"
+                      + " event_registrations r where r.event_id=e.id and r.attendee_id=?))))",
+                  List.of(p.id(), p.id(), p.id()));
+      default -> new Scope("e.status in ('PUBLISHED','ONGOING','COMPLETED')", List.of());
     };
   }
 
   private Map<String, Object> event(Principal p, String audience, UUID eid) {
     var scope = scope(p, audience);
     var arguments = new ArrayList<Object>();
+    arguments.add(p == null ? null : p.id());
     arguments.add(eid);
     arguments.addAll(scope.arguments());
     return sql.one(
-        "select"
+        "select "
+            + FOLLOWING
+            + " as subscribed,"
             + " e.id,e.organizer_id,e.title,e.description,e.type,e.timezone,e.starts_at,e.ends_at,e.capacity,e.registration_opens_at,e.registration_closes_at,e.cancellation_deadline,e.status,e.published_at,(select"
             + " revision from event_covers where event_id=e.id) as cover_key,(select count(*) from"
             + " event_registrations r where r.event_id=e.id and r.status='CONFIRMED') as"
@@ -91,9 +112,14 @@ public final class JdbcPlanningRead implements CatalogueDao, ProgrammeDao {
                   : (space.equals("full")
                       ? " where confirmed_count>=capacity"
                       : " where confirmed_count<capacity");
+          var arguments = new ArrayList<Object>();
+          arguments.add(p == null ? null : p.id());
+          arguments.addAll(criteria.arguments());
           var page =
               sql.page(
-                  "select * from (select"
+                  "select * from (select "
+                      + FOLLOWING
+                      + " as subscribed,"
                       + " e.id,e.organizer_id,e.title,e.description,e.type,e.timezone,e.starts_at,e.ends_at,e.capacity,e.registration_opens_at,e.registration_closes_at,e.cancellation_deadline,e.status,e.published_at,(select"
                       + " revision from event_covers where event_id=e.id) as cover_key,(select"
                       + " count(*) from event_registrations r where r.event_id=e.id and"
@@ -104,7 +130,7 @@ public final class JdbcPlanningRead implements CatalogueDao, ProgrammeDao {
                       + criteria.predicate()
                       + ") events_with_capacity"
                       + capacity,
-                  criteria.arguments(),
+                  arguments,
                   new ReadOptions(o.page(), o.pageSize(), o.sort(), filters),
                   Map.of(
                       "startsAt",
@@ -419,8 +445,8 @@ public final class JdbcPlanningRead implements CatalogueDao, ProgrammeDao {
     return projections.one(loadCatalogueItem(actor, "speakers", speakerId), SpeakerView.class);
   }
 
-  public Page<EventSummaryView> browseEvents(ReadOptions options) {
-    return projections.page(loadEvents(null, "public", options), EventSummaryView.class);
+  public Page<EventSummaryView> browseEvents(Principal viewer, ReadOptions options) {
+    return projections.page(loadEvents(viewer, "public", options), EventSummaryView.class);
   }
 
   public Page<EventSummaryView> ownedEvents(Principal actor, ReadOptions options) {
@@ -431,12 +457,16 @@ public final class JdbcPlanningRead implements CatalogueDao, ProgrammeDao {
     return projections.page(loadEvents(actor, "desk", options), EventSummaryView.class);
   }
 
-  public EventSummaryView publicEvent(UUID eid) {
-    return projections.one(loadDetail(null, "summary", eid), EventSummaryView.class);
+  public Page<EventSummaryView> subscribedEvents(Principal actor, ReadOptions options) {
+    return projections.page(loadEvents(actor, "subscribed", options), EventSummaryView.class);
   }
 
-  public EventDataView publicAgenda(UUID eid) {
-    return projections.one(loadDetail(null, "public", eid), EventDataView.class);
+  public EventSummaryView publicEvent(Principal viewer, UUID eid) {
+    return projections.one(loadDetail(viewer, "summary", eid), EventSummaryView.class);
+  }
+
+  public EventDataView publicAgenda(Principal viewer, UUID eid) {
+    return projections.one(loadDetail(viewer, "public-detail", eid), EventDataView.class);
   }
 
   public WorkspaceView eventWorkspace(Principal actor, UUID eid) {

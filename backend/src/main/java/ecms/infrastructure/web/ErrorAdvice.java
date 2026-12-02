@@ -56,6 +56,12 @@ public class ErrorAdvice {
                     : "This record conflicts with existing data."));
   }
 
+  @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
+  ResponseEntity<?> uploadSize(Exception e) {
+    return ResponseEntity.unprocessableEntity()
+        .body(body("INVALID_INPUT", "Choose an image up to 4 MiB."));
+  }
+
   @ExceptionHandler({
     org.springframework.http.converter.HttpMessageNotReadableException.class,
     org.springframework.web.method.annotation.MethodArgumentTypeMismatchException.class,
@@ -75,6 +81,12 @@ public class ErrorAdvice {
   @ExceptionHandler(org.springframework.web.servlet.resource.NoResourceFoundException.class)
   ResponseEntity<?> missing(Exception e) {
     return ResponseEntity.status(404).body(body("NOT_FOUND", "This resource is unavailable."));
+  }
+
+  @ExceptionHandler(
+      org.springframework.web.context.request.async.AsyncRequestNotUsableException.class)
+  void disconnectedStream() {
+    // The response is no longer writable after an SSE client disconnects.
   }
 
   @ExceptionHandler(Exception.class)

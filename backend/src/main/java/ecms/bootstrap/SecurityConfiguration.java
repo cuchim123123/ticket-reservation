@@ -64,6 +64,8 @@ public class SecurityConfiguration {
                     "/api/v1/speakers",
                     "/api/v1/speakers/**")
                 .hasRole("ORGANIZER")
+                .requestMatchers("/api/v1/me/notifications", "/api/v1/me/notifications/**")
+                .authenticated()
                 .requestMatchers("/api/v1/me/**")
                 .hasRole("ATTENDEE")
                 .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/v1/operations/**")

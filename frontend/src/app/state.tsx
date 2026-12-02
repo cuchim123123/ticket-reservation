@@ -16,6 +16,8 @@ import type {
 import { ApiError, type User } from "../api/contracts/types";
 import { ErrorMessage } from "../shared/ui";
 import { api, subscribe } from "../api/client";
+const ACTION_TOAST_MS = 5000;
+
 const AppContext = createContext<{
   user: User | null;
   announce: (message: string) => void;
@@ -45,7 +47,7 @@ export function StateProvider({ children }: { children: ReactNode }) {
   );
   useEffect(() => {
     if (!message) return;
-    const t = setTimeout(() => setMessage(""), 5000);
+    const t = setTimeout(() => setMessage(""), ACTION_TOAST_MS);
     return () => clearTimeout(t);
   }, [message]);
   if (me.isPending)
@@ -92,7 +94,8 @@ export function useRead<K extends keyof Reads>(
         scope?.id === params.id &&
         scope?.kind === params.kind &&
         scope?.audience === params.audience &&
-        scope?.sessionId === params.sessionId
+        scope?.sessionId === params.sessionId &&
+        scope?.history === params.history
         ? previous
         : undefined;
     },

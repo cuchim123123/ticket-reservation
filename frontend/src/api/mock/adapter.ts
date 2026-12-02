@@ -17,7 +17,6 @@ import {
   owner,
   editable,
   futureSession,
-  notifyEvent,
 } from "./rules";
 import * as management from "./management";
 import * as participation from "./participation";
@@ -221,14 +220,6 @@ export function createMockApi(
           ensure(x.eventId === e.id, "NOT_FOUND", "Session unavailable.", 404);
           editable(e, s.meta.now);
           futureSession(x, s.meta.now);
-          if (x.publicAt)
-            notifyEvent(
-              s,
-              e,
-              "Session cancelled",
-              `${x.title} is cancelled. Related reservations are cancelled.`,
-              x.id,
-            );
           cancelSession(s, x);
           value = { id: x.id };
           break;
@@ -259,15 +250,45 @@ export function createMockApi(
             (input as Commands["cancelReservation"]).id,
           );
           break;
-        case "bookmark": {
-          const p = input as Commands["bookmark"];
-          value = participation.bookmark(
-            s,
-            user,
-            p.registrationId,
-            p.sessionId,
-            p.remove,
+        case "changeSubscription": {
+          const p = input as Commands["changeSubscription"];
+          ensure(
+            user?.role === "ATTENDEE",
+            "FORBIDDEN",
+            "Attendee access required.",
+            403,
           );
+          const event = find(s.events, p.eventId);
+          s.subscriptions ??= [];
+          const exists = s.subscriptions.some(
+            (x) => x.userId === user.id && x.eventId === p.eventId,
+          );
+          if (p.remove)
+            s.subscriptions = s.subscriptions.filter(
+              (x) => x.userId !== user.id || x.eventId !== p.eventId,
+            );
+          else if (!exists) {
+            ensure(
+              ["PUBLISHED", "ONGOING", "COMPLETED"].includes(event.status),
+              "NOT_FOUND",
+              "This event is unavailable.",
+              404,
+            );
+            s.subscriptions.push({ userId: user.id, eventId: p.eventId });
+          }
+          value = null;
+          break;
+        }
+        case "readNotices":
+        case "readAllNotices": {
+          const ids =
+            key === "readNotices"
+              ? (input as Commands["readNotices"]).ids
+              : null;
+          for (const notice of s.notices)
+            if (notice.userId === user?.id && (!ids || ids.includes(notice.id)))
+              notice.readAt ??= s.meta.now;
+          value = null;
           break;
         }
         case "checkIn": {
@@ -279,24 +300,6 @@ export function createMockApi(
             p.sessionId,
             p.code,
           );
-          break;
-        }
-        case "readNotice": {
-          ensure(
-            user?.role === "ATTENDEE",
-            "FORBIDDEN",
-            "Sign in as an attendee.",
-            403,
-          );
-          const n = find(s.notices, (input as Commands["readNotice"]).id);
-          ensure(
-            n.userId === user.id,
-            "NOT_FOUND",
-            "Notification unavailable.",
-            404,
-          );
-          n.readAt ??= s.meta.now;
-          value = { id: n.id };
           break;
         }
         default:

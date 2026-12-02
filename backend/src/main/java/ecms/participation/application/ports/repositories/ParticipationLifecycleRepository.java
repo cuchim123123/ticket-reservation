@@ -8,7 +8,5 @@ public interface ParticipationLifecycleRepository {
 
   void cancelSession(UUID sid, Instant now);
 
-  void noticeEvent(UUID eid, UUID sid, String type, String title, String message, Instant now);
-
   boolean activeReferences(UUID user);
 }

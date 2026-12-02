@@ -1,10 +1,12 @@
 package ecms.planning.presentation.http.queries;
 
+import ecms.infrastructure.web.WebInput;
 import ecms.planning.application.queries.publicevent.PublicEventQuery;
 import ecms.planning.application.queries.publicevent.PublicEventQueryHandler;
-import ecms.planning.application.readmodel.EventSummaryView;
+import ecms.shared.EventSummaryView;
 import java.util.UUID;
 import org.springframework.http.*;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -17,7 +19,7 @@ public class PublicEventController {
   }
 
   @GetMapping("/events/{eid}")
-  public EventSummaryView execute(@PathVariable UUID eid) {
-    return handler.execute(new PublicEventQuery(eid));
+  public EventSummaryView execute(Authentication auth, @PathVariable UUID eid) {
+    return handler.execute(new PublicEventQuery(WebInput.principal(auth), eid));
   }
 }
