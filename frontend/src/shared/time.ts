@@ -81,7 +81,7 @@ export function time(instant: string | null, zone = defaultZone) {
     : "Unscheduled";
 }
 export const overlap = (a: string, b: string, c: string, d: string) =>
-  a < d && c < b;
+  Date.parse(a) < Date.parse(d) && Date.parse(c) < Date.parse(b);
 export const day = (instant: string, zone = defaultZone) =>
   localInput(instant, zone).slice(0, 10);
 export const pretty = (value: string) =>

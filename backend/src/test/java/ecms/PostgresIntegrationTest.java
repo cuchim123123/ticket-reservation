@@ -21,6 +21,7 @@ import ecms.participation.application.commands.checkinevent.CheckInEventCommand;
 import ecms.participation.application.commands.checkinevent.CheckInEventHandler;
 import ecms.participation.application.commands.checkinsession.CheckInSessionCommand;
 import ecms.participation.application.commands.checkinsession.CheckInSessionHandler;
+import ecms.participation.application.commands.joinsessionwaitlist.JoinSessionWaitlistCommand;
 import ecms.participation.application.commands.registerforevent.RegisterForEventCommand;
 import ecms.participation.application.commands.registerforevent.RegisterForEventHandler;
 import ecms.participation.application.commands.reservesession.ReserveSessionCommand;
@@ -67,6 +68,8 @@ import java.util.*;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.*;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
@@ -459,6 +462,122 @@ class PostgresIntegrationTest {
             () -> reserveSessionHandler.execute(new ReserveSessionCommand(p(6), id(101), id(203))));
     assertTrue(outcomes.contains("OK"));
     assertTrue(outcomes.contains("PERSONAL_SCHEDULE_CONFLICT"));
+  }
+
+  private UUID publishSecondEvent(String start) {
+    var session =
+        createSessionHandler.execute(
+            new CreateSessionCommand(
+                p(3), id(103), new SessionDetails("Second workshop", "", "RESERVATION_REQUIRED", 1)));
+    scheduleSessionHandler.execute(
+        new ScheduleSessionCommand(
+            p(3),
+            id(103),
+            session,
+            new Allocation(
+                id(21),
+                Instant.parse(start),
+                Instant.parse("2026-12-03T05:00:00Z"),
+                Instant.parse("2026-11-29T02:00:00Z"),
+                Instant.parse(start))));
+    publishEventHandler.execute(new PublishEventCommand(p(3), id(103)));
+    return session;
+  }
+
+  @Test
+  void overlappingEventRegistrationReturnsWarningsAndKeepsBothPlaces() {
+    published();
+    publishSecondEvent("2026-12-03T03:00:00Z");
+    var first = registerForEventHandler.execute(new RegisterForEventCommand(p(6), id(101)));
+    var second = registerForEventHandler.execute(new RegisterForEventCommand(p(6), id(103)));
+    assertTrue(first.conflicts().isEmpty());
+    assertEquals(second.id(), store.parent(id(103), id(6)).id());
+    assertEquals(first.id(), store.parent(id(101), id(6)).id());
+    assertEquals(1, second.conflicts().size());
+    var conflict = second.conflicts().getFirst();
+    assertEquals(id(101), conflict.id());
+    assertEquals("Community Data Forum", conflict.title());
+    assertEquals(Instant.parse("2026-12-03T02:00:00Z"), conflict.startsAt());
+    assertEquals(Instant.parse("2026-12-03T09:00:00Z"), conflict.endsAt());
+    assertEquals("Asia/Ho_Chi_Minh", conflict.timezone());
+
+    var cancelled = registerForEventHandler.execute(new RegisterForEventCommand(p(7), id(101)));
+    cancelRegistrationHandler.execute(new CancelRegistrationCommand(p(7), cancelled.id()));
+    assertTrue(
+        registerForEventHandler
+            .execute(new RegisterForEventCommand(p(7), id(103)))
+            .conflicts()
+            .isEmpty());
+  }
+
+  @Test
+  void overlappingSessionAcrossEventsBlocksReservationAndWaitlist() {
+    published();
+    var session = publishSecondEvent("2026-12-03T03:00:00Z");
+    registerForEventHandler.execute(new RegisterForEventCommand(p(6), id(101)));
+    registerForEventHandler.execute(new RegisterForEventCommand(p(6), id(103)));
+    registerForEventHandler.execute(new RegisterForEventCommand(p(7), id(103)));
+    var existing =
+        reserveSessionHandler.execute(new ReserveSessionCommand(p(6), id(101), id(203)));
+    var conflicting = new ReserveSessionCommand(p(6), id(103), session);
+    assertEquals("PERSONAL_SCHEDULE_CONFLICT", code(() -> reserveSessionHandler.execute(conflicting)));
+    reserveSessionHandler.execute(new ReserveSessionCommand(p(7), id(103), session));
+    var wait = new JoinSessionWaitlistCommand(p(6), id(103), session);
+    assertEquals("PERSONAL_SCHEDULE_CONFLICT", code(() -> joinSessionWaitlist.execute(wait)));
+    assertFalse(waitlists.contains(id(103), session, id(6)));
+    cancelReservationHandler.execute(new CancelReservationCommand(p(6), existing));
+    joinSessionWaitlist.execute(wait);
+    assertTrue(waitlists.contains(id(103), session, id(6)));
+  }
+
+  @Test
+  void concurrentReservationsForDifferentEventsShareAttendeeLock() throws Exception {
+    published();
+    var session = publishSecondEvent("2026-12-03T03:00:00Z");
+    registerForEventHandler.execute(new RegisterForEventCommand(p(6), id(101)));
+    registerForEventHandler.execute(new RegisterForEventCommand(p(6), id(103)));
+    var outcomes =
+        race(
+            () -> reserveSessionHandler.execute(new ReserveSessionCommand(p(6), id(101), id(203))),
+            () -> reserveSessionHandler.execute(new ReserveSessionCommand(p(6), id(103), session)));
+    assertEquals(Set.of("OK", "PERSONAL_SCHEDULE_CONFLICT"), new HashSet<>(outcomes));
+    assertEquals(1, store.reservations(id(203)) + store.reservations(session));
+  }
+
+  @Test
+  void adjacentSessionsAcrossEventsAreAllowed() {
+    published();
+    var session = publishSecondEvent("2026-12-03T04:00:00Z");
+    registerForEventHandler.execute(new RegisterForEventCommand(p(6), id(101)));
+    registerForEventHandler.execute(new RegisterForEventCommand(p(6), id(103)));
+    reserveSessionHandler.execute(new ReserveSessionCommand(p(6), id(101), id(203)));
+    reserveSessionHandler.execute(new ReserveSessionCommand(p(6), id(103), session));
+    assertEquals(2, store.reservations(id(203)) + store.reservations(session));
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"registration", "reservation", "session"})
+  void cancelledRecordsDoNotContributeToOverlap(String cancelled) {
+    published();
+    var session = publishSecondEvent("2026-12-03T03:00:00Z");
+    var parent = registerForEventHandler.execute(new RegisterForEventCommand(p(6), id(101)));
+    registerForEventHandler.execute(new RegisterForEventCommand(p(6), id(103)));
+    var reserved = reserveSessionHandler.execute(new ReserveSessionCommand(p(6), id(101), id(203)));
+    // Isolate each predicate independently of the normal cancellation cascades.
+    switch (cancelled) {
+      case "registration" ->
+          jdbc.update(
+              "update event_registrations set status='CANCELLED',cancelled_at=registered_at where id=?",
+              parent.id());
+      case "reservation" ->
+          jdbc.update(
+              "update session_reservations set status='CANCELLED',cancelled_at=reserved_at where id=?",
+              reserved);
+      case "session" -> jdbc.update("update sessions set status='CANCELLED' where id=?", id(203));
+      default -> throw new AssertionError(cancelled);
+    }
+    reserveSessionHandler.execute(new ReserveSessionCommand(p(6), id(103), session));
+    assertEquals(1, store.reservations(session));
   }
 
   @Test

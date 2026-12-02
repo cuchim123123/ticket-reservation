@@ -20,7 +20,7 @@ The original grouped BR ranges are expanded below with stable individual assignm
 | BR-12 | Check old and new allocation, including existing speakers, when changing time, room or speaker set. Scheduled private drafts consume resources. |
 | BR-13 | New allocations require active room, venue and speakers. Speaker set may be empty. |
 | BR-14 | Reject resource edits invalidating allocations with end > now. Venue deactivation requires zero active rooms. |
-| BR-15 | Registration is automatic and free for an active attendee. |
+| BR-15 | Registration is automatic and free for an active attendee. Warn about time overlaps with the attendee’s other confirmed event registrations and allow registration to proceed. |
 | BR-16 | Require event registration open ≤ now < close ≤ event start. |
 | BR-17 | At most one confirmed registration per attendee per event. |
 | BR-18 | Confirmed registrations including checked-in participants consume capacity. |
@@ -30,7 +30,7 @@ The original grouped BR ranges are expanded below with stable individual assignm
 | BR-22 | Only publicly scheduled RESERVATION_REQUIRED sessions accept bookings. |
 | BR-23 | Confirmed reservations, including checked-in, cannot exceed session capacity. |
 | BR-24 | At most one confirmed reservation per registration and session. |
-| BR-25 | Reject overlapping confirmed reservations for the same attendee in the same event. |
+| BR-25 | Reject reservation and session waitlist requests that overlap a confirmed reservation on any confirmed registration of the attendee. Consider scheduled sessions across events. Adjacent intervals are allowed. |
 | BR-26 | Cancelling a confirmed reservation releases capacity. Require now < session start and no session attendance for owner cancellation. |
 | BR-27 | Bookmarks and reservations are independent. Overlapping bookmarks allowed. Reservation cancellation removes only derived agenda membership. |
 | BR-28 | Booking requires PUBLISHED/ONGOING, now before session start and open ≤ now < close ≤ session start. |
@@ -132,12 +132,14 @@ For every command, a failed attempt leaves the durable business state unchanged,
 1. Select event.
 2. Check publication and open window.
 3. Check duplicate and confirmed capacity.
-4. Create confirmed registration with fresh opaque code and confirmation notice.
-5. Return registration ID and code to owner.
+4. Find other confirmed registrations whose non-cancelled events overlap.
+5. Create the confirmed registration with a fresh opaque code and clear the attendee’s waits for the event.
+6. Return the registration ID, private code and any advisory conflicts with event names and times. Show overlaps on the attendee’s personal calendar while both registrations are confirmed.
 
 **Alternatives.** A1: After valid cancellation, issue new ID and code if still eligible.  
-**Exceptions.** E1: Closed, duplicate or full blocks creation. E2: Notification persistence failure rolls back registration.  
-**Trace.** FR 12,22 · BR 04,15–18,41,43 · TC 12,22; IT01,06,21 · OpenAPI `registerForEvent` · SD-05, SSD-05.
+**Exceptions.** E1: Closed, duplicate or full blocks creation. E2: Persistence failure rolls back registration.
+
+**Trace.** FR 12,16 · BR 04,15–18,43 · TC 12,16 · IT01,06,21 · OpenAPI `registerForEvent` · SD-05, SSD-05.
 
 ### UC-06 · Reserve session
 
@@ -148,13 +150,14 @@ For every command, a failed attempt leaves the durable business state unchanged,
 
 1. Select future session.
 2. Check publication, mode and reservation window.
-3. Check duplicate, confirmed capacity and personal overlap.
-4. Confirm reservation and persist notice.
+3. Check duplicate, attendee-wide personal overlap and confirmed capacity.
+4. Confirm the reservation and clear the attendee’s wait for that session.
 5. Expose booking in reservations and derived agenda.
 
 **Alternatives.** A1: Ongoing event permits booking a later session. A2: Adjacent reservations are valid.  
-**Exceptions.** E1: OPEN or missing parent denies admission. E2: Full, duplicate, overlapping or closed request consumes no seat.  
-**Trace.** FR 14,16,22 · BR 21–28,40,41 · TC 14,16,22; IT02,03,15 · OpenAPI `reserveSession` · SD-06, SSD-06.
+**Exceptions.** E1: OPEN or missing parent denies admission. E2: Full, duplicate, overlapping or closed request consumes no seat. E3: Overlap returns `PERSONAL_SCHEDULE_CONFLICT` for both reservation and session waitlist requests.
+
+**Trace.** FR 14,16,21 · BR 21–28,40 · TC 14,16,21 · IT02,03,15 · OpenAPI `reserveSession`, `joinSessionWaitlist` · SD-06, SSD-06.
 
 ### UC-07 · Cancel event registration
 

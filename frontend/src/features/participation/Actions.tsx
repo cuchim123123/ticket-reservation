@@ -3,11 +3,17 @@ import { Link } from "react-router-dom";
 import { Ticket } from "lucide-react";
 import { ApiError } from "../../api/contracts/types";
 import type { Event, Session, Venue } from "../../api/contracts/types";
+import type { CommandResults } from "../../api/contracts/api";
 import { useAction, useRead } from "../../app/state";
 import { Confirm, ErrorMessage, Modal } from "../../shared/ui";
 import { date, time } from "../../shared/time";
 import { RegistrationPass } from "./RegistrationPass";
 import { WaitlistControl } from "./Waitlist";
+import {
+  confirmedEvents,
+  EventScheduleWarning,
+  overlappingEvents,
+} from "./EventScheduleWarning";
 
 export function EventParticipation({
   event,
@@ -21,10 +27,8 @@ export function EventParticipation({
   const my = useRead("my"),
     meta = useRead("meta"),
     action = useAction("register", "");
-  const [confirmation, setConfirmation] = useState<{
-    id: string;
-    code: string;
-  }>();
+  const [confirmation, setConfirmation] =
+    useState<CommandResults["register"]>();
   const parent = my.data?.registrations.find(
     (r) => r.eventId === event.id && r.status === "CONFIRMED",
   );
@@ -39,6 +43,9 @@ export function EventParticipation({
   const full = confirmed !== undefined && confirmed >= event.capacity;
   const justFilled =
     action.error instanceof ApiError && action.error.code === "EVENT_FULL";
+  const conflicts = my.data
+    ? overlappingEvents(event, confirmedEvents(my.data))
+    : [];
   return (
     <>
       <div className="registration-strip">
@@ -100,11 +107,18 @@ export function EventParticipation({
         )}
       </div>
       <ErrorMessage error={action.error ?? my.error} />
+      {!confirmation && (parent || (open && !full && !justFilled)) && (
+        <EventScheduleWarning event={event} conflicts={conflicts} />
+      )}
       {confirmation && (
         <Modal
           title="Registration confirmed"
           close={() => setConfirmation(undefined)}
         >
+          <EventScheduleWarning
+            event={event}
+            conflicts={confirmation.conflicts}
+          />
           <RegistrationPass
             event={event}
             venues={venues}

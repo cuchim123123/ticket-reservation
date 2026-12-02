@@ -1,6 +1,8 @@
 package ecms.participation.application.ports.repositories;
 
+import ecms.participation.application.model.EventScheduleConflict;
 import ecms.participation.domain.entities.Registration;
+import java.time.Instant;
 import java.util.*;
 
 public interface RegistrationRepository {
@@ -11,6 +13,9 @@ public interface RegistrationRepository {
   Registration byCode(UUID eid, String code);
 
   int registrations(UUID eid);
+
+  List<EventScheduleConflict> overlappingEvents(
+      UUID attendeeId, UUID eventId, Instant start, Instant end);
 
   boolean insertIfCodeAvailable(Registration registration);
 

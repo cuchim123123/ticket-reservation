@@ -24,6 +24,11 @@ import {
 } from "../calendar/Calendar";
 import { EventCover } from "../events/EventCover";
 import { WaitlistControl } from "../participation/Waitlist";
+import {
+  confirmedEvents,
+  EventScheduleWarning,
+  overlappingEvents,
+} from "../participation/EventScheduleWarning";
 import { date, time } from "../../shared/time";
 
 export function ProfilePage() {
@@ -204,6 +209,7 @@ function AttendeeDetails({ data, now }: { data: MyData; now: string }) {
     (r) => r.status === "CONFIRMED",
   );
   const active = new Set(registrations.map((r) => r.id));
+  const registeredEvents = confirmedEvents(data);
   const entries: CalendarItem[] = registrations.flatMap((r) => {
     const e = events.get(r.eventId);
     return e
@@ -323,6 +329,16 @@ function AttendeeDetails({ data, now }: { data: MyData; now: string }) {
     <>
       <section className="profile-section">
         <h2>Personal calendar</h2>
+        {registeredEvents.map((event, index) => (
+          <EventScheduleWarning
+            key={event.id}
+            event={event}
+            conflicts={overlappingEvents(
+              event,
+              registeredEvents.slice(index + 1),
+            )}
+          />
+        ))}
         <PersonalCalendar now={now} items={entries} />
       </section>
       <section className="profile-section">

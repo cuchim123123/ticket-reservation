@@ -25,6 +25,8 @@ H -> R : registrations(eventId)
 break confirmed count at capacity
   H --> C : EVENT_FULL
 end
+H -> R : overlappingEvents(attendee, eventId, start, end)
+R --> H : Conflicting event titles and times
 loop until inserted, up to eight attempts
   H -> D : confirm(eventId, attendee, next code, now)
   H -> R : insertIfCodeAvailable(registration)
@@ -34,5 +36,5 @@ break all codes collided
 end
 H -> W : clearForAttendee(eventId, attendee)
 end
-H --> C : RegistrationCreated(id, code)
+H --> C : RegistrationCreated(id, code, conflicts)
 @enduml

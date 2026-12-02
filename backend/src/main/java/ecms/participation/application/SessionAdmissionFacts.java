@@ -41,7 +41,7 @@ public final class SessionAdmissionFacts {
             session.capacity(),
             parent != null
                 && session.start() != null
-                && reservations.overlaps(parent.id(), session.start(), session.end()),
+                && reservations.overlaps(attendee, session.start(), session.end()),
             now);
     return new Admission(parent, context);
   }

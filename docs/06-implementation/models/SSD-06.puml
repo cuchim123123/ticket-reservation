@@ -13,7 +13,9 @@ alt eligible and available
   S --> A : Confirmed reservation ID
 else inaccessible, open admission or booking ineligible
   S --> A : Explain rejection
-else full, duplicate or overlapping reservation
+else overlaps a confirmed session reservation at any event
+  S --> A : Explain personal schedule conflict
+else full or duplicate
   S --> A : Explain booking conflict
 end
 @enduml

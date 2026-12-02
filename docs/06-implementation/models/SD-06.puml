@@ -18,9 +18,12 @@ participant "Waitlist\nRepository" as W
 C -> H : execute(command)
 group TransactionRunner.required · commit on success, roll back on exception
 H -> A : requireRole(actor, ATTENDEE)
+note right of A : Lock attendee row until commit.
 H -> F : lockEvent(eventId)
 H -> F : session(eventId, sessionId)
 H -> Q : read(event, session, attendee, now)
+Q -> V : overlaps(attendeeId, start, end)
+V --> Q : Confirmed overlap across events
 Q --> H : parent registration and admission context
 break OPEN
   H -> P : Open.evaluate(context)
@@ -28,6 +31,10 @@ break OPEN
   H --> C : rejection
 end
   H -> P : Reserved.evaluate(context)
+  break overlapping confirmed reservation
+    P --> H : PERSONAL_SCHEDULE_CONFLICT
+    H --> C : rejection
+  end
   H -> D : confirm(eventId, registrationId, sessionId, now)
   H -> V : save(reservation)
   H -> W : leave(eventId, sessionId, attendee)

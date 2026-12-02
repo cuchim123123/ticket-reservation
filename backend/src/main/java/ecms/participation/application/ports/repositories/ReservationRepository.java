@@ -13,7 +13,7 @@ public interface ReservationRepository {
 
   boolean history(UUID sid);
 
-  boolean overlaps(UUID registration, Instant start, Instant end);
+  boolean overlaps(UUID attendeeId, Instant start, Instant end);
 
   void save(Reservation reservation);
 

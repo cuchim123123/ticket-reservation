@@ -1,12 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createHttpApi } from "../../src/api/http/adapter";
+import openapi from "../../../docs/06-implementation/openapi.json";
 afterEach(() => vi.unstubAllGlobals());
 const response = (data: unknown, status = 200) =>
   new Response(JSON.stringify(data), {
     status,
     headers: {
       "Content-Type": "application/json",
-      "X-ECMS-Contract-Version": "1.4.0",
+      "X-ECMS-Contract-Version": openapi.info.version,
     },
   });
 const user = {
@@ -25,7 +26,11 @@ describe("HTTP adapter boundary", () => {
       )
       .mockResolvedValueOnce(
         response(
-          { id: "00000000-0000-4000-8000-000000000001", code: "ABC" },
+          {
+            id: "00000000-0000-4000-8000-000000000001",
+            code: "ABC",
+            conflicts: [],
+          },
           201,
         ),
       );

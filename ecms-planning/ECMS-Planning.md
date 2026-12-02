@@ -24,16 +24,16 @@ Out of scope: payments, ticket sales, seat maps, multiple tenants, live streamin
 | FR-09 | Publish event | Organizer | Must |
 | FR-10 | Cancel events and sessions | Organizer | Must |
 | FR-11 | Browse published events and agenda | Attendee | Must |
-| FR-12 | Register for event | Attendee | Must |
+| FR-12 | Register for event with advisory warnings for overlapping confirmed event registrations | Attendee | Must |
 | FR-13 | Cancel event registration | Attendee | Must |
-| FR-14 | Reserve restricted session | Attendee | Must |
+| FR-14 | Reserve restricted session with attendee-wide conflict prevention | Attendee | Must |
 | FR-15 | Cancel session reservation | Attendee | Must |
 | FR-16 | Bookmark sessions and view personal agenda | Attendee | Should (target after Must) |
 | FR-17 | View/search participant and reservation lists | Organizer, assigned Staff | Must |
 | FR-18 | Event check-in | Assigned Staff | Must |
 | FR-19 | Reserved session check-in | Assigned Staff | Must |
 | FR-20 | Start/complete events and view reports | Organizer | Must |
-| FR-21 | Event waiting list | Attendee | Could (deferred, not in release) |
+| FR-21 | Event and session waitlists with attendee-wide conflict checks for session eligibility | Attendee | Could |
 | FR-22 | In-app notifications | Attendee | Should (target after Must) |
 | FR-23 | Assign/remove event staff | Organizer | Must |
 
@@ -41,7 +41,7 @@ Business rules (BR IDs from prior baseline):
 - BR-01–06: event start < end; publication requires current time before event start, mandatory fields, valid registration/cancellation windows and at least one noncancelled session; all noncancelled sessions must be scheduled and valid. Terminal events reject new registration. Cancellation invalidates active registrations and reservations without deleting history. Owner-only management.
 - BR-07–14: session within event interval; no room or speaker overlap across events, including scheduled drafts; session capacity <= room capacity; adjacent half-open intervals are allowed; resource changes revalidate constraints; inactive resources cannot be newly allocated; ongoing/future allocations prevent deactivation or capacity reduction that would invalidate them. A session has exactly one room when scheduled and zero or more speakers (not all sessions are presentations).
 - BR-15–20: event registration is automatic, free, public to authenticated attendees during the event registration window; unique confirmed registration per attendee/event; confirmed count <= event capacity; user cancellation before configured deadline and before event check-in; dependent active session reservations cancelled in same transaction.
-- BR-21–28: confirmed event registration required; only RESERVATION_REQUIRED sessions accept reservations; enforce capacity, unique active reservation and no overlaps with other active reserved sessions in same event; cancellation releases capacity; bookmarks have no admission effect; reservation window is valid, ends no later than session start. User session cancellation before session start and before session attendance. Reservations can be made during an ongoing event while the selected session has not started.
+- BR-21–28: require a confirmed event registration and a reservation-required session. Enforce capacity, unique active reservation and no overlap with a confirmed session reservation across the attendee’s confirmed registrations. Session waitlist admission uses the same overlap rule. Adjacent sessions are allowed. Cancellation releases capacity. Bookmarks have no admission effect. The reservation window ends no later than session start. Attendees can cancel before session start and attendance. Reservations can be made during an ongoing event for a future session.
 - BR-29–34: event check-in requires confirmed registration; one event attendance per registration; reserved-session check-in requires confirmed reservation plus event attendance; one session attendance per reservation; enforce check-in window and assigned staff permissions.
 
 Policy refinements (delegated):
@@ -49,7 +49,7 @@ Policy refinements (delegated):
 - Event lifecycle DRAFT -> PUBLISHED -> ONGOING -> COMPLETED, or DRAFT/PUBLISHED -> CANCELLED. Organizer starts during event interval and completes at/after end; permit PUBLISHED -> COMPLETED after end if start action missed (explicit recovery refinement). Event check-in may occur in PUBLISHED or ONGOING during window. No cancellation of an ongoing/completed event. Session lifecycle DRAFT -> SCHEDULED -> CANCELLED; started sessions are not rescheduled/cancelled; time determines past vs upcoming. Event cancellation cancels scheduled/draft sessions before start. No hard deletion of operational history.
 - Event start/end and timezone frozen after publish. Description changes and capacity changes allowed on nonterminal events before event end, capacity >= confirmed count; room/speaker changes only before session start, valid capacity and conflicts; reserved session with confirmed reservations cannot change time; cancel it and create replacement. Admission classification frozen after event publish. Session reservation windows frozen once reservations exist. Cancelled session cannot be reserved or checked in; retain attendance history. Do not silently migrate bookings.
 - Event registration capacity counts confirmed registrations, including checked-in attendees. Session capacity counts confirmed reservations, including checked-in attendees. Cancel/re-register creates a new record and code; only active record is usable. No automatic waiting list in release.
-- Personal agenda combines explicit bookmarks and active reservations; cancelling a reservation removes its automatic agenda membership but preserves any independent bookmark; cancelled sessions labelled/unavailable. Bookmarks require confirmed event registration; can overlap. Cross-event attendee schedule conflicts are not enforced (only within each event).
+- Personal agenda combines explicit bookmarks and active reservations; cancelling a reservation removes its automatic agenda membership but preserves any independent bookmark; cancelled sessions labelled/unavailable. Bookmarks require confirmed event registration; can overlap. Overlapping confirmed event registrations are allowed and appear as warnings with names and times on the personal calendar.
 - Admin creates demo users; no public account signup in baseline. Single role per account (ADMIN/ORGANIZER/STAFF/ATTENDEE); role/deactivation changes cannot strand active event ownership, staff assignments or confirmed future/ongoing registrations; protect last active admin. Authorization is checked at backend, not just UI. Staff can view/search lists and check in, not manually edit registration status.
 - Notification if implemented: in-app registration/reservation confirmation and event/session cancellation or significant schedule changes; no email provider or external queues. QR optional representation of opaque code, manual code entry sufficient; the code is not authorization for staff API.
 
@@ -60,7 +60,7 @@ UC-01 Create Event (FR-05): owner enters fields/windows/capacity; validate; crea
 UC-02 Schedule Session (FR-06/07): owner selects existing session, time and room; validate event interval, room active/capacity, current room and speaker conflicts; save. Conflict/invalid state -> reject, old allocation preserved.
 UC-03 Assign Speaker (FR-08): owner selects scheduled session and active speaker(s); verify no overlap; commit assignment. Invalid/overlap -> reject all requested changes.
 UC-04 Publish Event (FR-09): owner requests publication of draft; check mandatory information, windows, valid noncancelled schedule; publish. Missing fields or unscheduled session -> remain draft.
-UC-05 Register for Event (FR-12): authenticated attendee selects published event; verify window, no active registration and capacity; confirm and return opaque code. Full/duplicate/closed -> reject.
+UC-05 Register for Event (FR-12). Verify the published event, registration window, duplicate status and capacity. Confirm and return the private code and any overlapping confirmed event registrations with their times.
 UC-06 Reserve Session (FR-14): confirmed event attendee selects reserved session; check window, capacity, duplicate and personal reserved-session conflicts; create reservation, expose in agenda. No event registration/open/full/overlap -> reject.
 UC-07 Cancel Event Registration (FR-13): owner requests cancellation; check deadline and no attendance; cancel registration and active reservations; capacity becomes available. Already cancelled -> no additional effect; too late or checked-in -> reject.
 UC-08 Check In Reserved Session (FR-19): assigned staff selects session, enters event registration code; validate parent and session reservation, prior event attendance, correct event and window; record attendance; duplicate returns existing attendance; invalid -> reject.

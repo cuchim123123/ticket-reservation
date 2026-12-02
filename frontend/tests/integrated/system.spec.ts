@@ -357,6 +357,108 @@ async function signIn(page: Page, name: string) {
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page).not.toHaveURL(/login/);
 }
+test("event overlap warns before registration and on the personal calendar", async ({
+  page,
+}) => {
+  const organizer = await api("lan");
+  async function publish(title: string, room: number) {
+    const event = await call(
+      organizer,
+      "post",
+      "/organizer/events",
+      {
+        title,
+        description: "",
+        type: "WORKSHOP",
+        timezone: "Asia/Ho_Chi_Minh",
+        startsAt: "2027-02-24T02:00:00Z",
+        endsAt: "2027-02-24T05:00:00Z",
+        capacity: 5,
+        registrationOpensAt: "2026-11-27T02:00:00Z",
+        registrationClosesAt: "2027-02-24T01:00:00Z",
+        cancellationDeadline: "2027-02-24T01:30:00Z",
+      },
+      201,
+    );
+    const root = "/organizer/events/" + event.id;
+    const session = await call(
+      organizer,
+      "post",
+      root + "/sessions",
+      {
+        title: title + " session",
+        description: "",
+        mode: "RESERVATION_REQUIRED",
+        capacity: 2,
+      },
+      201,
+    );
+    await call(organizer, "put", root + "/sessions/" + session.id + "/schedule", {
+      roomId: id(room),
+      startsAt: "2027-02-24T02:30:00Z",
+      endsAt: "2027-02-24T03:30:00Z",
+      reservationOpensAt: "2026-11-27T02:00:00Z",
+      reservationClosesAt: "2027-02-24T02:30:00Z",
+    });
+    await call(organizer, "post", root + "/publish");
+    return { eventId: event.id, sessionId: session.id };
+  }
+  const first = await publish("Coastal workshop", 21);
+  const second = await publish("Mapping workshop", 22);
+  const attendee = await api("mai");
+  const registration = await call(
+    attendee,
+    "post",
+    "/events/" + first.eventId + "/registrations",
+    undefined,
+    201,
+  );
+  expect(registration.conflicts).toEqual([]);
+  await call(
+    attendee,
+    "post",
+    "/events/" + first.eventId + "/sessions/" + first.sessionId + "/reservations",
+    undefined,
+    201,
+  );
+  await signIn(page, "mai");
+  await page.goto("/events/" + second.eventId);
+  const warning = page.getByRole("status").filter({
+    hasText: "Overlapping event registrations",
+  });
+  await expect(warning).toContainText("Coastal workshop");
+  await expect(warning).toContainText("24 Feb 2027 09:00 to 24 Feb 2027 12:00");
+  const committed = page.waitForResponse(
+    (response) =>
+      response.request().method() === "POST" &&
+      response.url().endsWith("/events/" + second.eventId + "/registrations"),
+  );
+  await page.getByRole("button", { name: "Register for event" }).click();
+  const response = await committed;
+  expect(response.status()).toBe(201);
+  expect((await response.json()).conflicts).toEqual([
+    expect.objectContaining({ id: first.eventId, title: "Coastal workshop" }),
+  ]);
+  const confirmation = page.getByRole("dialog", {
+    name: "Registration confirmed",
+  });
+  await expect(
+    confirmation.getByText("Overlapping event registrations"),
+  ).toBeVisible();
+  await confirmation
+    .getByRole("button", { name: "Continue to programme" })
+    .click();
+  await page
+    .getByRole("button", { name: "Reserve session", exact: true })
+    .click();
+  await expect(page.getByRole("alert")).toContainText(
+    "overlaps another reserved session",
+  );
+  await page.goto("/profile");
+  await expect(warning).toContainText("Coastal workshop");
+  await expect(warning).toContainText("Mapping workshop");
+});
+
 test("browser organizer creates and edits a real event; attendee reads historical agenda", async ({
   page,
   browser,

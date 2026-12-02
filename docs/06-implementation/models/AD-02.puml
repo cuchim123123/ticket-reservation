@@ -32,5 +32,8 @@ else (yes)
 endif
 :Confirm registration and clear this attendee’s\nwaitlist entries for the event;
 :Return registration ID and private code;
+if (Another confirmed event registration overlaps?) then (yes)
+  :Show conflicting events and times;
+endif
 stop
 @enduml

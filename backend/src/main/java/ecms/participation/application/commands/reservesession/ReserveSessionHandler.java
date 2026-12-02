@@ -44,6 +44,7 @@ public final class ReserveSessionHandler {
   public UUID execute(ReserveSessionCommand input) {
     return tx.required(
         () -> {
+          // The actor lock serializes schedule checks across events for this attendee.
           actors.requireRole(input.actor(), Role.ATTENDEE);
           var e = planning.lockEvent(input.eventId());
           var s = planning.session(input.eventId(), input.sessionId());

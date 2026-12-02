@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Event & Conference Management System",
-    "version": "1.4.0",
+    "version": "1.5.0",
     "description": "Implementation design contract. Instants include an offset, up to millisecond precision, emitted as UTC. Empty action requests have no body. Private projections and token responses are no-store. Action hints are advisory. Error precedence, scoped reads and notification semantics are defined in the companion API and transaction design."
   },
   "servers": [
@@ -1040,6 +1040,37 @@
         ],
         "additionalProperties": false
       },
+      "EventScheduleConflict": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "timezone": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "startsAt",
+          "endsAt",
+          "timezone"
+        ],
+        "additionalProperties": false
+      },
       "RegistrationCreated": {
         "type": "object",
         "properties": {
@@ -1050,11 +1081,19 @@
           "code": {
             "type": "string",
             "minLength": 1
+          },
+          "conflicts": {
+            "description": "Advisory overlaps with the attendee's other confirmed event registrations.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EventScheduleConflict"
+            }
           }
         },
         "required": [
           "id",
-          "code"
+          "code",
+          "conflicts"
         ],
         "additionalProperties": false
       },
@@ -8226,7 +8265,7 @@
           "Participation"
         ],
         "summary": "Register For Event",
-        "description": "Active ATTENDEE, own data. ",
+        "description": "Active attendee only. Overlapping confirmed event registrations are returned as warnings on success.",
         "x-requirements": [
           "FR-12"
         ],
@@ -8263,7 +8302,8 @@
                 },
                 "example": {
                   "id": "00000000-0000-4000-8000-000000000301",
-                  "code": "K4Q7-GMAP-3RNQ-X9V2-D8F5-W6HT-2C"
+                  "code": "K4Q7-GMAP-3RNQ-X9V2-D8F5-W6HT-2C",
+                  "conflicts": []
                 }
               }
             },
@@ -8309,7 +8349,7 @@
           "Participation"
         ],
         "summary": "Reserve Session",
-        "description": "Active ATTENDEE, own data. ",
+        "description": "Active attendee with a confirmed registration for this event. Rejects overlapping confirmed session reservations across events, with adjacent sessions allowed.",
         "x-requirements": [
           "FR-14"
         ],
@@ -9269,6 +9309,14 @@
     "/me/waitlist/events/{eid}/sessions/{sid}": {
       "put": {
         "operationId": "joinSessionWaitlist",
+        "description": "Rejects overlaps with the attendee's confirmed session reservations across events.",
+        "x-business-errors": [
+          "NOT_ELIGIBLE",
+          "RESERVATION_CLOSED",
+          "ALREADY_RESERVED",
+          "PERSONAL_SCHEDULE_CONFLICT",
+          "PLACE_AVAILABLE"
+        ],
         "parameters": [
           {
             "name": "eid",
@@ -9303,7 +9351,7 @@
             "$ref": "#/components/responses/E404"
           },
           "409": {
-            "description": "Ineligible or a place is available",
+            "description": "Ineligible, a place is available, or PERSONAL_SCHEDULE_CONFLICT",
             "content": {
               "application/json": {
                 "schema": {

@@ -33,8 +33,8 @@ public interface AdmissionPolicy {
   final class Reserved implements AdmissionPolicy {
     public void evaluate(Context c) {
       requireEligibility(c);
-      require(c.count() < c.capacity(), "SESSION_FULL", "All session places are reserved.");
       requireNoOverlap(c);
+      require(c.count() < c.capacity(), "SESSION_FULL", "All session places are reserved.");
     }
 
     public void requireEligibility(Context c) {
@@ -52,7 +52,9 @@ public interface AdmissionPolicy {
 
     public void requireNoOverlap(Context c) {
       require(
-          !c.overlap(), "PERSONAL_SCHEDULE_CONFLICT", "This overlaps another reserved session.");
+          !c.overlap(),
+          "PERSONAL_SCHEDULE_CONFLICT",
+          "This overlaps another reserved session in your schedule.");
     }
   }
 }

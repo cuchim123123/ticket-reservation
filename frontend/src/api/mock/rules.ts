@@ -42,6 +42,33 @@ export const countEvent = (s: State, id: string) =>
   confirmed(s.registrations).filter((x) => x.eventId === id).length;
 export const countSession = (s: State, id: string) =>
   confirmed(s.reservations).filter((x) => x.sessionId === id).length;
+export function requireNoSessionOverlap(
+  s: State,
+  attendeeId: string,
+  session: Session,
+) {
+  const { startsAt, endsAt } = session;
+  if (!startsAt || !endsAt) return;
+  const parents = new Set(
+    confirmed(s.registrations)
+      .filter((r) => r.attendeeId === attendeeId)
+      .map((r) => r.id),
+  );
+  ensure(
+    !confirmed(s.reservations).some((r) => {
+      if (!parents.has(r.registrationId)) return false;
+      const other = s.sessions.find((candidate) => candidate.id === r.sessionId);
+      return (
+        other?.status === "SCHEDULED" &&
+        other.startsAt &&
+        other.endsAt &&
+        overlap(startsAt, endsAt, other.startsAt, other.endsAt)
+      );
+    }),
+    "PERSONAL_SCHEDULE_CONFLICT",
+    "This overlaps another reserved session in your schedule.",
+  );
+}
 export const publicUser = ({
   id,
   email,

@@ -200,6 +200,10 @@ export interface WaitlistCount {
   sessionId: string | null;
   count: number;
 }
+export type EventScheduleConflict = Pick<
+  Event,
+  "id" | "title" | "startsAt" | "endsAt" | "timezone"
+>;
 export interface MyData {
   waitlist?: WaitlistEntry[];
 

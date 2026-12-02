@@ -9,6 +9,7 @@ public interface ActorAccess {
 
   Role lock(Principal principal, List<UUID> subjects);
 
+  /** Locks the actor through transaction completion. Call before acquiring the event lock. */
   default void requireRole(Principal actor, Role required) {
     ecms.shared.BusinessFailure.require(
         lock(actor, List.of()) == required,

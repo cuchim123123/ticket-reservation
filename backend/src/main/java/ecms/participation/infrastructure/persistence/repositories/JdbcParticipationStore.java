@@ -2,6 +2,7 @@ package ecms.participation.infrastructure.persistence.repositories;
 
 import static ecms.infrastructure.Sql.*;
 
+import ecms.participation.application.model.EventScheduleConflict;
 import ecms.participation.application.ports.repositories.ParticipationStore;
 import ecms.participation.domain.entities.Registration;
 import ecms.participation.domain.entities.Reservation;
@@ -109,14 +110,42 @@ public final class JdbcParticipationStore implements ParticipationStore {
         "select exists(select 1 from session_reservations where session_id=?)", Boolean.class, s);
   }
 
-  public boolean overlaps(UUID rid, Instant start, Instant end) {
+  public List<EventScheduleConflict> overlappingEvents(
+      UUID attendeeId, UUID eventId, Instant start, Instant end) {
+    return jdbc.query(
+        """
+        select e.id,e.title,e.starts_at,e.ends_at,e.timezone
+        from event_registrations p join events e on e.id=p.event_id
+        where p.attendee_id=? and p.status='CONFIRMED' and e.id<>? and e.status<>'CANCELLED'
+          and e.starts_at<? and ?<e.ends_at
+        order by e.starts_at,e.id
+        """,
+        (r, n) ->
+            new EventScheduleConflict(
+                uuid(r, "id"),
+                r.getString("title"),
+                instant(r, "starts_at"),
+                instant(r, "ends_at"),
+                r.getString("timezone")),
+        attendeeId,
+        eventId,
+        time(end),
+        time(start));
+  }
+
+  public boolean overlaps(UUID attendeeId, Instant start, Instant end) {
     return jdbc.queryForObject(
         """
-select exists(select 1 from session_reservations r join sessions s on s.id=r.session_id where r.registration_id=? and r.status='CONFIRMED'
-and s.starts_at<? and ?<s.ends_at)
-""",
+        select exists(
+          select 1 from event_registrations p
+          join session_reservations r on r.registration_id=p.id
+          join sessions s on s.id=r.session_id
+          where p.attendee_id=? and p.status='CONFIRMED'
+            and r.status='CONFIRMED' and s.status='SCHEDULED'
+            and s.starts_at<? and ?<s.ends_at)
+        """,
         Boolean.class,
-        rid,
+        attendeeId,
         time(end),
         time(start));
   }

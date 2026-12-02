@@ -54,9 +54,12 @@ public final class RegisterForEventHandler {
               registrations.registrations(input.eventId()) < event.capacity(),
               "EVENT_FULL",
               "This event has reached capacity.");
-          var r = allocateCode(event.id(), input.actor().id(), now);
-          waitlists.clearForAttendee(event.id(), input.actor().id());
-          return new RegistrationCreated(r.id(), r.code());
+          var attendeeId = input.actor().id();
+          var conflicts =
+              registrations.overlappingEvents(attendeeId, event.id(), event.start(), event.end());
+          var r = allocateCode(event.id(), attendeeId, now);
+          waitlists.clearForAttendee(event.id(), attendeeId);
+          return new RegistrationCreated(r.id(), r.code(), conflicts);
         });
   }
 

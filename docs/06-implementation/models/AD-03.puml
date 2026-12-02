@@ -25,13 +25,18 @@ if (Confirmed event registration, scheduled future\nsession and booking window o
   stop
 else (yes)
 endif
-if (No confirmed duplicate and space remains?) then (no)
-  :Report duplicate reservation or full session;
+if (No confirmed duplicate?) then (no)
+  :Report duplicate reservation;
   stop
 else (yes)
 endif
-if (No overlapping booking\non the same registration?) then (no)
+if (No overlapping confirmed session reservation\nacross this attendee's confirmed registrations?) then (no)
   :Report timetable conflict;
+  stop
+else (yes)
+endif
+if (Space remains?) then (no)
+  :Report full session;
   stop
 else (yes)
 endif

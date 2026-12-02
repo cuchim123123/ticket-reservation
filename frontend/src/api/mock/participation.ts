@@ -11,6 +11,7 @@ import {
   checkWindow,
   cancelChildren,
   operator,
+  requireNoSessionOverlap,
 } from "./rules";
 import { overlap } from "../../shared/time";
 export function register(s: State, user: User | null, eventId: string) {
@@ -63,7 +64,32 @@ export function register(s: State, user: User | null, eventId: string) {
     cancelledAt: null,
     attendance: null,
   });
-  return { id, code };
+  const registeredEvents = new Set(
+    confirmed(s.registrations)
+      .filter((r) => r.attendeeId === user.id)
+      .map((r) => r.eventId),
+  );
+  const conflicts = s.events
+    .filter(
+      (other) =>
+        other.id !== e.id &&
+        other.status !== "CANCELLED" &&
+        registeredEvents.has(other.id) &&
+        overlap(e.startsAt, e.endsAt, other.startsAt, other.endsAt),
+    )
+    .sort(
+      (a, b) =>
+        Date.parse(a.startsAt) - Date.parse(b.startsAt) ||
+        a.id.localeCompare(b.id),
+    )
+    .map(({ id, title, startsAt, endsAt, timezone }) => ({
+      id,
+      title,
+      startsAt,
+      endsAt,
+      timezone,
+    }));
+  return { id, code, conflicts };
 }
 export function reserve(
   s: State,
@@ -106,27 +132,11 @@ export function reserve(
     "ALREADY_RESERVED",
     "You already have a reservation for this session.",
   );
+  requireNoSessionOverlap(s, user.id, session);
   ensure(
     countSession(s, sessionId) < session.capacity,
     "SESSION_FULL",
     "All places for this session are reserved.",
-  );
-  ensure(
-    !active.some((x) => {
-      const other = find(s.sessions, x.sessionId);
-      return (
-        other.startsAt &&
-        other.endsAt &&
-        overlap(
-          session.startsAt!,
-          session.endsAt!,
-          other.startsAt,
-          other.endsAt,
-        )
-      );
-    }),
-    "PERSONAL_SCHEDULE_CONFLICT",
-    "This overlaps another reserved session in your agenda. Cancel that reservation first.",
   );
   const id = nextId(s);
   s.waitlist = s.waitlist?.filter(

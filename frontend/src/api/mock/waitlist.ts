@@ -1,7 +1,12 @@
 import type { User } from "../contracts/types";
 import type { State } from "./seed";
-import { countEvent, countSession, ensure, requireRole } from "./rules";
-import { overlap } from "../../shared/time";
+import {
+  countEvent,
+  countSession,
+  ensure,
+  requireNoSessionOverlap,
+  requireRole,
+} from "./rules";
 
 export function activeWaitlist(s: State) {
   return (s.waitlist ?? []).filter((w) => {
@@ -53,7 +58,8 @@ export function changeWaitlist(
     return;
   }
   const entries = s.waitlist ?? [];
-  if (entries.some(matches)) return;
+  const joined = entries.some(matches);
+  if (!sessionId && joined) return;
   const event = s.events.find((e) => e.id === eventId);
   const now = s.meta.now;
   const parent = s.registrations.find(
@@ -87,25 +93,8 @@ export function changeWaitlist(
       "ALREADY_RESERVED",
       "You already reserved this session.",
     );
-    ensure(
-      !reservations.some((r) => {
-        const other = s.sessions.find((x) => x.id === r.sessionId);
-        return (
-          other?.startsAt &&
-          other.endsAt &&
-          session.startsAt &&
-          session.endsAt &&
-          overlap(
-            other.startsAt,
-            other.endsAt,
-            session.startsAt,
-            session.endsAt,
-          )
-        );
-      }),
-      "PERSONAL_SCHEDULE_CONFLICT",
-      "This overlaps another reserved session.",
-    );
+    requireNoSessionOverlap(s, user.id, session);
+    if (joined) return;
     ensure(
       countSession(s, sessionId) >= session.capacity,
       "PLACE_AVAILABLE",

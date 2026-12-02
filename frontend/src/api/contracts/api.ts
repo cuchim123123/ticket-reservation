@@ -9,6 +9,7 @@ import type {
   SessionInput,
   ScheduleInput,
   EventSummary,
+  EventScheduleConflict,
   EventData,
   Workspace,
   MyData,
@@ -132,7 +133,7 @@ export interface CommandResults {
   speakers: { id: string };
   cancelSession: { id: string };
   staff: { id: string };
-  register: { id: string; code: string };
+  register: { id: string; code: string; conflicts: EventScheduleConflict[] };
   reserve: { id: string };
   cancelRegistration: { id: string };
   cancelReservation: { id: string };

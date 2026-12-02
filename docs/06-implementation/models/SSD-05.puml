@@ -10,7 +10,7 @@ actor "Attendee" as A
 participant ":ECMS" as S
 A -> S : Register for event
 alt registration open, eligible and space available
-  S --> A : Confirmed registration ID and private check-in code
+  S --> A : Confirmed registration ID and private check-in code\nwith names and times of any overlapping registered events
 else unavailable, already registered or full
   S --> A : Explain why registration failed
 else code temporarily unavailable
